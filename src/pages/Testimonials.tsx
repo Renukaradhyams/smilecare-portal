@@ -1,9 +1,12 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";
 import { TestimonialCard } from "@/components/ui/testimonial-card";
+import { TestimonialSlider } from "@/components/TestimonialSlider";
+import { SEOHead } from "@/components/SEOHead";
 
 const testimonials = [
   {
@@ -65,10 +68,20 @@ const testimonials = [
 export default function Testimonials() {
   return (
     <Layout>
+      <SEOHead 
+        title="Patient Testimonials"
+        description="Read what our patients say about their experience at SmileCare Dental Hospital. Real reviews from real patients."
+      />
+
       {/* Hero */}
       <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
         <div className="container-custom">
-          <div className="max-w-3xl mx-auto text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-3xl mx-auto text-center"
+          >
             <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
               Testimonials
             </span>
@@ -79,7 +92,7 @@ export default function Testimonials() {
               Don't just take our word for it. Read what our patients have to say 
               about their experience at SmileCare Dental Hospital.
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -93,13 +106,33 @@ export default function Testimonials() {
               { value: "99%", label: "Would Recommend" },
               { value: "2000+", label: "Google Reviews" },
             ].map((stat, index) => (
-              <div key={index}>
+              <motion.div 
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+              >
                 <p className="text-3xl md:text-4xl font-bold text-primary-foreground mb-1">
                   {stat.value}
                 </p>
                 <p className="text-primary-foreground/80 text-sm">{stat.label}</p>
-              </div>
+              </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Testimonials Slider */}
+      <section className="section-padding bg-muted/30">
+        <div className="container-custom">
+          <SectionHeader
+            badge="Featured Reviews"
+            title="Hear From Our Patients"
+            description="Swipe through to see what our patients are saying"
+          />
+          <div className="mt-8">
+            <TestimonialSlider testimonials={testimonials.slice(0, 5)} />
           </div>
         </div>
       </section>
@@ -107,14 +140,21 @@ export default function Testimonials() {
       {/* Testimonials Grid */}
       <section className="section-padding">
         <div className="container-custom">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <SectionHeader
+            badge="All Reviews"
+            title="More Patient Stories"
+          />
+          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {testimonials.map((testimonial, index) => (
-              <TestimonialCard
+              <motion.div
                 key={testimonial.name}
-                {...testimonial}
-                className="animate-fade-up"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              />
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.4, delay: index * 0.05 }}
+              >
+                <TestimonialCard {...testimonial} />
+              </motion.div>
             ))}
           </div>
         </div>
@@ -128,14 +168,19 @@ export default function Testimonials() {
             title="Ready to Experience the Difference?"
             description="Book your appointment today and discover why thousands of patients trust SmileCare with their smiles."
           />
-          <div className="mt-8">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-8"
+          >
             <Link to="/appointment">
               <Button size="lg" className="btn-shine">
                 Book Appointment
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </section>
     </Layout>

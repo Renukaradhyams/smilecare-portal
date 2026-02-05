@@ -1,6 +1,9 @@
 import { ReactNode } from "react";
-import { Header } from "./Header";
+import { SmartHeader } from "./SmartHeader";
 import { Footer } from "./Footer";
+import { FloatingActions } from "@/components/FloatingActions";
+import { BackToTop } from "@/components/BackToTop";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface LayoutProps {
   children: ReactNode;
@@ -9,9 +12,12 @@ interface LayoutProps {
 export function Layout({ children }: LayoutProps) {
   return (
     <div className="min-h-screen flex flex-col">
-      <Header />
+      <SmartHeader />
       <main className="flex-1">{children}</main>
       <Footer />
+      <FloatingActions />
+      <BackToTop />
+      <ThemeToggle />
     </div>
   );
 }

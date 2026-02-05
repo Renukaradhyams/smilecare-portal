@@ -1,8 +1,14 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Calendar, Clock, User } from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, Calendar, Clock, User, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";
+import { SEOHead } from "@/components/SEOHead";
+import { SkeletonBlogCard } from "@/components/ui/skeleton-cards";
+import { cn } from "@/lib/utils";
 
 const blogPosts = [
   {
@@ -77,12 +83,36 @@ const categories = [
 ];
 
 export default function Blog() {
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const filteredPosts = activeCategory === "All" 
+    ? blogPosts 
+    : blogPosts.filter(post => post.category === activeCategory);
+
+  const handleCategoryChange = (category: string) => {
+    setIsLoading(true);
+    setActiveCategory(category);
+    // Simulate loading
+    setTimeout(() => setIsLoading(false), 300);
+  };
+
   return (
     <Layout>
+      <SEOHead 
+        title="Dental Health Blog"
+        description="Expert dental tips, treatment guides, and oral health advice from the SmileCare team. Stay informed about your dental health."
+      />
+
       {/* Hero */}
       <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
         <div className="container-custom">
-          <div className="max-w-3xl mx-auto text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-3xl mx-auto text-center"
+          >
             <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
               Blog & Tips
             </span>
@@ -93,25 +123,29 @@ export default function Blog() {
               Stay informed with expert dental tips, treatment guides, and oral health 
               advice from our team of experienced dentists.
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Categories */}
-      <section className="py-8 border-b">
+      <section className="py-8 border-b sticky top-16 md:top-20 bg-background/95 backdrop-blur-sm z-40">
         <div className="container-custom">
           <div className="flex flex-wrap justify-center gap-3">
-            {categories.map((category, index) => (
-              <button
+            {categories.map((category) => (
+              <motion.button
                 key={category}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-                  index === 0
+                onClick={() => handleCategoryChange(category)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className={cn(
+                  "px-5 py-2 rounded-full text-sm font-medium transition-all duration-300",
+                  activeCategory === category
                     ? "bg-primary text-primary-foreground"
                     : "bg-secondary text-secondary-foreground hover:bg-primary/10"
-                }`}
+                )}
               >
                 {category}
-              </button>
+              </motion.button>
             ))}
           </div>
         </div>
@@ -121,96 +155,133 @@ export default function Blog() {
       <section className="section-padding">
         <div className="container-custom">
           {/* Featured Post */}
-          <div className="mb-12">
-            <Link
-              to={`/blog/${blogPosts[0].slug}`}
-              className="group grid lg:grid-cols-2 gap-8 bg-card rounded-2xl border overflow-hidden hover:shadow-card transition-shadow"
+          {!isLoading && filteredPosts.length > 0 && (
+            <motion.div 
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="mb-12"
             >
-              <div className="relative h-64 lg:h-auto overflow-hidden">
-                <img
-                  src={blogPosts[0].image}
-                  alt={blogPosts[0].title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span className="absolute top-4 left-4 px-3 py-1 bg-primary text-primary-foreground text-xs font-medium rounded-full">
-                  Featured
-                </span>
-              </div>
-              <div className="p-6 lg:p-8 flex flex-col justify-center">
-                <span className="text-sm text-primary font-medium mb-3">
-                  {blogPosts[0].category}
-                </span>
-                <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4 group-hover:text-primary transition-colors">
-                  {blogPosts[0].title}
-                </h2>
-                <p className="text-muted-foreground mb-6">{blogPosts[0].excerpt}</p>
-                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                  <div className="flex items-center gap-1.5">
-                    <User className="h-4 w-4" />
-                    {blogPosts[0].author}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4" />
-                    {blogPosts[0].date}
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="h-4 w-4" />
-                    {blogPosts[0].readTime}
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </div>
-
-          {/* Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {blogPosts.slice(1).map((post, index) => (
               <Link
-                key={post.slug}
-                to={`/blog/${post.slug}`}
-                className="group bg-card rounded-2xl border overflow-hidden hover:shadow-card transition-all duration-300 animate-fade-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
+                to={`/blog/${filteredPosts[0].slug}`}
+                className="group grid lg:grid-cols-2 gap-8 bg-card rounded-2xl border overflow-hidden hover:shadow-card transition-shadow"
               >
-                <div className="relative h-48 overflow-hidden">
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                <div className="relative h-64 lg:h-auto overflow-hidden">
+                  <motion.img
+                    src={filteredPosts[0].image}
+                    alt={filteredPosts[0].title}
+                    className="w-full h-full object-cover"
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ duration: 0.5 }}
                   />
-                  <span className="absolute top-4 left-4 px-3 py-1 bg-background/90 text-foreground text-xs font-medium rounded-full">
-                    {post.category}
+                  <span className="absolute top-4 left-4 px-3 py-1 bg-primary text-primary-foreground text-xs font-medium rounded-full">
+                    Featured
                   </span>
                 </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-semibold text-foreground mb-3 group-hover:text-primary transition-colors line-clamp-2">
-                    {post.title}
-                  </h3>
-                  <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
-                    {post.excerpt}
-                  </p>
-                  <div className="flex items-center justify-between text-xs text-muted-foreground">
-                    <span>{post.author}</span>
-                    <span>{post.readTime}</span>
+                <div className="p-6 lg:p-8 flex flex-col justify-center">
+                  <span className="text-sm text-primary font-medium mb-3">
+                    {filteredPosts[0].category}
+                  </span>
+                  <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4 group-hover:text-primary transition-colors">
+                    {filteredPosts[0].title}
+                  </h2>
+                  <p className="text-muted-foreground mb-6">{filteredPosts[0].excerpt}</p>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                      <User className="h-4 w-4" />
+                      {filteredPosts[0].author}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Calendar className="h-4 w-4" />
+                      {filteredPosts[0].date}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="h-4 w-4" />
+                      {filteredPosts[0].readTime}
+                    </div>
                   </div>
                 </div>
               </Link>
-            ))}
-          </div>
+            </motion.div>
+          )}
+
+          {/* Grid */}
+          <motion.div 
+            layout
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          >
+            {isLoading ? (
+              // Skeleton loaders
+              [...Array(6)].map((_, index) => (
+                <SkeletonBlogCard key={index} />
+              ))
+            ) : (
+              filteredPosts.slice(1).map((post, index) => (
+                <motion.div
+                  key={post.slug}
+                  layout
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: index * 0.1 }}
+                >
+                  <Link
+                    to={`/blog/${post.slug}`}
+                    className="group block bg-card rounded-2xl border overflow-hidden hover:shadow-card transition-all duration-300"
+                  >
+                    <div className="relative h-48 overflow-hidden">
+                      <motion.img
+                        src={post.image}
+                        alt={post.title}
+                        className="w-full h-full object-cover"
+                        whileHover={{ scale: 1.05 }}
+                        transition={{ duration: 0.5 }}
+                      />
+                      <span className="absolute top-4 left-4 px-3 py-1 bg-background/90 text-foreground text-xs font-medium rounded-full">
+                        {post.category}
+                      </span>
+                    </div>
+                    <div className="p-6">
+                      <h3 className="text-xl font-semibold text-foreground mb-3 group-hover:text-primary transition-colors line-clamp-2">
+                        {post.title}
+                      </h3>
+                      <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
+                        {post.excerpt}
+                      </p>
+                      <div className="flex items-center justify-between text-xs text-muted-foreground">
+                        <span>{post.author}</span>
+                        <span>{post.readTime}</span>
+                      </div>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))
+            )}
+          </motion.div>
 
           {/* Load More */}
-          <div className="mt-12 text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-12 text-center"
+          >
             <Button variant="outline" size="lg">
               Load More Articles
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Newsletter */}
       <section className="section-padding bg-primary">
         <div className="container-custom">
-          <div className="max-w-2xl mx-auto text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-2xl mx-auto text-center"
+          >
             <h2 className="text-3xl font-bold text-primary-foreground mb-4">
               Subscribe to Our Newsletter
             </h2>
@@ -218,16 +289,16 @@ export default function Blog() {
               Get the latest dental tips and health advice delivered straight to your inbox.
             </p>
             <form className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-              <input
+              <Input
                 type="email"
                 placeholder="Enter your email"
-                className="flex-1 px-4 py-3 rounded-xl border-0 bg-primary-foreground/10 text-primary-foreground placeholder:text-primary-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary-foreground/30"
+                className="flex-1 bg-primary-foreground/10 border-0 text-primary-foreground placeholder:text-primary-foreground/60 focus-visible:ring-primary-foreground/30"
               />
               <Button variant="secondary" size="lg">
                 Subscribe
               </Button>
             </form>
-          </div>
+          </motion.div>
         </div>
       </section>
     </Layout>

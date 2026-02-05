@@ -1,4 +1,5 @@
 import { Star, Quote } from "lucide-react";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { CSSProperties } from "react";
 
@@ -22,23 +23,31 @@ export function TestimonialCard({
   style,
 }: TestimonialCardProps) {
   return (
-    <div
+    <motion.div
+      whileHover={{ y: -8 }}
+      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
       style={style}
       className={cn(
-        "bg-card p-6 md:p-8 rounded-2xl border transition-all duration-300 hover:shadow-card hover:border-primary/30",
+        "group relative bg-card p-6 md:p-8 rounded-2xl border transition-all duration-300 hover:shadow-card hover:border-primary/30",
         className
       )}
     >
-      <Quote className="h-10 w-10 text-primary/20 mb-4" />
+      <Quote className="absolute top-4 right-4 h-10 w-10 text-primary/10 group-hover:text-primary/20 transition-colors" />
       <div className="flex items-center gap-1 mb-4">
         {Array.from({ length: 5 }).map((_, i) => (
-          <Star
+          <motion.div
             key={i}
-            className={cn(
-              "h-5 w-5",
-              i < rating ? "text-warning fill-warning" : "text-muted"
-            )}
-          />
+            initial={{ opacity: 0, scale: 0 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: i * 0.05 }}
+          >
+            <Star
+              className={cn(
+                "h-5 w-5",
+                i < rating ? "text-warning fill-warning" : "text-muted"
+              )}
+            />
+          </motion.div>
         ))}
       </div>
       <p className="text-foreground leading-relaxed mb-6">"{text}"</p>
@@ -50,17 +59,22 @@ export function TestimonialCard({
             className="h-12 w-12 rounded-full object-cover"
           />
         ) : (
-          <div className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center">
+          <motion.div 
+            className="h-12 w-12 rounded-full bg-secondary flex items-center justify-center"
+            whileHover={{ scale: 1.1 }}
+          >
             <span className="text-lg font-semibold text-primary">
               {name.charAt(0)}
             </span>
-          </div>
+          </motion.div>
         )}
         <div>
           <p className="font-semibold text-foreground">{name}</p>
           <p className="text-sm text-muted-foreground">{location}</p>
         </div>
       </div>
-    </div>
+      {/* Bottom glow border on hover */}
+      <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-b-2xl" />
+    </motion.div>
   );
 }

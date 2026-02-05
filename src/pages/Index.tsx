@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { motion, useInView } from "framer-motion";
+import { useRef } from "react";
 import { 
   ArrowRight, 
   Shield, 
@@ -11,8 +13,6 @@ import {
   HeartPulse,
   Sparkles,
   Baby,
-  Scissors,
-  Sun,
   Syringe
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,12 @@ import { SectionHeader } from "@/components/ui/section-header";
 import { ServiceCard } from "@/components/ui/service-card";
 import { DoctorCard } from "@/components/ui/doctor-card";
 import { TestimonialCard } from "@/components/ui/testimonial-card";
+import { SEOHead } from "@/components/SEOHead";
+import { StatisticsSection } from "@/components/sections/StatisticsSection";
+import { HygieneSection } from "@/components/sections/HygieneSection";
+import { PatientJourneySection } from "@/components/sections/PatientJourneySection";
+import { BeforeAfterSection } from "@/components/sections/BeforeAfterSection";
+import { InsurancePartnersSection } from "@/components/sections/InsurancePartnersSection";
 import heroImage from "@/assets/hero-dental.jpg";
 
 const features = [
@@ -87,18 +93,19 @@ const testimonials = [
   },
 ];
 
-const stats = [
-  { value: "25+", label: "Years Experience" },
-  { value: "50,000+", label: "Happy Patients" },
-  { value: "15+", label: "Expert Dentists" },
-  { value: "99%", label: "Success Rate" },
-];
-
 export default function Index() {
+  const heroRef = useRef(null);
+  const heroInView = useInView(heroRef, { once: true });
+
   return (
     <Layout>
+      <SEOHead 
+        title="Best Dental Hospital in Mumbai"
+        description="SmileCare Dental Hospital offers world-class dental care in Mumbai. Expert dentists, advanced technology, and compassionate care for all your dental needs."
+      />
+
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center overflow-hidden">
+      <section ref={heroRef} className="relative min-h-[90vh] flex items-center overflow-hidden">
         <div className="absolute inset-0">
           <img
             src={heroImage}
@@ -109,19 +116,39 @@ export default function Index() {
         </div>
         <div className="container-custom relative z-10 py-20">
           <div className="max-w-2xl">
-            <span className="inline-block px-4 py-2 bg-primary/20 text-primary-foreground rounded-full text-sm font-medium mb-6 animate-fade-up">
+            <motion.span 
+              initial={{ opacity: 0, y: 20 }}
+              animate={heroInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: 0 }}
+              className="inline-block px-4 py-2 bg-primary/20 text-primary-foreground rounded-full text-sm font-medium mb-6"
+            >
               🦷 Welcome to SmileCare Dental Hospital
-            </span>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-background mb-6 leading-tight animate-fade-up" style={{ animationDelay: "0.1s" }}>
+            </motion.span>
+            <motion.h1 
+              initial={{ opacity: 0, y: 20 }}
+              animate={heroInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="text-4xl md:text-5xl lg:text-6xl font-bold text-background mb-6 leading-tight"
+            >
               Your Smile is Our
               <span className="block text-primary">Top Priority</span>
-            </h1>
-            <p className="text-lg md:text-xl text-background/80 mb-8 leading-relaxed animate-fade-up" style={{ animationDelay: "0.2s" }}>
+            </motion.h1>
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              animate={heroInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="text-lg md:text-xl text-background/80 mb-8 leading-relaxed"
+            >
               Experience world-class dental care with our team of expert dentists. 
               From routine check-ups to advanced treatments, we're here to give you 
               the perfect smile you deserve.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 animate-fade-up" style={{ animationDelay: "0.3s" }}>
+            </motion.p>
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={heroInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="flex flex-col sm:flex-row gap-4"
+            >
               <Link to="/appointment">
                 <Button size="lg" className="btn-shine text-lg px-8 py-6">
                   Book Appointment
@@ -133,15 +160,20 @@ export default function Index() {
                   Our Services
                 </Button>
               </Link>
-            </div>
-            <div className="flex items-center gap-6 mt-10 animate-fade-up" style={{ animationDelay: "0.4s" }}>
+            </motion.div>
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={heroInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              className="flex items-center gap-6 mt-10"
+            >
               <div className="flex items-center gap-2">
                 <Phone className="h-5 w-5 text-primary" />
                 <span className="text-background font-medium">+91 98765 43210</span>
               </div>
               <span className="text-background/50">|</span>
               <span className="text-background/80">24/7 Emergency Care</span>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -151,19 +183,27 @@ export default function Index() {
         <div className="container-custom">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((feature, index) => (
-              <div
+              <motion.div
                 key={feature.title}
-                className="flex items-start gap-4 p-6 bg-card rounded-xl border transition-all duration-300 hover:shadow-soft hover:border-primary/30 animate-fade-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="flex items-start gap-4 p-6 bg-card rounded-xl border transition-all duration-300 hover:shadow-soft hover:border-primary/30"
               >
-                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+                <motion.div 
+                  className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground"
+                  whileHover={{ rotate: 5, scale: 1.1 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                >
                   <feature.icon className="h-6 w-6" />
-                </div>
+                </motion.div>
                 <div>
                   <h3 className="font-semibold text-foreground mb-1">{feature.title}</h3>
                   <p className="text-sm text-muted-foreground">{feature.description}</p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -173,7 +213,13 @@ export default function Index() {
       <section className="section-padding">
         <div className="container-custom">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            <div className="relative">
+            <motion.div 
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+              className="relative"
+            >
               <div className="relative rounded-2xl overflow-hidden">
                 <img
                   src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&h=600&fit=crop"
@@ -181,12 +227,23 @@ export default function Index() {
                   className="w-full h-[400px] lg:h-[500px] object-cover"
                 />
               </div>
-              <div className="absolute -bottom-6 -right-6 bg-primary text-primary-foreground p-6 rounded-2xl shadow-lg hidden md:block">
+              <motion.div 
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="absolute -bottom-6 -right-6 bg-primary text-primary-foreground p-6 rounded-2xl shadow-lg hidden md:block"
+              >
                 <p className="text-4xl font-bold">25+</p>
                 <p className="text-sm opacity-90">Years of Excellence</p>
-              </div>
-            </div>
-            <div>
+              </motion.div>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
               <SectionHeader
                 badge="About Us"
                 title="Trusted Dental Care Since 1999"
@@ -200,14 +257,21 @@ export default function Index() {
                   "Comfortable and anxiety-free treatment environment",
                   "Affordable treatment plans with easy payment options",
                 ].map((item, index) => (
-                  <div key={index} className="flex items-center gap-3">
+                  <motion.div 
+                    key={index} 
+                    className="flex items-center gap-3"
+                    initial={{ opacity: 0, x: 20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: index * 0.1 }}
+                  >
                     <div className="flex h-6 w-6 items-center justify-center rounded-full bg-success text-success-foreground">
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </div>
                     <span className="text-muted-foreground">{item}</span>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
               <div className="mt-8">
@@ -218,7 +282,7 @@ export default function Index() {
                   </Button>
                 </Link>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -239,40 +303,34 @@ export default function Index() {
                 title={service.title}
                 description={service.description}
                 variant={index === 0 ? "featured" : "default"}
-                className="animate-fade-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
               />
             ))}
           </div>
-          <div className="mt-12 text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="mt-12 text-center"
+          >
             <Link to="/services">
               <Button size="lg" className="btn-shine">
                 View All Services
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-16 bg-primary">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <p className="text-4xl md:text-5xl font-bold text-primary-foreground mb-2">
-                  {stat.value}
-                </p>
-                <p className="text-primary-foreground/80">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Statistics Section */}
+      <StatisticsSection />
+
+      {/* Patient Journey Section */}
+      <PatientJourneySection />
 
       {/* Doctors Section */}
-      <section className="section-padding">
+      <section className="section-padding bg-muted/30">
         <div className="container-custom">
           <SectionHeader
             badge="Our Team"
@@ -281,27 +339,41 @@ export default function Index() {
           />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {doctors.map((doctor, index) => (
-              <DoctorCard
+              <motion.div
                 key={doctor.name}
-                {...doctor}
-                className="animate-fade-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              />
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+              >
+                <DoctorCard {...doctor} />
+              </motion.div>
             ))}
           </div>
-          <div className="mt-12 text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-12 text-center"
+          >
             <Link to="/doctors">
               <Button variant="outline" size="lg">
                 View All Doctors
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </section>
 
+      {/* Hygiene Section */}
+      <HygieneSection />
+
+      {/* Before/After Section */}
+      <BeforeAfterSection />
+
       {/* Testimonials Section */}
-      <section className="section-padding bg-muted/30">
+      <section className="section-padding">
         <div className="container-custom">
           <SectionHeader
             badge="Testimonials"
@@ -310,29 +382,46 @@ export default function Index() {
           />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
-              <TestimonialCard
+              <motion.div
                 key={testimonial.name}
-                {...testimonial}
-                className="animate-fade-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
-              />
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+              >
+                <TestimonialCard {...testimonial} />
+              </motion.div>
             ))}
           </div>
-          <div className="mt-12 text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-12 text-center"
+          >
             <Link to="/testimonials">
               <Button variant="outline" size="lg">
                 Read More Reviews
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </section>
+
+      {/* Insurance Partners Section */}
+      <InsurancePartnersSection />
 
       {/* CTA Section */}
       <section className="section-padding">
         <div className="container-custom">
-          <div className="relative bg-gradient-to-r from-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16">
+          <motion.div 
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="relative bg-gradient-to-r from-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16"
+          >
             <div className="absolute top-0 right-0 w-1/2 h-full opacity-10">
               <svg viewBox="0 0 200 200" className="w-full h-full">
                 <circle cx="100" cy="100" r="80" stroke="currentColor" strokeWidth="2" fill="none" className="text-primary-foreground" />
@@ -363,7 +452,7 @@ export default function Index() {
                 </a>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
     </Layout>

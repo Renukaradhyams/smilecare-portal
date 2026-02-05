@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { ArrowRight, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/components/ui/accordion";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";
+import { SEOHead } from "@/components/SEOHead";
 
 const faqCategories = [
   {
@@ -100,6 +102,10 @@ const faqCategories = [
 export default function FAQ() {
   return (
     <Layout>
+      <SEOHead 
+        title="FAQ"
+        description="Find answers to frequently asked questions about SmileCare Dental Hospital services, treatments, costs, and appointments."
+      />
       {/* Hero */}
       <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
         <div className="container-custom">
