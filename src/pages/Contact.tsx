@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/form";
 import { Layout } from "@/components/layout/Layout";
 import { useToast } from "@/hooks/use-toast";
+import { SEOHead } from "@/components/SEOHead";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100),
@@ -83,7 +85,10 @@ export default function Contact() {
 
   return (
     <Layout>
-      {/* Hero */}
+      <SEOHead 
+        title="Contact Us"
+        description="Get in touch with SmileCare Dental Hospital. Find our location, phone numbers, email, and working hours. Send us a message."
+      />
       <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
         <div className="container-custom">
           <div className="max-w-3xl mx-auto text-center">

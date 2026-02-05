@@ -82,6 +82,43 @@
     --sidebar-ring: 199 89% 48%;
   }
 
+  /* Soft/Low-light mode - easier on eyes */
+  [data-theme="soft"] {
+    --background: 220 20% 97%;
+    --foreground: 220 15% 25%;
+
+    --card: 220 20% 99%;
+    --card-foreground: 220 15% 25%;
+
+    --popover: 220 20% 99%;
+    --popover-foreground: 220 15% 25%;
+
+    --primary: 199 75% 45%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 199 40% 93%;
+    --secondary-foreground: 199 75% 35%;
+
+    --muted: 220 15% 94%;
+    --muted-foreground: 220 10% 50%;
+
+    --accent: 172 55% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --success: 160 70% 35%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 80% 48%;
+    --warning-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 220 15% 88%;
+    --input: 220 15% 88%;
+    --ring: 199 75% 45%;
+  }
+
   .dark {
     --background: 215 25% 8%;
     --foreground: 210 40% 98%;
@@ -230,5 +267,26 @@
 
   .link-underline:hover::after {
     @apply w-full;
+  }
+
+  /* Shadow utilities */
+  .shadow-soft {
+    box-shadow: var(--shadow-md);
+  }
+
+  .shadow-card {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shadow-glow {
+    box-shadow: var(--shadow-glow);
+  }
+
+  /* Line clamp utility */
+  .line-clamp-4 {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 }

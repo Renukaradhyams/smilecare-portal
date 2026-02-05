@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";
+import { SEOHead } from "@/components/SEOHead";
+import { AnimatedGalleryGrid } from "@/components/GalleryLightbox";
 import { cn } from "@/lib/utils";
 
 const categories = [
@@ -83,10 +86,20 @@ export default function Gallery() {
 
   return (
     <Layout>
+      <SEOHead 
+        title="Gallery"
+        description="Take a virtual tour of SmileCare Dental Hospital. See our state-of-the-art facilities, modern equipment, and comfortable treatment rooms."
+      />
+
       {/* Hero */}
       <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
         <div className="container-custom">
-          <div className="max-w-3xl mx-auto text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-3xl mx-auto text-center"
+          >
             <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
               Gallery
             </span>
@@ -97,7 +110,7 @@ export default function Gallery() {
               Take a virtual tour of our state-of-the-art dental facility. 
               See our modern equipment, comfortable treatment rooms, and friendly team.
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -105,11 +118,18 @@ export default function Gallery() {
       <section className="section-padding">
         <div className="container-custom">
           {/* Category Filter */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {categories.map((category) => (
-              <button
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="flex flex-wrap justify-center gap-3 mb-12"
+          >
+            {categories.map((category, index) => (
+              <motion.button
                 key={category}
                 onClick={() => setActiveCategory(category)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 className={cn(
                   "px-6 py-2 rounded-full text-sm font-medium transition-all duration-300",
                   activeCategory === category
@@ -118,35 +138,15 @@ export default function Gallery() {
                 )}
               >
                 {category}
-              </button>
+              </motion.button>
             ))}
-          </div>
+          </motion.div>
 
-          {/* Gallery Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredImages.map((image, index) => (
-              <div
-                key={index}
-                className="group relative rounded-2xl overflow-hidden aspect-[4/3] cursor-pointer animate-fade-up"
-                style={{ animationDelay: `${index * 0.05}s` }}
-              >
-                <img
-                  src={image.src}
-                  alt={image.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-                  <span className="text-xs text-primary-foreground/80 bg-primary/50 px-2 py-1 rounded-full">
-                    {image.category}
-                  </span>
-                  <h3 className="text-lg font-semibold text-background mt-2">
-                    {image.title}
-                  </h3>
-                </div>
-              </div>
-            ))}
-          </div>
+          {/* Gallery Grid with Lightbox */}
+          <AnimatedGalleryGrid 
+            images={galleryImages} 
+            filteredImages={filteredImages} 
+          />
         </div>
       </section>
 
@@ -158,13 +158,18 @@ export default function Gallery() {
             title="Want to See More?"
             description="Schedule a visit to experience our world-class facility in person. Our team would love to show you around."
           />
-          <div className="mt-8">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-8"
+          >
             <a href="/appointment">
               <button className="px-8 py-4 bg-primary text-primary-foreground rounded-xl font-medium hover:bg-primary/90 transition-colors">
                 Schedule a Visit
               </button>
             </a>
-          </div>
+          </motion.div>
         </div>
       </section>
     </Layout>

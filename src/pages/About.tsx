@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { 
   ArrowRight, 
   Target, 
@@ -13,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";
+import { SEOHead } from "@/components/SEOHead";
 
 const values = [
   {
@@ -57,6 +59,10 @@ const milestones = [
 export default function About() {
   return (
     <Layout>
+      <SEOHead 
+        title="About Us"
+        description="Learn about SmileCare Dental Hospital's 25+ years of excellence in dental care. Our mission, vision, and commitment to patient care."
+      />
       {/* Hero Section */}
       <section className="relative py-20 md:py-28 bg-gradient-to-br from-secondary via-background to-secondary/50 overflow-hidden">
         <div className="absolute inset-0 opacity-5">

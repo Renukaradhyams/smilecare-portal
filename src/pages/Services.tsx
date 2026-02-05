@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import { 
   ArrowRight,
   Stethoscope,
@@ -14,6 +15,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";
+import { ServiceTimeline } from "@/components/ServiceTimeline";
+import { SEOHead } from "@/components/SEOHead";
 
 const services = [
   {
@@ -29,6 +32,12 @@ const services = [
       "Gum disease treatment",
       "Oral cancer screening",
       "Dental sealants",
+    ],
+    timeline: [
+      { title: "Initial Examination", description: "Complete oral health assessment and X-rays" },
+      { title: "Treatment Planning", description: "Discuss findings and recommended treatments" },
+      { title: "Procedure", description: "Perform necessary treatments with comfort measures" },
+      { title: "Follow-up Care", description: "Schedule regular check-ups and maintenance" },
     ],
     image: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=600&h=400&fit=crop",
   },
@@ -46,6 +55,12 @@ const services = [
       "Post and core buildup",
       "Crown placement",
     ],
+    timeline: [
+      { title: "Diagnosis", description: "X-ray and examination to assess damage" },
+      { title: "Anesthesia", description: "Numb the area for a pain-free experience" },
+      { title: "Cleaning & Shaping", description: "Remove infected tissue and clean canals" },
+      { title: "Filling & Sealing", description: "Fill and seal the tooth permanently" },
+    ],
     image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600&h=400&fit=crop",
   },
   {
@@ -61,6 +76,12 @@ const services = [
       "Invisalign clear aligners",
       "Lingual braces",
       "Retainers and maintenance",
+    ],
+    timeline: [
+      { title: "Consultation", description: "Assessment and 3D scan of your teeth" },
+      { title: "Treatment Plan", description: "Custom plan with expected timeline" },
+      { title: "Active Treatment", description: "Regular adjustments and monitoring" },
+      { title: "Retention", description: "Retainers to maintain your new smile" },
     ],
     image: "https://images.unsplash.com/photo-1609840114035-3c981b782dfe?w=600&h=400&fit=crop",
   },
@@ -78,6 +99,12 @@ const services = [
       "Bone grafting",
       "Sinus lift procedures",
     ],
+    timeline: [
+      { title: "Evaluation", description: "3D imaging and bone density assessment" },
+      { title: "Implant Placement", description: "Surgical placement of titanium post" },
+      { title: "Healing Period", description: "3-6 months for bone integration" },
+      { title: "Crown Placement", description: "Attach custom-made crown" },
+    ],
     image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=600&h=400&fit=crop",
   },
   {
@@ -93,6 +120,12 @@ const services = [
       "Space maintainers",
       "Early orthodontic assessment",
       "Behavior management",
+    ],
+    timeline: [
+      { title: "Fun Introduction", description: "Meet the team in a friendly setting" },
+      { title: "Gentle Examination", description: "Kid-friendly check-up and cleaning" },
+      { title: "Education", description: "Teach proper brushing techniques" },
+      { title: "Preventive Care", description: "Apply sealants and fluoride" },
     ],
     image: "https://images.unsplash.com/photo-1489710437720-ebb67ec84dd2?w=600&h=400&fit=crop",
   },
@@ -110,6 +143,12 @@ const services = [
       "Tooth reshaping",
       "Digital smile design",
     ],
+    timeline: [
+      { title: "Smile Analysis", description: "Digital imaging and design consultation" },
+      { title: "Treatment Plan", description: "Preview your new smile with mockups" },
+      { title: "Preparation", description: "Prepare teeth for veneers/bonding" },
+      { title: "Final Placement", description: "Attach permanent restorations" },
+    ],
     image: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=600&h=400&fit=crop",
   },
   {
@@ -125,6 +164,12 @@ const services = [
       "Internal bleaching",
       "Whitening touch-ups",
       "Maintenance programs",
+    ],
+    timeline: [
+      { title: "Shade Assessment", description: "Determine current and target shade" },
+      { title: "Preparation", description: "Clean teeth and protect gums" },
+      { title: "Whitening Treatment", description: "Apply gel and activate with light" },
+      { title: "Final Result", description: "Reveal your brighter smile" },
     ],
     image: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=600&h=400&fit=crop",
   },
@@ -142,6 +187,12 @@ const services = [
       "Frenectomy",
       "Pre-prosthetic surgery",
     ],
+    timeline: [
+      { title: "Consultation", description: "X-rays and surgical planning" },
+      { title: "Pre-op Preparation", description: "Instructions and sedation options" },
+      { title: "Surgery", description: "Minimally invasive procedure" },
+      { title: "Recovery", description: "Post-op care and follow-up" },
+    ],
     image: "https://images.unsplash.com/photo-1629909615184-74f495363b67?w=600&h=400&fit=crop",
   },
 ];
@@ -149,10 +200,20 @@ const services = [
 export default function Services() {
   return (
     <Layout>
+      <SEOHead 
+        title="Our Services"
+        description="Comprehensive dental services at SmileCare Hospital - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
+      />
+
       {/* Hero */}
       <section className="relative py-20 md:py-28 bg-gradient-to-br from-secondary via-background to-secondary/50">
         <div className="container-custom">
-          <div className="max-w-3xl mx-auto text-center">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-3xl mx-auto text-center"
+          >
             <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
               Our Services
             </span>
@@ -163,34 +224,51 @@ export default function Services() {
               From routine check-ups to advanced treatments, we offer a complete range of 
               dental services to meet all your oral health needs under one roof.
             </p>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Services List */}
       <section className="section-padding">
         <div className="container-custom">
-          <div className="space-y-20">
+          <div className="space-y-24">
             {services.map((service, index) => (
-              <div
+              <motion.div
                 key={service.id}
                 id={service.id}
-                className={`grid lg:grid-cols-2 gap-12 items-center ${
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.6 }}
+                className={`grid lg:grid-cols-2 gap-12 items-start ${
                   index % 2 === 1 ? "lg:flex-row-reverse" : ""
                 }`}
               >
                 <div className={index % 2 === 1 ? "lg:order-2" : ""}>
-                  <div className="relative rounded-2xl overflow-hidden group">
+                  <motion.div 
+                    className="relative rounded-2xl overflow-hidden group"
+                    whileHover={{ scale: 1.02 }}
+                    transition={{ duration: 0.3 }}
+                  >
                     <img
                       src={service.image}
                       alt={service.title}
                       className="w-full h-[300px] md:h-[400px] object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute top-4 left-4">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg">
+                      <motion.div 
+                        className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg"
+                        whileHover={{ rotate: 5, scale: 1.1 }}
+                      >
                         <service.icon className="h-7 w-7" />
-                      </div>
+                      </motion.div>
                     </div>
+                  </motion.div>
+
+                  {/* Procedure Timeline */}
+                  <div className="mt-8">
+                    <h4 className="text-lg font-semibold text-foreground mb-4">Treatment Process</h4>
+                    <ServiceTimeline steps={service.timeline} />
                   </div>
                 </div>
                 <div className={index % 2 === 1 ? "lg:order-1" : ""}>
@@ -204,10 +282,17 @@ export default function Services() {
                     <h4 className="font-semibold text-foreground">Procedures Include:</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {service.procedures.map((procedure, i) => (
-                        <div key={i} className="flex items-center gap-2">
+                        <motion.div 
+                          key={i} 
+                          className="flex items-center gap-2"
+                          initial={{ opacity: 0, x: -10 }}
+                          whileInView={{ opacity: 1, x: 0 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: i * 0.05 }}
+                        >
                           <CheckCircle className="h-5 w-5 text-success flex-shrink-0" />
                           <span className="text-sm text-muted-foreground">{procedure}</span>
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
                   </div>
@@ -218,7 +303,7 @@ export default function Services() {
                     </Button>
                   </Link>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -227,19 +312,25 @@ export default function Services() {
       {/* CTA */}
       <section className="section-padding bg-primary">
         <div className="container-custom text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-            Not Sure Which Treatment You Need?
-          </h2>
-          <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
-            Book a consultation with our experts. We'll examine your oral health 
-            and recommend the best treatment plan for your needs.
-          </p>
-          <Link to="/appointment">
-            <Button size="lg" variant="secondary" className="btn-shine">
-              Schedule Consultation
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
+              Not Sure Which Treatment You Need?
+            </h2>
+            <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
+              Book a consultation with our experts. We'll examine your oral health 
+              and recommend the best treatment plan for your needs.
+            </p>
+            <Link to="/appointment">
+              <Button size="lg" variant="secondary" className="btn-shine">
+                Schedule Consultation
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
+            </Link>
+          </motion.div>
         </div>
       </section>
     </Layout>
