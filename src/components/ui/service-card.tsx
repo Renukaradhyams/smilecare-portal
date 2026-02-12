@@ -25,38 +25,41 @@ export function ServiceCard({
 }: ServiceCardProps) {
   return (
     <motion.div
-      whileHover={{ y: -8, scale: 1.02 }}
-      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -10, scale: 1.03 }}
+      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       style={style}
       className={className}
     >
       <Link
         to={href}
         className={cn(
-          "group block p-6 md:p-8 rounded-2xl transition-all duration-300 h-full relative overflow-hidden",
-          variant === "default" && "bg-card border hover:border-primary/30 hover:shadow-card",
-          variant === "featured" && "bg-primary text-primary-foreground hover:shadow-glow"
+          "group block p-6 md:p-8 rounded-2xl transition-all duration-500 h-full relative overflow-hidden",
+          variant === "default" && "glass-card-strong hover:shadow-3d",
+          variant === "featured" && "bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-3d"
         )}
       >
-        {/* Glow effect on hover */}
-        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5" />
+        {/* Animated glow overlay */}
+        <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-accent/10" />
         </div>
+
+        {/* Floating background orb */}
+        <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-primary/5 group-hover:bg-primary/10 transition-all duration-700 group-hover:scale-125" />
 
         <motion.div
           className={cn(
-            "flex h-14 w-14 items-center justify-center rounded-xl mb-6 transition-all duration-300",
-            variant === "default" && "bg-secondary text-primary group-hover:bg-primary group-hover:text-primary-foreground",
-            variant === "featured" && "bg-primary-foreground/20 text-primary-foreground"
+            "relative flex h-16 w-16 items-center justify-center rounded-2xl mb-6 transition-all duration-500",
+            variant === "default" && "bg-gradient-to-br from-primary/10 to-accent/10 text-primary group-hover:from-primary group-hover:to-accent group-hover:text-primary-foreground group-hover:shadow-lg",
+            variant === "featured" && "bg-primary-foreground/20 text-primary-foreground backdrop-blur-sm"
           )}
           whileHover={{ rotate: 5, scale: 1.1 }}
           transition={{ type: "spring", stiffness: 300 }}
         >
-          <Icon className="h-7 w-7" />
+          <Icon className="h-8 w-8" />
         </motion.div>
         <h3
           className={cn(
-            "text-xl font-semibold mb-3",
+            "relative text-xl font-semibold mb-3",
             variant === "default" && "text-foreground group-hover:text-primary transition-colors",
             variant === "featured" && "text-primary-foreground"
           )}
@@ -65,7 +68,7 @@ export function ServiceCard({
         </h3>
         <p
           className={cn(
-            "text-sm leading-relaxed mb-4",
+            "relative text-sm leading-relaxed mb-4",
             variant === "default" && "text-muted-foreground",
             variant === "featured" && "text-primary-foreground/80"
           )}
@@ -74,17 +77,17 @@ export function ServiceCard({
         </p>
         <div
           className={cn(
-            "flex items-center gap-2 text-sm font-medium transition-all duration-300 group-hover:gap-3",
+            "relative flex items-center gap-2 text-sm font-medium transition-all duration-300 group-hover:gap-3",
             variant === "default" && "text-primary",
             variant === "featured" && "text-primary-foreground"
           )}
         >
           Learn More
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
         </div>
 
-        {/* Bottom glow border on hover */}
-        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        {/* Bottom glow line */}
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       </Link>
     </motion.div>
   );

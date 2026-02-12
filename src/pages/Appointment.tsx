@@ -32,13 +32,13 @@ export default function Appointment() {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, type: "spring" }}
-              className="max-w-xl mx-auto text-center"
+              className="max-w-xl mx-auto text-center glass-card-strong rounded-3xl p-10 shadow-3d"
             >
               <motion.div 
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.2, type: "spring", stiffness: 200 }}
-                className="flex h-20 w-20 items-center justify-center rounded-full bg-success/10 mx-auto mb-6"
+                className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-success/20 to-accent/20 mx-auto mb-6"
               >
                 <CheckCircle className="h-10 w-10 text-success" />
               </motion.div>
@@ -57,14 +57,13 @@ export default function Appointment() {
                 className="text-muted-foreground mb-8"
               >
                 Thank you for booking with SmileCare Dental Hospital. We've sent a 
-                confirmation email to your registered email address. Our team will 
-                contact you shortly to confirm your appointment.
+                confirmation email to your registered email address.
               </motion.p>
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.5 }}
-                className="bg-card p-6 rounded-2xl border mb-8"
+                className="bg-muted/50 p-6 rounded-2xl border border-primary/10 mb-8"
               >
                 <h3 className="font-semibold text-foreground mb-4">What's Next?</h3>
                 <ul className="text-left space-y-3 text-muted-foreground">
@@ -86,7 +85,7 @@ export default function Appointment() {
                   ))}
                 </ul>
               </motion.div>
-              <Button onClick={() => setIsSubmitted(false)} variant="outline">
+              <Button onClick={() => setIsSubmitted(false)} variant="outline" className="rounded-xl">
                 Book Another Appointment
               </Button>
             </motion.div>
@@ -100,97 +99,86 @@ export default function Appointment() {
     <Layout>
       <SEOHead 
         title="Book Appointment"
-        description="Book your dental appointment online at SmileCare Dental Hospital. Easy scheduling, expert dentists, and quality care."
+        description="Book your dental appointment online at SmileCare Dental Hospital."
       />
 
-      {/* Hero */}
-      <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
-        <div className="container-custom">
+      {/* Hero - 3D */}
+      <section className="relative py-16 md:py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
+        <div className="absolute top-10 right-10 w-64 h-64 rounded-full bg-primary/8 blur-[100px] animate-blob" />
+        <div className="absolute bottom-10 left-20 w-48 h-48 rounded-full bg-accent/8 blur-[80px] animate-blob-delay-2" />
+        <div className="container-custom relative z-10">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
+            <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary rounded-full text-sm font-semibold mb-6 border border-primary/20">
               Book Appointment
             </span>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
               Schedule Your Visit
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Book your appointment online and take the first step towards a healthier smile. 
-              We'll confirm your appointment within 24 hours.
+              Book your appointment online and take the first step towards a healthier smile.
             </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Form Section */}
-      <section className="section-padding">
+      {/* Form Section - 3D glass */}
+      <section className="section-padding relative">
         <div className="container-custom">
           <div className="grid lg:grid-cols-3 gap-12">
-            {/* Wizard Form */}
+            {/* Wizard Form - Glass card */}
             <motion.div 
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="lg:col-span-2"
             >
-              <AppointmentWizard onSuccess={handleSuccess} />
+              <div className="glass-card-strong rounded-3xl p-1 shadow-3d">
+                <AppointmentWizard onSuccess={handleSuccess} />
+              </div>
             </motion.div>
 
-            {/* Sidebar */}
+            {/* Sidebar - 3D cards */}
             <motion.div 
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
               className="space-y-6"
             >
-              <div className="bg-card p-6 rounded-2xl border">
+              <div className="glass-card-strong p-6 rounded-2xl shadow-3d">
                 <h3 className="font-semibold text-foreground mb-4">Contact Information</h3>
                 <div className="space-y-4">
-                  <div className="flex items-start gap-3">
-                    <Phone className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-foreground">Phone</p>
-                      <p className="text-sm text-muted-foreground">+91 98765 43210</p>
+                  {[
+                    { Icon: Phone, label: "Phone", value: "+91 98765 43210" },
+                    { Icon: Mail, label: "Email", value: "info@smilecare.in" },
+                    { Icon: MapPin, label: "Address", value: "123 Health Street, Andheri West, Mumbai, Maharashtra 400053" },
+                    { Icon: Clock, label: "Working Hours", value: "Mon - Sat: 9:00 AM - 8:00 PM" },
+                  ].map(({ Icon, label, value }) => (
+                    <div key={label} className="flex items-start gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex-shrink-0">
+                        <Icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">{label}</p>
+                        <p className="text-sm text-muted-foreground">{value}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Mail className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-foreground">Email</p>
-                      <p className="text-sm text-muted-foreground">info@smilecare.in</p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <MapPin className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-foreground">Address</p>
-                      <p className="text-sm text-muted-foreground">
-                        123 Health Street, Andheri West, Mumbai, Maharashtra 400053
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <Clock className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                      <p className="font-medium text-foreground">Working Hours</p>
-                      <p className="text-sm text-muted-foreground">Mon - Sat: 9:00 AM - 8:00 PM</p>
-                      <p className="text-sm text-muted-foreground">Sunday: Emergency Only</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </div>
 
-              <div className="bg-primary/5 p-6 rounded-2xl border border-primary/20">
+              <div className="glass-card-strong p-6 rounded-2xl border-primary/20 shadow-3d bg-gradient-to-br from-primary/5 to-accent/5">
                 <h3 className="font-semibold text-foreground mb-3">Need Urgent Care?</h3>
                 <p className="text-sm text-muted-foreground mb-4">
                   For dental emergencies, call our 24/7 helpline immediately.
                 </p>
                 <a href="tel:+919876543210">
-                  <Button variant="outline" className="w-full">
+                  <Button variant="outline" className="w-full rounded-xl border-primary/30">
                     <Phone className="mr-2 h-4 w-4" />
                     Emergency: +91 98765 43210
                   </Button>

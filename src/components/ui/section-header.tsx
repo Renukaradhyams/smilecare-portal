@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 
 interface SectionHeaderProps {
   badge?: string;
@@ -24,17 +25,35 @@ export function SectionHeader({
       )}
     >
       {badge && (
-        <span className="inline-block px-4 py-1.5 bg-secondary text-secondary-foreground text-sm font-medium rounded-full mb-4">
+        <motion.span 
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4 }}
+          className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary text-sm font-semibold rounded-full mb-4 border border-primary/20 backdrop-blur-sm"
+        >
           {badge}
-        </span>
+        </motion.span>
       )}
-      <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
+      <motion.h2 
+        initial={{ opacity: 0, y: 15 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5, delay: 0.1 }}
+        className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4"
+      >
         {title}
-      </h2>
+      </motion.h2>
       {description && (
-        <p className="text-lg text-muted-foreground leading-relaxed">
+        <motion.p 
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="text-lg text-muted-foreground leading-relaxed"
+        >
           {description}
-        </p>
+        </motion.p>
       )}
     </div>
   );

@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { motion } from "framer-motion";
-import { Phone, Mail, MapPin, Clock, Send, CheckCircle } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Send, CheckCircle, Facebook, Instagram, Twitter, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,6 +52,13 @@ const contactInfo = [
   },
 ];
 
+const socialIcons = [
+  { Icon: Facebook, label: "Facebook" },
+  { Icon: Instagram, label: "Instagram" },
+  { Icon: Twitter, label: "Twitter" },
+  { Icon: Linkedin, label: "LinkedIn" },
+];
+
 export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -71,14 +78,11 @@ export default function Contact() {
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    
     console.log("Contact form data:", data);
-    
     toast({
       title: "Message Sent!",
       description: "We'll get back to you within 24 hours.",
     });
-    
     setIsSubmitted(true);
     setIsSubmitting(false);
   };
@@ -87,37 +91,45 @@ export default function Contact() {
     <Layout>
       <SEOHead 
         title="Contact Us"
-        description="Get in touch with SmileCare Dental Hospital. Find our location, phone numbers, email, and working hours. Send us a message."
+        description="Get in touch with SmileCare Dental Hospital."
       />
-      <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
-        <div className="container-custom">
+
+      {/* Hero - 3D */}
+      <section className="relative py-16 md:py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
+        <div className="absolute top-10 right-10 w-72 h-72 rounded-full bg-primary/8 blur-[100px] animate-blob" />
+        <div className="absolute bottom-10 left-10 w-56 h-56 rounded-full bg-accent/8 blur-[80px] animate-blob-delay-2" />
+        <div className="container-custom relative z-10">
           <div className="max-w-3xl mx-auto text-center">
-            <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
+            <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary rounded-full text-sm font-semibold mb-6 border border-primary/20">
               Contact Us
             </span>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
               Get in Touch
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Have questions or need to reach us? We're here to help. 
-              Contact us through any of the methods below.
+              Have questions or need to reach us? We're here to help.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Contact Info Cards */}
+      {/* Contact Info Cards - 3D glass */}
       <section className="py-12 -mt-8">
         <div className="container-custom">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {contactInfo.map((info, index) => (
-              <div
+              <motion.div
                 key={info.title}
-                className="bg-card p-6 rounded-2xl border hover:shadow-card transition-shadow animate-fade-up"
-                style={{ animationDelay: `${index * 0.1}s` }}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                whileHover={{ y: -8 }}
+                className="glass-card-strong p-6 rounded-2xl transition-all duration-500 hover:shadow-3d"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground mb-4">
-                  <info.icon className="h-6 w-6" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground mb-4 shadow-lg">
+                  <info.icon className="h-7 w-7" />
                 </div>
                 <h3 className="font-semibold text-foreground mb-3">{info.title}</h3>
                 <div className="space-y-1">
@@ -125,20 +137,25 @@ export default function Contact() {
                     <p key={i} className="text-sm text-muted-foreground">{detail}</p>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Map & Form */}
+      {/* Map & Form - 3D split layout */}
       <section className="section-padding">
         <div className="container-custom">
           <div className="grid lg:grid-cols-2 gap-12">
-            {/* Map */}
-            <div>
+            {/* Map - 3D frame */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+            >
               <h2 className="text-2xl font-bold text-foreground mb-6">Find Us</h2>
-              <div className="rounded-2xl overflow-hidden border h-[400px] lg:h-full min-h-[400px]">
+              <div className="rounded-2xl overflow-hidden shadow-3d border border-primary/10 h-[400px] lg:h-[calc(100%-3rem)]">
                 <iframe
                   src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3769.9668461259!2d72.8307!3d19.1196!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTnCsDA3JzEwLjYiTiA3MsKwNDknNTAuNSJF!5e0!3m2!1sen!2sin!4v1234567890"
                   width="100%"
@@ -150,26 +167,51 @@ export default function Contact() {
                   title="SmileCare Location"
                 />
               </div>
-            </div>
 
-            {/* Form */}
-            <div>
+              {/* Social Icons */}
+              <div className="mt-6 flex items-center gap-3">
+                <span className="text-sm text-muted-foreground font-medium">Follow Us:</span>
+                {socialIcons.map(({ Icon, label }) => (
+                  <motion.a
+                    key={label}
+                    href="#"
+                    whileHover={{ y: -4, scale: 1.15 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="flex h-11 w-11 items-center justify-center rounded-xl glass-card-strong text-primary hover:bg-gradient-to-br hover:from-primary hover:to-accent hover:text-primary-foreground transition-all duration-300 hover:shadow-lg"
+                  >
+                    <Icon className="h-5 w-5" />
+                  </motion.a>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Form - 3D glass card */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+            >
               <h2 className="text-2xl font-bold text-foreground mb-6">Send Us a Message</h2>
               {isSubmitted ? (
-                <div className="bg-card p-8 rounded-2xl border text-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success/10 mx-auto mb-4">
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="glass-card-strong p-8 rounded-2xl text-center shadow-3d"
+                >
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-success/20 to-accent/20 mx-auto mb-4">
                     <CheckCircle className="h-8 w-8 text-success" />
                   </div>
                   <h3 className="text-xl font-semibold text-foreground mb-2">Message Sent!</h3>
                   <p className="text-muted-foreground mb-6">
                     Thank you for contacting us. We'll respond within 24 hours.
                   </p>
-                  <Button onClick={() => setIsSubmitted(false)} variant="outline">
+                  <Button onClick={() => setIsSubmitted(false)} variant="outline" className="rounded-xl">
                     Send Another Message
                   </Button>
-                </div>
+                </motion.div>
               ) : (
-                <div className="bg-card p-6 md:p-8 rounded-2xl border">
+                <div className="glass-card-strong p-6 md:p-8 rounded-2xl shadow-3d">
                   <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -180,7 +222,7 @@ export default function Contact() {
                             <FormItem>
                               <FormLabel>Full Name</FormLabel>
                               <FormControl>
-                                <Input placeholder="Your name" {...field} />
+                                <Input placeholder="Your name" className="rounded-xl bg-background/50 border-primary/10 focus:border-primary focus:ring-primary/20" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -193,7 +235,7 @@ export default function Contact() {
                             <FormItem>
                               <FormLabel>Phone Number</FormLabel>
                               <FormControl>
-                                <Input placeholder="10-digit number" {...field} />
+                                <Input placeholder="10-digit number" className="rounded-xl bg-background/50 border-primary/10 focus:border-primary focus:ring-primary/20" {...field} />
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -208,7 +250,7 @@ export default function Contact() {
                           <FormItem>
                             <FormLabel>Email Address</FormLabel>
                             <FormControl>
-                              <Input type="email" placeholder="your@email.com" {...field} />
+                              <Input type="email" placeholder="your@email.com" className="rounded-xl bg-background/50 border-primary/10 focus:border-primary focus:ring-primary/20" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -222,7 +264,7 @@ export default function Contact() {
                           <FormItem>
                             <FormLabel>Subject</FormLabel>
                             <FormControl>
-                              <Input placeholder="How can we help?" {...field} />
+                              <Input placeholder="How can we help?" className="rounded-xl bg-background/50 border-primary/10 focus:border-primary focus:ring-primary/20" {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -238,7 +280,7 @@ export default function Contact() {
                             <FormControl>
                               <Textarea
                                 placeholder="Write your message here..."
-                                className="min-h-[150px]"
+                                className="min-h-[150px] rounded-xl bg-background/50 border-primary/10 focus:border-primary focus:ring-primary/20"
                                 {...field}
                               />
                             </FormControl>
@@ -250,7 +292,7 @@ export default function Contact() {
                       <Button
                         type="submit"
                         size="lg"
-                        className="w-full btn-shine"
+                        className="w-full btn-shine btn-glow btn-ripple rounded-xl bg-gradient-to-r from-primary to-accent border-0"
                         disabled={isSubmitting}
                       >
                         {isSubmitting ? "Sending..." : "Send Message"}
@@ -260,7 +302,7 @@ export default function Contact() {
                   </Form>
                 </div>
               )}
-            </div>
+            </motion.div>
           </div>
         </div>
       </section>
