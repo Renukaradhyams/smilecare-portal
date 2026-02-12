@@ -24,19 +24,14 @@ export function SmartHeader() {
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     const previous = scrollY.getPrevious() ?? 0;
-    
-    // Show/hide based on scroll direction
     if (latest > previous && latest > 150) {
       setIsVisible(false);
     } else {
       setIsVisible(true);
     }
-    
-    // Add background blur when scrolled
     setIsScrolled(latest > 50);
   });
 
-  // Close mobile menu on route change
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
@@ -51,7 +46,7 @@ export function SmartHeader() {
       >
         {/* Top bar */}
         <motion.div 
-          className="hidden md:block bg-primary text-primary-foreground"
+          className="hidden md:block bg-gradient-to-r from-primary via-primary to-accent text-primary-foreground"
           initial={{ opacity: 1 }}
           animate={{ 
             opacity: isScrolled ? 0 : 1,
@@ -79,13 +74,13 @@ export function SmartHeader() {
           </div>
         </motion.div>
 
-        {/* Main navigation */}
+        {/* Main navigation - Glassmorphism */}
         <nav
           className={cn(
-            "border-b shadow-soft transition-all duration-300",
+            "border-b transition-all duration-500",
             isScrolled 
-              ? "bg-card/95 backdrop-blur-xl" 
-              : "bg-card/95 backdrop-blur-md"
+              ? "glass-card-strong shadow-3d" 
+              : "bg-card/80 backdrop-blur-md"
           )}
         >
           <div className="container-custom">
@@ -93,8 +88,8 @@ export function SmartHeader() {
               {/* Logo */}
               <Link to="/" className="flex items-center gap-3 group">
                 <motion.div 
-                  className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-lg md:text-xl"
-                  whileHover={{ scale: 1.05, rotate: 5 }}
+                  className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground font-bold text-lg md:text-xl shadow-lg"
+                  whileHover={{ scale: 1.1, rotate: 5 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
                   S
@@ -116,17 +111,17 @@ export function SmartHeader() {
                     key={item.name}
                     to={item.href}
                     className={cn(
-                      "relative px-4 py-2 text-sm font-medium rounded-lg transition-colors",
+                      "relative px-4 py-2 text-sm font-medium rounded-xl transition-all duration-300 nav-link-underline",
                       location.pathname === item.href
                         ? "text-primary"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
                     )}
                   >
                     {item.name}
                     {location.pathname === item.href && (
                       <motion.div
                         layoutId="nav-indicator"
-                        className="absolute inset-0 bg-secondary rounded-lg -z-10"
+                        className="absolute inset-0 bg-primary/10 rounded-xl -z-10 border border-primary/20"
                         transition={{ type: "spring", stiffness: 300, damping: 30 }}
                       />
                     )}
@@ -137,8 +132,8 @@ export function SmartHeader() {
               {/* CTA Button */}
               <div className="hidden lg:flex lg:items-center lg:gap-4">
                 <Link to="/appointment">
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button className="btn-shine">
+                  <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                    <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
                       Book Appointment
                     </Button>
                   </motion.div>
@@ -148,7 +143,7 @@ export function SmartHeader() {
               {/* Mobile menu button */}
               <motion.button
                 type="button"
-                className="lg:hidden p-2 rounded-lg hover:bg-muted transition-colors"
+                className="lg:hidden p-2 rounded-xl hover:bg-primary/10 transition-colors"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 whileTap={{ scale: 0.95 }}
               >
@@ -188,7 +183,7 @@ export function SmartHeader() {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:hidden absolute top-full left-0 right-0 bg-card border-b shadow-lg overflow-hidden"
+                className="lg:hidden absolute top-full left-0 right-0 glass-card-strong border-b shadow-3d overflow-hidden"
               >
                 <div className="container-custom py-4 space-y-2">
                   {navigation.map((item, index) => (
@@ -202,10 +197,10 @@ export function SmartHeader() {
                         to={item.href}
                         onClick={() => setMobileMenuOpen(false)}
                         className={cn(
-                          "block px-4 py-3 text-sm font-medium rounded-lg transition-colors",
+                          "block px-4 py-3 text-sm font-medium rounded-xl transition-colors",
                           location.pathname === item.href
-                            ? "bg-secondary text-primary"
-                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                            ? "bg-primary/10 text-primary border border-primary/20"
+                            : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
                         )}
                       >
                         {item.name}
@@ -219,7 +214,7 @@ export function SmartHeader() {
                     className="pt-2"
                   >
                     <Link to="/appointment" onClick={() => setMobileMenuOpen(false)}>
-                      <Button className="w-full btn-shine">
+                      <Button className="w-full btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
                         Book Appointment
                       </Button>
                     </Link>

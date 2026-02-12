@@ -17,7 +17,7 @@ const doctors = [
     experience: "15+ Years",
     availability: "Mon-Sat: 10AM-6PM",
     image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=500&fit=crop",
-    bio: "Dr. Priya Sharma is a renowned orthodontist with expertise in Invisalign and traditional braces. She has transformed thousands of smiles with her precision and artistic approach to orthodontic treatment.",
+    bio: "Dr. Priya Sharma is a renowned orthodontist with expertise in Invisalign and traditional braces.",
   },
   {
     name: "Dr. Rajesh Kumar",
@@ -26,7 +26,7 @@ const doctors = [
     experience: "12+ Years",
     availability: "Mon-Fri: 9AM-5PM",
     image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop",
-    bio: "Dr. Rajesh Kumar specializes in root canal treatments and has pioneered painless endodontic procedures. His gentle approach has helped patients overcome their fear of dental treatments.",
+    bio: "Dr. Rajesh Kumar specializes in root canal treatments and has pioneered painless endodontic procedures.",
   },
   {
     name: "Dr. Anita Desai",
@@ -35,7 +35,7 @@ const doctors = [
     experience: "10+ Years",
     availability: "Tue-Sat: 11AM-7PM",
     image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=500&fit=crop",
-    bio: "Dr. Anita Desai is an internationally certified implantologist trained in Germany. She specializes in complex implant cases and full-mouth rehabilitation.",
+    bio: "Dr. Anita Desai is an internationally certified implantologist trained in Germany.",
   },
   {
     name: "Dr. Vikram Shah",
@@ -44,7 +44,7 @@ const doctors = [
     experience: "25+ Years",
     availability: "Mon-Sat: 10AM-4PM",
     image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=500&fit=crop",
-    bio: "Dr. Vikram Shah is the founder of SmileCare and a leading prosthodontist. With over 25 years of experience, he has established SmileCare as a premier dental care destination.",
+    bio: "Dr. Vikram Shah is the founder of SmileCare and a leading prosthodontist.",
   },
   {
     name: "Dr. Meera Nair",
@@ -53,7 +53,7 @@ const doctors = [
     experience: "8+ Years",
     availability: "Mon-Sat: 9AM-5PM",
     image: "https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=400&h=500&fit=crop",
-    bio: "Dr. Meera Nair is passionate about children's dental health. Her child-friendly approach and fun techniques make dental visits enjoyable for kids.",
+    bio: "Dr. Meera Nair is passionate about children's dental health.",
   },
   {
     name: "Dr. Amit Patel",
@@ -62,7 +62,7 @@ const doctors = [
     experience: "14+ Years",
     availability: "Wed-Sun: 10AM-6PM",
     image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&h=500&fit=crop",
-    bio: "Dr. Amit Patel is an expert oral surgeon specializing in wisdom tooth extractions and jaw surgeries. His minimally invasive techniques ensure faster recovery.",
+    bio: "Dr. Amit Patel is an expert oral surgeon specializing in wisdom tooth extractions.",
   },
   {
     name: "Dr. Sunita Reddy",
@@ -71,7 +71,7 @@ const doctors = [
     experience: "11+ Years",
     availability: "Mon-Fri: 10AM-6PM",
     image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=500&fit=crop&q=80&brightness=1.1",
-    bio: "Dr. Sunita Reddy specializes in gum disease treatment and dental implant procedures. She is known for her comprehensive approach to periodontal health.",
+    bio: "Dr. Sunita Reddy specializes in gum disease treatment and dental implant procedures.",
   },
   {
     name: "Dr. Karan Mehta",
@@ -80,7 +80,7 @@ const doctors = [
     experience: "9+ Years",
     availability: "Tue-Sat: 11AM-7PM",
     image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=500&fit=crop",
-    bio: "Dr. Karan Mehta trained in the USA and brings the latest cosmetic dentistry techniques. His smile makeovers have featured in leading lifestyle magazines.",
+    bio: "Dr. Karan Mehta trained in the USA and brings the latest cosmetic dentistry techniques.",
   },
 ];
 
@@ -91,19 +91,22 @@ export default function Doctors() {
     <Layout>
       <SEOHead 
         title="Our Doctors"
-        description="Meet our team of expert dentists at SmileCare Dental Hospital. Experienced specialists in orthodontics, implants, root canals, and more."
+        description="Meet our team of expert dentists at SmileCare Dental Hospital."
       />
 
-      {/* Hero */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-br from-secondary via-background to-secondary/50">
-        <div className="container-custom">
+      {/* Hero - 3D glass */}
+      <section className="relative py-20 md:py-28 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
+        <div className="absolute top-20 left-20 w-72 h-72 rounded-full bg-primary/8 blur-[100px] animate-blob" />
+        <div className="absolute bottom-20 right-20 w-56 h-56 rounded-full bg-accent/8 blur-[80px] animate-blob-delay-2" />
+        <div className="container-custom relative z-10">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
+            <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary rounded-full text-sm font-semibold mb-6 border border-primary/20">
               Our Team
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
@@ -117,17 +120,17 @@ export default function Doctors() {
         </div>
       </section>
 
-      {/* Doctors Grid */}
+      {/* Doctors Grid - 3D floating cards */}
       <section className="section-padding">
         <div className="container-custom">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {doctors.map((doctor, index) => (
               <motion.div
                 key={doctor.name}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
+                transition={{ duration: 0.5, delay: index * 0.08 }}
               >
                 <DoctorCard
                   {...doctor}
@@ -139,16 +142,15 @@ export default function Doctors() {
         </div>
       </section>
 
-      {/* Doctor Profile Modal */}
       <DoctorProfileModal
         doctor={selectedDoctor}
         isOpen={!!selectedDoctor}
         onClose={() => setSelectedDoctor(null)}
       />
 
-      {/* Why Our Doctors */}
-      <section className="section-padding bg-muted/30">
-        <div className="container-custom">
+      {/* Why Our Doctors - 3D glass cards */}
+      <section className="section-padding relative bg-blobs">
+        <div className="container-custom relative z-10">
           <SectionHeader
             badge="Why Choose Us"
             title="Excellence in Every Consultation"
@@ -175,10 +177,10 @@ export default function Doctors() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: index * 0.1 }}
-                whileHover={{ y: -5 }}
-                className="bg-card p-8 rounded-2xl border hover:shadow-card transition-shadow text-center"
+                whileHover={{ y: -8 }}
+                className="glass-card-strong p-8 rounded-2xl text-center hover:shadow-3d transition-all duration-500"
               >
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary mx-auto mb-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/10 to-accent/10 text-primary mx-auto mb-4">
                   <span className="text-2xl font-bold">{index + 1}</span>
                 </div>
                 <h3 className="text-xl font-semibold text-foreground mb-3">{item.title}</h3>
@@ -204,7 +206,7 @@ export default function Doctors() {
               Book an appointment with the specialist best suited for your needs.
             </p>
             <Link to="/appointment">
-              <Button size="lg" className="btn-shine">
+              <Button size="lg" className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
                 Book Appointment
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
