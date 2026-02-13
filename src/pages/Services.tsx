@@ -10,7 +10,13 @@ import {
   Sparkles,
   Sun,
   Scissors,
-  CheckCircle
+  CheckCircle,
+  Shield,
+  Zap,
+  Eye,
+  Scan,
+  Layers,
+  Crown
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
@@ -25,14 +31,7 @@ const services = [
     title: "General Dentistry",
     shortDesc: "Comprehensive dental check-ups, cleanings, and preventive care.",
     description: "Our general dentistry services form the foundation of good oral health. We focus on prevention, early detection, and treatment of dental issues to keep your smile healthy for life.",
-    procedures: [
-      "Comprehensive dental examinations",
-      "Professional teeth cleaning (scaling)",
-      "Dental fillings and restorations",
-      "Gum disease treatment",
-      "Oral cancer screening",
-      "Dental sealants",
-    ],
+    procedures: ["Comprehensive dental examinations", "Professional teeth cleaning (scaling)", "Dental fillings and restorations", "Gum disease treatment", "Oral cancer screening", "Dental sealants"],
     timeline: [
       { title: "Initial Examination", description: "Complete oral health assessment and X-rays" },
       { title: "Treatment Planning", description: "Discuss findings and recommended treatments" },
@@ -46,15 +45,8 @@ const services = [
     icon: HeartPulse,
     title: "Root Canal Treatment",
     shortDesc: "Pain-free root canal therapy to save your natural teeth.",
-    description: "Modern root canal treatment is nothing like old stereotypes. Using advanced techniques and anesthesia, we make the procedure comfortable while saving your natural tooth from extraction.",
-    procedures: [
-      "Single visit root canal",
-      "Multi-rooted tooth treatment",
-      "Re-treatment of failed root canals",
-      "Apicoectomy (surgical root canal)",
-      "Post and core buildup",
-      "Crown placement",
-    ],
+    description: "Modern root canal treatment is nothing like old stereotypes. Using advanced techniques and anesthesia, we make the procedure comfortable while saving your natural tooth.",
+    procedures: ["Single visit root canal", "Multi-rooted tooth treatment", "Re-treatment of failed root canals", "Apicoectomy", "Post and core buildup", "Crown placement"],
     timeline: [
       { title: "Diagnosis", description: "X-ray and examination to assess damage" },
       { title: "Anesthesia", description: "Numb the area for a pain-free experience" },
@@ -69,14 +61,7 @@ const services = [
     title: "Braces & Aligners",
     shortDesc: "Straighten your teeth with modern orthodontic solutions.",
     description: "Whether you prefer traditional braces or invisible aligners, our orthodontic specialists can help you achieve perfectly aligned teeth and a beautiful smile at any age.",
-    procedures: [
-      "Metal braces",
-      "Ceramic (tooth-colored) braces",
-      "Self-ligating braces",
-      "Invisalign clear aligners",
-      "Lingual braces",
-      "Retainers and maintenance",
-    ],
+    procedures: ["Metal braces", "Ceramic braces", "Self-ligating braces", "Invisalign clear aligners", "Lingual braces", "Retainers and maintenance"],
     timeline: [
       { title: "Consultation", description: "Assessment and 3D scan of your teeth" },
       { title: "Treatment Plan", description: "Custom plan with expected timeline" },
@@ -91,14 +76,7 @@ const services = [
     title: "Dental Implants",
     shortDesc: "Permanent tooth replacement that looks and feels natural.",
     description: "Dental implants are the gold standard for replacing missing teeth. They provide a permanent, natural-looking solution that functions just like your own teeth.",
-    procedures: [
-      "Single tooth implants",
-      "Multiple tooth implants",
-      "All-on-4 / All-on-6",
-      "Implant-supported dentures",
-      "Bone grafting",
-      "Sinus lift procedures",
-    ],
+    procedures: ["Single tooth implants", "Multiple tooth implants", "All-on-4 / All-on-6", "Implant-supported dentures", "Bone grafting", "Sinus lift procedures"],
     timeline: [
       { title: "Evaluation", description: "3D imaging and bone density assessment" },
       { title: "Implant Placement", description: "Surgical placement of titanium post" },
@@ -112,15 +90,8 @@ const services = [
     icon: Baby,
     title: "Pediatric Dentistry",
     shortDesc: "Gentle dental care designed specifically for children.",
-    description: "Our pediatric dental team creates a fun, friendly environment that helps children feel comfortable while receiving the best dental care. We focus on prevention and education.",
-    procedures: [
-      "Child dental check-ups",
-      "Fluoride treatments",
-      "Dental sealants",
-      "Space maintainers",
-      "Early orthodontic assessment",
-      "Behavior management",
-    ],
+    description: "Our pediatric dental team creates a fun, friendly environment that helps children feel comfortable while receiving the best dental care.",
+    procedures: ["Child dental check-ups", "Fluoride treatments", "Dental sealants", "Space maintainers", "Early orthodontic assessment", "Behavior management"],
     timeline: [
       { title: "Fun Introduction", description: "Meet the team in a friendly setting" },
       { title: "Gentle Examination", description: "Kid-friendly check-up and cleaning" },
@@ -134,15 +105,8 @@ const services = [
     icon: Sparkles,
     title: "Cosmetic Dentistry",
     shortDesc: "Transform your smile with advanced aesthetic treatments.",
-    description: "Our cosmetic dentistry services can dramatically improve the appearance of your smile. From minor touch-ups to complete smile makeovers, we help you achieve the look you've always wanted.",
-    procedures: [
-      "Porcelain veneers",
-      "Dental bonding",
-      "Smile makeovers",
-      "Gum contouring",
-      "Tooth reshaping",
-      "Digital smile design",
-    ],
+    description: "Our cosmetic dentistry services can dramatically improve the appearance of your smile with veneers, bonding, and complete smile makeovers.",
+    procedures: ["Porcelain veneers", "Dental bonding", "Smile makeovers", "Gum contouring", "Tooth reshaping", "Digital smile design"],
     timeline: [
       { title: "Smile Analysis", description: "Digital imaging and design consultation" },
       { title: "Treatment Plan", description: "Preview your new smile with mockups" },
@@ -156,15 +120,8 @@ const services = [
     icon: Sun,
     title: "Teeth Whitening",
     shortDesc: "Professional whitening for a brighter, more confident smile.",
-    description: "Our professional teeth whitening treatments can brighten your smile by several shades in just one visit. We offer both in-office and take-home whitening options.",
-    procedures: [
-      "In-office laser whitening",
-      "Zoom whitening",
-      "Take-home whitening kits",
-      "Internal bleaching",
-      "Whitening touch-ups",
-      "Maintenance programs",
-    ],
+    description: "Our professional teeth whitening treatments can brighten your smile by several shades in just one visit.",
+    procedures: ["In-office laser whitening", "Zoom whitening", "Take-home whitening kits", "Internal bleaching", "Whitening touch-ups", "Maintenance programs"],
     timeline: [
       { title: "Shade Assessment", description: "Determine current and target shade" },
       { title: "Preparation", description: "Clean teeth and protect gums" },
@@ -178,15 +135,8 @@ const services = [
     icon: Scissors,
     title: "Oral Surgery",
     shortDesc: "Expert surgical procedures with advanced techniques.",
-    description: "Our oral surgeons are trained to perform a wide range of surgical procedures using minimally invasive techniques to ensure faster recovery and better outcomes.",
-    procedures: [
-      "Wisdom tooth extraction",
-      "Impacted tooth removal",
-      "Jaw surgery",
-      "Cyst removal",
-      "Frenectomy",
-      "Pre-prosthetic surgery",
-    ],
+    description: "Our oral surgeons perform a wide range of surgical procedures using minimally invasive techniques for faster recovery.",
+    procedures: ["Wisdom tooth extraction", "Impacted tooth removal", "Jaw surgery", "Cyst removal", "Frenectomy", "Pre-prosthetic surgery"],
     timeline: [
       { title: "Consultation", description: "X-rays and surgical planning" },
       { title: "Pre-op Preparation", description: "Instructions and sedation options" },
@@ -197,28 +147,49 @@ const services = [
   },
 ];
 
+const additionalServices = [
+  { icon: Shield, title: "Teeth Cleaning", desc: "Professional deep cleaning and polishing for optimal oral hygiene." },
+  { icon: Sparkles, title: "Smile Makeover", desc: "Complete smile transformation combining multiple cosmetic procedures." },
+  { icon: Eye, title: "Gum Treatment", desc: "Advanced periodontal treatments to restore gum health." },
+  { icon: Zap, title: "Emergency Dental Care", desc: "24/7 emergency services for dental trauma and severe pain." },
+  { icon: Scan, title: "Digital X-Ray", desc: "Low-radiation digital imaging for accurate diagnosis." },
+  { icon: Layers, title: "Invisible Aligners", desc: "Clear, removable aligners for discreet teeth straightening." },
+  { icon: Crown, title: "Dental Crowns & Bridges", desc: "Custom-made restorations to protect and replace damaged teeth." },
+  { icon: HeartPulse, title: "Tooth Extraction", desc: "Safe and painless tooth removal when preservation isn't possible." },
+];
+
 export default function Services() {
   return (
     <Layout>
       <SEOHead 
         title="Our Services"
-        description="Comprehensive dental services at SmileCare Hospital - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
+        description="Comprehensive dental services at SmileCare - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
       />
 
-      {/* Hero */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-br from-secondary via-background to-secondary/50">
-        <div className="container-custom">
+      {/* Hero - 3D */}
+      <section className="relative py-20 md:py-28 overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=1600&h=900&fit=crop"
+            alt=""
+            className="w-full h-full object-cover opacity-8"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-background via-background/95 to-primary/5" />
+        </div>
+        <div className="absolute top-20 right-20 w-72 h-72 rounded-full bg-primary/8 blur-[100px] animate-blob" />
+        <div className="absolute bottom-10 left-10 w-56 h-56 rounded-full bg-accent/8 blur-[80px] animate-blob-delay-2" />
+        <div className="container-custom relative z-10">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
+            <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary rounded-full text-sm font-semibold mb-6 border border-primary/20">
               Our Services
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
-              Comprehensive Dental Care
+              Comprehensive <span className="gradient-text">Dental Care</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
               From routine check-ups to advanced treatments, we offer a complete range of 
@@ -228,7 +199,36 @@ export default function Services() {
         </div>
       </section>
 
-      {/* Services List */}
+      {/* Quick Service Grid - New friendly cards */}
+      <section className="py-12 -mt-8">
+        <div className="container-custom">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {additionalServices.map((svc, index) => (
+              <motion.div
+                key={svc.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: index * 0.05 }}
+                whileHover={{ y: -6, scale: 1.03 }}
+                className="glass-card-strong rounded-2xl p-5 text-center shadow-3d transition-all duration-500 group cursor-pointer"
+              >
+                <motion.div
+                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 text-primary mx-auto mb-3 group-hover:from-primary group-hover:to-accent group-hover:text-primary-foreground transition-all duration-500"
+                  whileHover={{ rotate: 5, scale: 1.1 }}
+                  transition={{ type: "spring", stiffness: 300 }}
+                >
+                  <svc.icon className="h-6 w-6" />
+                </motion.div>
+                <h3 className="font-semibold text-foreground text-sm mb-1">{svc.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">{svc.desc}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Detailed Services */}
       <section className="section-padding">
         <div className="container-custom">
           <div className="space-y-24">
@@ -246,7 +246,7 @@ export default function Services() {
               >
                 <div className={index % 2 === 1 ? "lg:order-2" : ""}>
                   <motion.div 
-                    className="relative rounded-2xl overflow-hidden group"
+                    className="relative rounded-2xl overflow-hidden group shadow-3d"
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.3 }}
                   >
@@ -255,9 +255,10 @@ export default function Services() {
                       alt={service.title}
                       className="w-full h-[300px] md:h-[400px] object-cover transition-transform duration-500 group-hover:scale-105"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-foreground/20 to-transparent" />
                     <div className="absolute top-4 left-4">
                       <motion.div 
-                        className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-lg"
+                        className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-lg backdrop-blur-sm"
                         whileHover={{ rotate: 5, scale: 1.1 }}
                       >
                         <service.icon className="h-7 w-7" />
@@ -265,7 +266,6 @@ export default function Services() {
                     </div>
                   </motion.div>
 
-                  {/* Procedure Timeline */}
                   <div className="mt-8">
                     <h4 className="text-lg font-semibold text-foreground mb-4">Treatment Process</h4>
                     <ServiceTimeline steps={service.timeline} />
@@ -297,7 +297,7 @@ export default function Services() {
                     </div>
                   </div>
                   <Link to="/appointment">
-                    <Button className="btn-shine">
+                    <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
                       Book Consultation
                       <ArrowRight className="ml-2 h-5 w-5" />
                     </Button>
@@ -310,26 +310,29 @@ export default function Services() {
       </section>
 
       {/* CTA */}
-      <section className="section-padding bg-primary">
-        <div className="container-custom text-center">
+      <section className="section-padding">
+        <div className="container-custom">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
+            className="relative bg-gradient-to-r from-primary via-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d text-center"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-              Not Sure Which Treatment You Need?
-            </h2>
-            <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
-              Book a consultation with our experts. We'll examine your oral health 
-              and recommend the best treatment plan for your needs.
-            </p>
-            <Link to="/appointment">
-              <Button size="lg" variant="secondary" className="btn-shine">
-                Schedule Consultation
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+            <div className="absolute top-10 right-10 w-32 h-32 rounded-full bg-primary-foreground/10 blur-[40px] animate-blob" />
+            <div className="relative z-10">
+              <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
+                Not Sure Which Treatment You Need?
+              </h2>
+              <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
+                Book a consultation with our experts. We'll recommend the best treatment plan for your needs.
+              </p>
+              <Link to="/appointment">
+                <Button size="lg" variant="secondary" className="btn-shine text-lg px-8 rounded-xl shadow-lg">
+                  Schedule Consultation
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>

@@ -1,11 +1,18 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { CheckCircle, Phone, Mail, MapPin, Clock } from "lucide-react";
+import { CheckCircle, Phone, Mail, MapPin, Clock, CalendarCheck, ShieldCheck, Cpu, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/SEOHead";
 import { AppointmentWizard } from "@/components/AppointmentWizard";
 import { useToast } from "@/hooks/use-toast";
+
+const trustBadges = [
+  { icon: CalendarCheck, title: "Easy Booking", desc: "Simple 3-step process" },
+  { icon: ShieldCheck, title: "Certified Doctors", desc: "20+ experienced specialists" },
+  { icon: Cpu, title: "Modern Equipment", desc: "State-of-the-art technology" },
+  { icon: Sparkles, title: "Safe & Hygienic", desc: "NABH accredited facility" },
+];
 
 export default function Appointment() {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -98,15 +105,32 @@ export default function Appointment() {
   return (
     <Layout>
       <SEOHead 
-        title="Book Appointment"
-        description="Book your dental appointment online at SmileCare Dental Hospital."
+        title="Book Your Smile Appointment"
+        description="Start your smile journey today. Book your dental appointment online at SmileCare Dental Hospital."
       />
 
-      {/* Hero - 3D */}
-      <section className="relative py-16 md:py-20 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-accent/5" />
-        <div className="absolute top-10 right-10 w-64 h-64 rounded-full bg-primary/8 blur-[100px] animate-blob" />
-        <div className="absolute bottom-10 left-20 w-48 h-48 rounded-full bg-accent/8 blur-[80px] animate-blob-delay-2" />
+      {/* Hero - Premium 3D */}
+      <section className="relative py-20 md:py-28 overflow-hidden">
+        {/* Background image with overlay */}
+        <div className="absolute inset-0">
+          <img
+            src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1600&h=900&fit=crop"
+            alt=""
+            className="w-full h-full object-cover opacity-10"
+          />
+          <div className="absolute inset-0 bg-gradient-to-br from-background via-background/95 to-primary/5" />
+        </div>
+        <div className="absolute top-10 right-10 w-80 h-80 rounded-full bg-primary/8 blur-[120px] animate-blob" />
+        <div className="absolute bottom-10 left-20 w-64 h-64 rounded-full bg-accent/8 blur-[100px] animate-blob-delay-2" />
+        
+        {/* Floating dental icons */}
+        <div className="absolute top-20 left-10 opacity-5 text-primary">
+          <svg width="60" height="60" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.5 2 6 4.5 6 7c0 2 .5 3.5 1 5 .5 1.5 1 3 1 5s.5 5 2 5 2-2 2-5v-2c0-1 .5-1 1-1s1 0 1 1v2c0 3 .5 5 2 5s2-3 2-5c0-2 .5-3.5 1-5s1-3 1-5c0-2.5-2.5-5-6-5z"/></svg>
+        </div>
+        <div className="absolute bottom-20 right-20 opacity-5 text-accent">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.5 2 6 4.5 6 7c0 2 .5 3.5 1 5 .5 1.5 1 3 1 5s.5 5 2 5 2-2 2-5v-2c0-1 .5-1 1-1s1 0 1 1v2c0 3 .5 5 2 5s2-3 2-5c0-2 .5-3.5 1-5s1-3 1-5c0-2.5-2.5-5-6-5z"/></svg>
+        </div>
+
         <div className="container-custom relative z-10">
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
@@ -115,15 +139,36 @@ export default function Appointment() {
             className="max-w-3xl mx-auto text-center"
           >
             <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary rounded-full text-sm font-semibold mb-6 border border-primary/20">
-              Book Appointment
+              ✨ Start Your Smile Journey
             </span>
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Schedule Your Visit
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
+              Book Your <span className="gradient-text">Confident Smile</span> Appointment
             </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              Book your appointment online and take the first step towards a healthier smile.
+            <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+              Your journey to a brighter, healthier smile begins here. Our caring team ensures every visit is 
+              stress-free, comfortable, and tailored to your unique needs. Let us help you smile with confidence.
             </p>
           </motion.div>
+
+          {/* Trust Badges */}
+          <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+            {trustBadges.map((badge, index) => (
+              <motion.div
+                key={badge.title}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.3 + index * 0.1 }}
+                whileHover={{ y: -4, scale: 1.03 }}
+                className="glass-card-strong rounded-2xl p-4 text-center"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 mx-auto mb-3">
+                  <badge.icon className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="font-semibold text-foreground text-sm">{badge.title}</h3>
+                <p className="text-xs text-muted-foreground mt-1">{badge.desc}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -134,7 +179,8 @@ export default function Appointment() {
             {/* Wizard Form - Glass card */}
             <motion.div 
               initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
               className="lg:col-span-2"
             >
@@ -146,7 +192,8 @@ export default function Appointment() {
             {/* Sidebar - 3D cards */}
             <motion.div 
               initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.3 }}
               className="space-y-6"
             >
