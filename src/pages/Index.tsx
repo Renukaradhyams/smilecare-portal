@@ -134,14 +134,14 @@ function HeroCarousel() {
 
   return (
     <section className="relative min-h-[92vh] flex items-center overflow-hidden">
-      {/* Background images with 3D transition */}
+      {/* Background images */}
       <AnimatePresence mode="wait">
         <motion.div
           key={current}
-          initial={{ opacity: 0, scale: 1.1 }}
+          initial={{ opacity: 0, scale: 1.08 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.95 }}
-          transition={{ duration: 0.8, ease: "easeInOut" }}
+          exit={{ opacity: 0, scale: 0.98 }}
+          transition={{ duration: 1, ease: "easeInOut" }}
           className="absolute inset-0"
         >
           <img
@@ -149,13 +149,12 @@ function HeroCarousel() {
             alt="SmileCare Dental"
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-foreground/85 via-foreground/60 to-foreground/20" />
+          <div className="absolute inset-0 bg-gradient-to-r from-foreground/90 via-foreground/70 to-transparent" />
         </motion.div>
       </AnimatePresence>
 
-      {/* Floating decorative blobs */}
-      <div className="absolute top-20 right-20 w-64 h-64 rounded-full bg-primary/10 blur-[80px] animate-blob" />
-      <div className="absolute bottom-20 left-40 w-48 h-48 rounded-full bg-accent/10 blur-[60px] animate-blob-delay-2" />
+      {/* Decorative accent line */}
+      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-primary via-accent to-transparent z-10" />
 
       {/* Content */}
       <div className="container-custom relative z-10 py-20">
@@ -163,30 +162,31 @@ function HeroCarousel() {
           <AnimatePresence mode="wait">
             <motion.div key={current}>
               <motion.span 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.5 }}
-                className="inline-block px-5 py-2 glass-card rounded-full text-sm font-semibold mb-6 text-primary-foreground"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ duration: 0.4 }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary/20 backdrop-blur-md rounded-full text-sm font-semibold mb-6 text-primary-foreground border border-primary-foreground/10"
               >
-                🦷 Welcome to SmileCare Dental Hospital
+                <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+                Welcome to SmileCare Dental Hospital
               </motion.span>
               <motion.h1 
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -30 }}
+                exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-4xl md:text-5xl lg:text-7xl font-bold text-background mb-6 leading-tight"
+                className="text-4xl md:text-5xl lg:text-7xl font-extrabold text-background mb-6 leading-[1.1]"
               >
                 {heroSlides[current].title}
-                <span className="block gradient-text drop-shadow-lg">{heroSlides[current].highlight}</span>
+                <span className="block mt-2 gradient-text drop-shadow-lg">{heroSlides[current].highlight}</span>
               </motion.h1>
               <motion.p 
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -30 }}
-                transition={{ duration: 0.6, delay: 0.2 }}
-                className="text-lg md:text-xl text-background/80 mb-8 leading-relaxed"
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="text-lg md:text-xl text-background/80 mb-10 leading-relaxed max-w-xl"
               >
                 {heroSlides[current].description}
               </motion.p>
@@ -200,14 +200,15 @@ function HeroCarousel() {
             className="flex flex-col sm:flex-row gap-4"
           >
             <Link to="/appointment">
-              <Button size="lg" className="btn-shine btn-glow btn-ripple text-lg px-8 py-6 rounded-2xl bg-gradient-to-r from-primary to-accent border-0">
+              <Button size="lg" className="btn-shine text-lg px-8 py-6 rounded-2xl bg-gradient-to-r from-primary to-accent border-0 shadow-lg hover:shadow-xl transition-shadow">
                 Book Appointment
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
             <Link to="/services">
-              <Button size="lg" variant="outline" className="text-lg px-8 py-6 rounded-2xl glass-card border-background/30 text-background hover:bg-background/20">
+              <Button size="lg" variant="outline" className="text-lg px-8 py-6 rounded-2xl border-2 border-background/40 bg-background/10 text-background hover:bg-background/20 backdrop-blur-sm transition-all font-semibold">
                 Our Services
+                <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
           </motion.div>
@@ -215,14 +216,14 @@ function HeroCarousel() {
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="flex items-center gap-6 mt-10"
+            transition={{ duration: 0.5, delay: 0.6 }}
+            className="flex items-center gap-6 mt-12"
           >
-            <div className="flex items-center gap-2 glass-card rounded-full px-4 py-2">
-              <Phone className="h-5 w-5 text-primary" />
-              <span className="text-background font-medium">+91 98765 43210</span>
-            </div>
-            <span className="text-background/80 hidden sm:block">24/7 Emergency Care</span>
+            <a href="tel:+919876543210" className="flex items-center gap-2 bg-background/10 backdrop-blur-md rounded-full px-5 py-2.5 border border-background/10 hover:bg-background/20 transition-colors">
+              <Phone className="h-5 w-5 text-accent" />
+              <span className="text-background font-semibold">+91 98765 43210</span>
+            </a>
+            <span className="text-background/70 hidden sm:block text-sm">24/7 Emergency Care Available</span>
           </motion.div>
         </div>
       </div>
@@ -233,7 +234,7 @@ function HeroCarousel() {
           whileHover={{ scale: 1.1 }} 
           whileTap={{ scale: 0.9 }}
           onClick={prev}
-          className="flex h-12 w-12 items-center justify-center rounded-xl glass-card text-background hover:bg-background/20 transition-colors"
+          className="flex h-12 w-12 items-center justify-center rounded-xl bg-background/10 backdrop-blur-md text-background hover:bg-background/20 transition-colors border border-background/10"
         >
           <ChevronLeft className="h-5 w-5" />
         </motion.button>
@@ -243,7 +244,7 @@ function HeroCarousel() {
               key={i}
               onClick={() => setCurrent(i)}
               className={`h-2.5 rounded-full transition-all duration-500 ${
-                i === current ? "w-8 bg-primary" : "w-2.5 bg-background/40 hover:bg-background/60"
+                i === current ? "w-10 bg-accent" : "w-2.5 bg-background/30 hover:bg-background/50"
               }`}
             />
           ))}
@@ -252,7 +253,7 @@ function HeroCarousel() {
           whileHover={{ scale: 1.1 }} 
           whileTap={{ scale: 0.9 }}
           onClick={next}
-          className="flex h-12 w-12 items-center justify-center rounded-xl glass-card text-background hover:bg-background/20 transition-colors"
+          className="flex h-12 w-12 items-center justify-center rounded-xl bg-background/10 backdrop-blur-md text-background hover:bg-background/20 transition-colors border border-background/10"
         >
           <ChevronRight className="h-5 w-5" />
         </motion.button>
@@ -512,7 +513,7 @@ export default function Index() {
       {/* Insurance Partners Section */}
       <InsurancePartnersSection />
 
-      {/* CTA Section - 3D gradient card */}
+      {/* CTA Section */}
       <section className="section-padding">
         <div className="container-custom">
           <motion.div 
@@ -520,40 +521,57 @@ export default function Index() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="relative bg-gradient-to-r from-primary via-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d"
+            className="relative bg-gradient-to-br from-foreground via-foreground to-foreground/95 rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d"
           >
-            {/* Decorative elements */}
-            <div className="absolute top-0 right-0 w-1/2 h-full opacity-10">
-              <svg viewBox="0 0 200 200" className="w-full h-full">
-                <circle cx="100" cy="100" r="80" stroke="currentColor" strokeWidth="2" fill="none" className="text-primary-foreground" />
-                <circle cx="100" cy="100" r="60" stroke="currentColor" strokeWidth="2" fill="none" className="text-primary-foreground" />
-                <circle cx="100" cy="100" r="40" stroke="currentColor" strokeWidth="2" fill="none" className="text-primary-foreground" />
-              </svg>
+            {/* Dot pattern */}
+            <div className="absolute inset-0 opacity-[0.03]">
+              <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--background)) 1px, transparent 0)', backgroundSize: '32px 32px' }} />
             </div>
-            <div className="absolute top-10 right-10 w-32 h-32 rounded-full bg-primary-foreground/10 blur-[40px] animate-blob" />
-            <div className="absolute bottom-10 left-1/2 w-24 h-24 rounded-full bg-primary-foreground/10 blur-[30px] animate-blob-delay-2" />
+            <div className="absolute top-0 right-0 w-80 h-80 bg-primary/20 rounded-full blur-[100px]" />
+            <div className="absolute bottom-0 left-1/3 w-60 h-60 bg-accent/15 rounded-full blur-[80px]" />
 
-            <div className="relative z-10 max-w-2xl">
-              <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-                Ready for Your Best Smile?
-              </h2>
-              <p className="text-lg text-primary-foreground/90 mb-8">
-                Book your appointment today and take the first step towards a healthier, brighter smile. 
-                Our friendly team is ready to welcome you.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link to="/appointment">
-                  <Button size="lg" variant="secondary" className="btn-shine text-lg px-8 rounded-xl shadow-lg">
-                    Book Appointment
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </Link>
-                <a href="tel:+919876543210">
-                  <Button size="lg" variant="outline" className="text-lg px-8 rounded-xl border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10 glass-card">
-                    <Phone className="mr-2 h-5 w-5" />
-                    Call Now
-                  </Button>
-                </a>
+            <div className="relative z-10 flex flex-col lg:flex-row items-center gap-10">
+              <div className="flex-1">
+                <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-background mb-4">
+                  Ready for Your <span className="gradient-text">Best Smile?</span>
+                </h2>
+                <p className="text-lg text-background/70 mb-8 max-w-xl">
+                  Book your appointment today and take the first step towards a healthier, brighter smile. 
+                  Our friendly team is ready to welcome you.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Link to="/appointment">
+                    <Button size="lg" variant="secondary" className="btn-shine text-lg px-8 py-6 rounded-2xl shadow-lg font-semibold">
+                      Book Appointment
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </Button>
+                  </Link>
+                  <a href="tel:+919876543210">
+                    <motion.div
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                    >
+                      <Button size="lg" className="text-lg px-8 py-6 rounded-2xl bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg font-semibold">
+                        <Phone className="mr-2 h-5 w-5" />
+                        Call Now — 24/7
+                      </Button>
+                    </motion.div>
+                  </a>
+                </div>
+              </div>
+              {/* Stats mini */}
+              <div className="grid grid-cols-2 gap-4 flex-shrink-0">
+                {[
+                  { val: "50K+", label: "Happy Patients" },
+                  { val: "25+", label: "Years" },
+                  { val: "20+", label: "Specialists" },
+                  { val: "24/7", label: "Emergency" },
+                ].map((item) => (
+                  <div key={item.label} className="bg-background/5 backdrop-blur-sm border border-background/10 rounded-2xl p-5 text-center min-w-[120px]">
+                    <p className="text-2xl font-extrabold text-background">{item.val}</p>
+                    <p className="text-xs text-background/60 mt-1">{item.label}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </motion.div>

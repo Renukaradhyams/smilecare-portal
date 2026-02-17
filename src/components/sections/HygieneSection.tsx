@@ -43,8 +43,12 @@ export function HygieneSection() {
   const inView = useInView(ref, { once: true, margin: "-100px" });
 
   return (
-    <section className="section-padding bg-muted/30" ref={ref}>
-      <div className="container-custom">
+    <section className="section-padding relative overflow-hidden" ref={ref}>
+      {/* Clean medical background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-secondary/50 via-background to-primary/5" />
+      <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-[120px]" />
+      <div className="absolute bottom-0 left-0 w-72 h-72 bg-accent/5 rounded-full blur-[100px]" />
+      <div className="container-custom relative z-10">
         <SectionHeader
           badge="Your Safety First"
           title="Hygiene & Safety Standards"

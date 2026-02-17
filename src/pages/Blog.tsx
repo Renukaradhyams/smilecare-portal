@@ -156,7 +156,7 @@ export default function Blog() {
       </section>
 
       {/* Categories - 3D pills */}
-      <section className="py-8 border-b border-primary/10 sticky top-16 md:top-20 bg-background/80 backdrop-blur-xl z-40">
+      <section className="py-8 border-b border-primary/10 bg-background/80 backdrop-blur-xl">
         <div className="container-custom">
           <div className="flex flex-wrap justify-center gap-3">
             {categories.map((category) => (
