@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { ArrowRight, HelpCircle } from "lucide-react";
+import { motion, useInView } from "framer-motion";
+import { useRef, useState } from "react";
+import { ArrowRight, HelpCircle, Phone, MessageCircle, Search, ChevronDown, Shield, Clock, Stethoscope, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -9,12 +10,14 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Layout } from "@/components/layout/Layout";
-import { SectionHeader } from "@/components/ui/section-header";
 import { SEOHead } from "@/components/SEOHead";
+
+const categoryIcons = [HelpCircle, Stethoscope, CreditCard, Shield];
 
 const faqCategories = [
   {
     title: "General Questions",
+    icon: HelpCircle,
     faqs: [
       {
         question: "What are your clinic timings?",
@@ -36,6 +39,7 @@ const faqCategories = [
   },
   {
     title: "Treatment Related",
+    icon: Stethoscope,
     faqs: [
       {
         question: "Is root canal treatment painful?",
@@ -57,6 +61,7 @@ const faqCategories = [
   },
   {
     title: "Insurance & Costs",
+    icon: CreditCard,
     faqs: [
       {
         question: "Do you accept dental insurance?",
@@ -78,6 +83,7 @@ const faqCategories = [
   },
   {
     title: "Aftercare & Emergency",
+    icon: Shield,
     faqs: [
       {
         question: "What should I do in a dental emergency?",
@@ -100,85 +106,185 @@ const faqCategories = [
 ];
 
 export default function FAQ() {
+  const heroRef = useRef(null);
+  const heroInView = useInView(heroRef, { once: true });
+  const [activeCategory, setActiveCategory] = useState(0);
+
   return (
     <Layout>
       <SEOHead 
         title="FAQ"
         description="Find answers to frequently asked questions about Gouravi Dental Clinic services, treatments, costs, and appointments."
       />
-      {/* Hero */}
-      <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
-        <div className="container-custom">
-          <div className="max-w-3xl mx-auto text-center">
-            <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-6">
-              FAQ
-            </span>
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
+
+      {/* Dark Premium Hero */}
+      <section ref={heroRef} className="relative py-24 md:py-32 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-foreground via-foreground to-foreground/95" />
+        <div className="absolute inset-0 opacity-[0.03]">
+          <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--background)) 1px, transparent 0)', backgroundSize: '40px 40px' }} />
+        </div>
+        {/* Floating orbs */}
+        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-blob" />
+        <div className="absolute bottom-10 right-10 w-96 h-96 bg-accent/10 rounded-full blur-3xl animate-blob animation-delay-2000" />
+
+        <div className="container-custom relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={heroInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6 }}
+            className="max-w-3xl mx-auto text-center"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={heroInView ? { opacity: 1, scale: 1 } : {}}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2 px-5 py-2 bg-primary/20 text-primary-foreground rounded-full text-sm font-semibold mb-8 backdrop-blur-sm border border-primary/30"
+            >
+              <HelpCircle className="h-4 w-4" />
               Frequently Asked Questions
-            </h1>
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              Find answers to common questions about our services, treatments, 
-              and what to expect during your visit to Gouravi.
+            </motion.div>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={heroInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-background mb-6"
+            >
+              Got Questions? <span className="gradient-text">We've Got Answers</span>
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={heroInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="text-lg text-background/60 max-w-2xl mx-auto leading-relaxed"
+            >
+              Everything you need to know about our services, treatments, and what to expect during your visit.
+            </motion.p>
+          </motion.div>
+
+          {/* Category pills */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={heroInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="flex flex-wrap justify-center gap-3 mt-12"
+          >
+            {faqCategories.map((cat, i) => {
+              const Icon = cat.icon;
+              return (
+                <button
+                  key={cat.title}
+                  onClick={() => setActiveCategory(i)}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300 border ${
+                    activeCategory === i
+                      ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/25"
+                      : "bg-background/5 text-background/70 border-background/10 hover:bg-background/10 hover:text-background"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {cat.title}
+                </button>
+              );
+            })}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* FAQ Sections - Dark theme */}
+      <section className="relative py-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-foreground/95 via-foreground/90 to-background" />
+        <div className="absolute inset-0 opacity-[0.02]">
+          <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--background)) 1px, transparent 0)', backgroundSize: '40px 40px' }} />
+        </div>
+
+        <div className="container-custom relative z-10">
+          <div className="max-w-4xl mx-auto space-y-16">
+            {faqCategories.map((category, categoryIndex) => {
+              const Icon = category.icon;
+              return (
+                <motion.div
+                  key={category.title}
+                  initial={{ opacity: 0, y: 40 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-80px" }}
+                  transition={{ duration: 0.6, delay: categoryIndex * 0.1 }}
+                >
+                  <div className="flex items-center gap-3 mb-8">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/20 backdrop-blur-sm border border-primary/30">
+                      <Icon className="h-6 w-6 text-primary" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-background">{category.title}</h2>
+                  </div>
+                  <Accordion type="single" collapsible className="space-y-4">
+                    {category.faqs.map((faq, faqIndex) => (
+                      <motion.div
+                        key={faqIndex}
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.4, delay: faqIndex * 0.08 }}
+                      >
+                        <AccordionItem
+                          value={`${categoryIndex}-${faqIndex}`}
+                          className="bg-background/5 backdrop-blur-sm border border-background/10 rounded-2xl px-6 data-[state=open]:bg-background/10 data-[state=open]:border-primary/20 transition-all duration-300"
+                        >
+                          <AccordionTrigger className="text-left font-medium text-background hover:no-underline py-5 text-base">
+                            {faq.question}
+                          </AccordionTrigger>
+                          <AccordionContent className="text-background/60 pb-5 leading-relaxed">
+                            {faq.answer}
+                          </AccordionContent>
+                        </AccordionItem>
+                      </motion.div>
+                    ))}
+                  </Accordion>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Dark CTA Section */}
+      <section className="relative py-24 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-foreground via-foreground to-foreground/95" />
+        <div className="absolute inset-0 opacity-[0.03]">
+          <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--background)) 1px, transparent 0)', backgroundSize: '40px 40px' }} />
+        </div>
+        <div className="absolute top-10 right-20 w-80 h-80 bg-primary/10 rounded-full blur-3xl animate-blob" />
+
+        <div className="container-custom relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-2xl mx-auto text-center"
+          >
+            <div className="inline-flex items-center gap-2 px-5 py-2 bg-primary/20 text-primary-foreground rounded-full text-sm font-semibold mb-6 backdrop-blur-sm border border-primary/30">
+              <MessageCircle className="h-4 w-4" />
+              Need More Help?
+            </div>
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-background mb-4">
+              Still Have <span className="gradient-text">Questions?</span>
+            </h2>
+            <p className="text-background/60 text-lg mb-10 leading-relaxed">
+              Our friendly team is here to help. Reach out and we'll get back to you as soon as possible.
             </p>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ Sections */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <div className="max-w-4xl mx-auto space-y-12">
-            {faqCategories.map((category, categoryIndex) => (
-              <div key={category.title}>
-                <h2 className="text-2xl font-bold text-foreground mb-6 flex items-center gap-3">
-                  <HelpCircle className="h-6 w-6 text-primary" />
-                  {category.title}
-                </h2>
-                <Accordion type="single" collapsible className="space-y-4">
-                  {category.faqs.map((faq, faqIndex) => (
-                    <AccordionItem
-                      key={faqIndex}
-                      value={`${categoryIndex}-${faqIndex}`}
-                      className="bg-card border rounded-xl px-6 data-[state=open]:shadow-soft"
-                    >
-                      <AccordionTrigger className="text-left font-medium text-foreground hover:no-underline py-4">
-                        {faq.question}
-                      </AccordionTrigger>
-                      <AccordionContent className="text-muted-foreground pb-4">
-                        {faq.answer}
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Still Have Questions */}
-      <section className="section-padding bg-muted/30">
-        <div className="container-custom">
-          <div className="max-w-2xl mx-auto text-center">
-            <SectionHeader
-              badge="Need More Help?"
-              title="Still Have Questions?"
-              description="Can't find what you're looking for? Our friendly team is here to help. Reach out to us and we'll get back to you as soon as possible."
-            />
-            <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/contact">
-                <Button size="lg" className="btn-shine">
+                <Button size="lg" className="btn-shine text-base px-8 py-6">
                   Contact Us
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
               <a href="tel:+919876543210">
-                <Button size="lg" variant="outline">
+                <Button size="lg" variant="outline" className="border-background/20 text-background hover:bg-background/10 text-base px-8 py-6">
+                  <Phone className="mr-2 h-5 w-5" />
                   Call: +91 98765 43210
                 </Button>
               </a>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
     </Layout>
