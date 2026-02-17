@@ -106,7 +106,7 @@ const testimonials = [
     name: "Sneha Patel",
     location: "Pune",
     rating: 5,
-    text: "I was terrified of root canals, but Dr. Kumar made the entire process painless. The technology they use is truly world-class. Thank you SmileCare!",
+    text: "I was terrified of root canals, but Dr. Kumar made the entire process painless. The technology they use is truly world-class. Thank you Gouravi!",
   },
   {
     name: "Amit Singh",
@@ -146,7 +146,7 @@ function HeroCarousel() {
         >
           <img
             src={heroSlides[current].image}
-            alt="SmileCare Dental"
+            alt="Gouravi Dental"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-foreground/90 via-foreground/70 to-transparent" />
@@ -169,7 +169,7 @@ function HeroCarousel() {
                 className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary/20 backdrop-blur-md rounded-full text-sm font-semibold mb-6 text-primary-foreground border border-primary-foreground/10"
               >
                 <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                Welcome to SmileCare Dental Hospital
+                Welcome to Gouravi Dental Clinic
               </motion.span>
               <motion.h1 
                 initial={{ opacity: 0, y: 30 }}
@@ -267,9 +267,9 @@ export default function Index() {
 
   return (
     <Layout>
-      <SEOHead 
-        title="Best Dental Hospital in Mumbai"
-        description="SmileCare Dental Hospital offers world-class dental care in Mumbai. Expert dentists, advanced technology, and compassionate care for all your dental needs."
+      <SEOHead
+        title="Best Dental Clinic in Davanagere"
+        description="Gouravi Dental Clinic offers world-class dental care in Davanagere. Expert dentists, advanced technology, and compassionate care for all your dental needs."
       />
 
       {/* 3D Hero Carousel */}
@@ -320,7 +320,7 @@ export default function Index() {
               <div className="relative rounded-3xl overflow-hidden shadow-3d">
                 <img
                   src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&h=600&fit=crop"
-                  alt="SmileCare Reception"
+                  alt="Gouravi Reception"
                   className="w-full h-[400px] lg:h-[500px] object-cover"
                 />
                 {/* Glassmorphism overlay */}
@@ -346,7 +346,7 @@ export default function Index() {
               <SectionHeader
                 badge="About Us"
                 title="Trusted Dental Care Since 1999"
-                description="At SmileCare Dental Hospital, we believe everyone deserves a healthy, beautiful smile. Our mission is to provide comprehensive dental care with compassion, expertise, and cutting-edge technology."
+                description="At Gouravi Dental Clinic, we believe everyone deserves a healthy, beautiful smile. Our mission is to provide comprehensive dental care with compassion, expertise, and cutting-edge technology."
                 align="left"
               />
               <div className="mt-8 space-y-4">
@@ -479,7 +479,7 @@ export default function Index() {
           <SectionHeader
             badge="Testimonials"
             title="What Our Patients Say"
-            description="Don't just take our word for it. Here's what our patients have to say about their experience at SmileCare."
+            description="Don't just take our word for it. Here's what our patients have to say about their experience at Gouravi."
           />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (

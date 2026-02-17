@@ -10,11 +10,13 @@ interface SEOHeadProps {
 }
 
 const defaultSEO = {
-  title: "SmileCare Dental Hospital",
-  description: "Experience world-class dental care at SmileCare Dental Hospital. From routine check-ups to advanced treatments, our expert team provides comprehensive dental services in Mumbai.",
-  keywords: "dental hospital, dentist, dental care, teeth whitening, root canal, braces, dental implants, Mumbai dentist, SmileCare",
+  title: "Gouravi Dental Clinic",
+  description:
+    "Gouravi Dental Clinic in Davanagere provides complete dental care, from routine checkups and teeth cleaning to implants, braces, and smile design.",
+  keywords:
+    "Gouravi Dental Clinic, dentist in Davanagere, dental clinic, teeth whitening, root canal, braces, aligners, dental implants, family dentist",
   image: "/og-image.jpg",
-  url: "https://smilecare.in",
+  url: "https://www.smilecare.in",
 };
 
 export function SEOHead({
@@ -25,76 +27,60 @@ export function SEOHead({
   url = defaultSEO.url,
   type = "website",
 }: SEOHeadProps) {
-  const fullTitle = title 
-    ? `${title} | SmileCare Dental Hospital` 
-    : defaultSEO.title;
+  const fullTitle = title ? `${title} | Gouravi Dental Clinic` : defaultSEO.title;
 
   return (
     <Helmet>
-      {/* Basic Meta Tags */}
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
-      <meta name="author" content="SmileCare Dental Hospital" />
-      
-      {/* Open Graph / Facebook */}
+      <meta name="author" content="Gouravi Dental Clinic" />
+      <meta name="robots" content="index, follow" />
+      <meta name="googlebot" content="index, follow" />
+      <meta name="geo.region" content="IN-KA" />
+      <meta name="geo.placename" content="Davanagere" />
+
       <meta property="og:type" content={type} />
       <meta property="og:url" content={url} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={image} />
-      <meta property="og:site_name" content="SmileCare Dental Hospital" />
+      <meta property="og:site_name" content="Gouravi Dental Clinic" />
       <meta property="og:locale" content="en_IN" />
-      
-      {/* Twitter */}
+
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:url" content={url} />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
-      
-      {/* Additional SEO */}
+
       <link rel="canonical" href={url} />
-      <meta name="robots" content="index, follow" />
-      <meta name="googlebot" content="index, follow" />
-      
-      {/* Structured Data - Local Business */}
+
       <script type="application/ld+json">
         {JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Dentist",
-          "name": "SmileCare Dental Hospital",
-          "image": image,
-          "url": url,
-          "telephone": "+91-98765-43210",
-          "email": "info@smilecare.in",
-          "address": {
+          name: "Gouravi Dental Clinic",
+          image,
+          url,
+          telephone: "+91-98765-43210",
+          email: "info@smilecare.in",
+          address: {
             "@type": "PostalAddress",
-            "streetAddress": "123 Health Street, Andheri West",
-            "addressLocality": "Mumbai",
-            "addressRegion": "Maharashtra",
-            "postalCode": "400053",
-            "addressCountry": "IN"
+            streetAddress: "Mama's Joint Road , Davanagere",
+            addressLocality: "Davanagere",
+            addressRegion: "Karnataka",
+            addressCountry: "IN",
           },
-          "geo": {
-            "@type": "GeoCoordinates",
-            "latitude": 19.1364,
-            "longitude": 72.8296
-          },
-          "openingHoursSpecification": [
+          openingHoursSpecification: [
             {
               "@type": "OpeningHoursSpecification",
-              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-              "opens": "09:00",
-              "closes": "20:00"
-            }
+              dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+              opens: "09:00",
+              closes: "20:00",
+            },
           ],
-          "priceRange": "₹₹",
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.9",
-            "reviewCount": "2000"
-          }
+          priceRange: "₹₹",
         })}
       </script>
     </Helmet>

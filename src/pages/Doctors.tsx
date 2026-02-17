@@ -44,7 +44,7 @@ const doctors = [
     experience: "25+ Years",
     availability: "Mon-Sat: 10AM-4PM",
     image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=500&fit=crop",
-    bio: "Dr. Vikram Shah is the founder of SmileCare and a leading prosthodontist.",
+    bio: "Dr. Vikram Shah is the founder of Gouravi and a leading prosthodontist.",
   },
   {
     name: "Dr. Meera Nair",
@@ -91,7 +91,7 @@ export default function Doctors() {
     <Layout>
       <SEOHead 
         title="Our Doctors"
-        description="Meet our team of expert dentists at SmileCare Dental Hospital."
+        description="Meet our team of expert dentists at Gouravi Dental Clinic."
       />
 
       {/* Hero - 3D glass */}

@@ -118,8 +118,8 @@ export default function Blog() {
   return (
     <Layout>
       <SEOHead 
-        title="SmileCare Insights & Dental Tips"
-        description="Expert dental tips, treatment guides, and oral health advice from the SmileCare team."
+        title="Gouravi Insights & Dental Tips"
+        description="Expert dental tips, treatment guides, and oral health advice from the Gouravi team."
       />
 
       {/* Hero - 3D */}
@@ -145,7 +145,7 @@ export default function Blog() {
               <BookOpen className="inline h-4 w-4 mr-1 -mt-0.5" /> Knowledge Hub
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
-              SmileCare <span className="gradient-text">Insights</span> & Dental Tips
+              Gouravi <span className="gradient-text">Insights</span> & Dental Tips
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
               Stay informed with expert dental tips, treatment guides, and oral health 

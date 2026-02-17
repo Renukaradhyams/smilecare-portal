@@ -18,7 +18,7 @@ const faqCategories = [
     faqs: [
       {
         question: "What are your clinic timings?",
-        answer: "SmileCare Dental Hospital is open Monday to Saturday from 9:00 AM to 8:00 PM. On Sundays, we only provide emergency dental services. We recommend booking an appointment in advance to ensure minimal waiting time.",
+        answer: "Gouravi Dental Clinic is open Monday to Saturday from 9:00 AM to 8:00 PM. On Sundays, we only provide emergency dental services. We recommend booking an appointment in advance to ensure minimal waiting time.",
       },
       {
         question: "How do I book an appointment?",
@@ -64,7 +64,7 @@ const faqCategories = [
       },
       {
         question: "What is the cost of teeth whitening?",
-        answer: "Professional teeth whitening at SmileCare starts from ₹8,000 for in-office laser whitening. We also offer take-home whitening kits at ₹5,000. The exact cost depends on the treatment chosen and the level of whitening desired.",
+        answer: "Professional teeth whitening at Gouravi starts from ₹8,000 for in-office laser whitening. We also offer take-home whitening kits at ₹5,000. The exact cost depends on the treatment chosen and the level of whitening desired.",
       },
       {
         question: "Do you offer EMI or payment plans?",
@@ -104,7 +104,7 @@ export default function FAQ() {
     <Layout>
       <SEOHead 
         title="FAQ"
-        description="Find answers to frequently asked questions about SmileCare Dental Hospital services, treatments, costs, and appointments."
+        description="Find answers to frequently asked questions about Gouravi Dental Clinic services, treatments, costs, and appointments."
       />
       {/* Hero */}
       <section className="relative py-16 md:py-20 bg-gradient-to-br from-secondary via-background to-secondary/50">
@@ -118,7 +118,7 @@ export default function FAQ() {
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
               Find answers to common questions about our services, treatments, 
-              and what to expect during your visit to SmileCare.
+              and what to expect during your visit to Gouravi.
             </p>
           </div>
         </div>
