@@ -19,7 +19,7 @@ const testimonials = [
     name: "Sneha Patel",
     location: "Pune",
     rating: 5,
-    text: "I was terrified of root canals, but Dr. Kumar made the entire process completely painless. The technology they use is truly world-class. The anesthesia was gentle and I didn't feel a thing during the procedure. Thank you SmileCare for changing my perception of dental treatments!",
+    text: "I was terrified of root canals, but Dr. Kumar made the entire process completely painless. The technology they use is truly world-class. The anesthesia was gentle and I didn't feel a thing during the procedure. Thank you Gouravi for changing my perception of dental treatments!",
   },
   {
     name: "Amit Singh",
@@ -43,13 +43,13 @@ const testimonials = [
     name: "Meera Krishnan",
     location: "Chennai",
     rating: 5,
-    text: "Completed my smile makeover at SmileCare and I couldn't be happier! The cosmetic dentistry team understood exactly what I wanted and delivered beyond my expectations. The veneers look so natural that no one can tell they're not my real teeth.",
+    text: "Completed my smile makeover at Gouravi and I couldn't be happier! The cosmetic dentistry team understood exactly what I wanted and delivered beyond my expectations. The veneers look so natural that no one can tell they're not my real teeth.",
   },
   {
     name: "Arjun Sharma",
     location: "Ahmedabad",
     rating: 5,
-    text: "I've been coming to SmileCare for regular check-ups for the past 3 years. Their preventive care approach has helped me maintain excellent oral health. The staff remembers me by name and the appointments are always on time. Five stars!",
+    text: "I've been coming to Gouravi for regular check-ups for the past 3 years. Their preventive care approach has helped me maintain excellent oral health. The staff remembers me by name and the appointments are always on time. Five stars!",
   },
   {
     name: "Kavitha Menon",
@@ -70,7 +70,7 @@ export default function Testimonials() {
     <Layout>
       <SEOHead 
         title="Patient Testimonials"
-        description="Read what our patients say about their experience at SmileCare Dental Hospital. Real reviews from real patients."
+        description="Read what our patients say about their experience at Gouravi Dental Clinic. Real reviews from real patients."
       />
 
       {/* Hero */}
@@ -90,7 +90,7 @@ export default function Testimonials() {
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
               Don't just take our word for it. Read what our patients have to say 
-              about their experience at SmileCare Dental Hospital.
+              about their experience at Gouravi Dental Clinic.
             </p>
           </motion.div>
         </div>
@@ -166,7 +166,7 @@ export default function Testimonials() {
           <SectionHeader
             badge="Join Our Family"
             title="Ready to Experience the Difference?"
-            description="Book your appointment today and discover why thousands of patients trust SmileCare with their smiles."
+            description="Book your appointment today and discover why thousands of patients trust Gouravi with their smiles."
           />
           <motion.div 
             initial={{ opacity: 0, y: 20 }}

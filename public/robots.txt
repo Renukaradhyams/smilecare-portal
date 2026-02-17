@@ -1,4 +1,4 @@
-# SmileCare Dental Hospital - Robots.txt
+# Gouravi Dental Clinic - Robots.txt
 # https://www.smilecare.in
 
 User-agent: Googlebot

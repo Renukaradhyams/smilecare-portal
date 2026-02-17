@@ -77,11 +77,11 @@ export function Footer() {
             <div className="space-y-6">
               <Link to="/" className="flex items-center gap-3 group">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground font-bold text-xl shadow-lg">
-                  S
+                  G
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xl font-bold text-background">SmileCare</span>
-                  <span className="text-xs text-background/60">Dental Hospital</span>
+                  <span className="text-xl font-bold text-background">Gouravi</span>
+                  <span className="text-xs text-background/60">Dental Clinic</span>
                 </div>
               </Link>
               <p className="text-background/70 text-sm leading-relaxed">
@@ -148,7 +148,7 @@ export function Footer() {
                       <MapPin className="h-4 w-4 text-primary" />
                     </div>
                     <span className="text-background/70 text-sm">
-                      123 Health Street, Andheri West, Mumbai, Maharashtra 400053
+                      Mama's Joint Road , Davanagere
                     </span>
                   </li>
                   <li className="flex items-center gap-3">
@@ -198,7 +198,7 @@ export function Footer() {
         <div className="border-t border-background/10">
           <div className="container-custom py-6">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-background/60">
-              <p>© {new Date().getFullYear()} SmileCare Dental Hospital. All rights reserved.</p>
+              <p>© {new Date().getFullYear()} Gouravi Dental Clinic. All rights reserved.</p>
               <div className="flex items-center gap-6">
                 <Link to="/faq" className="hover:text-primary transition-colors">FAQ</Link>
                 <Link to="/testimonials" className="hover:text-primary transition-colors">Testimonials</Link>

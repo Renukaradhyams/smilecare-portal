@@ -31,7 +31,7 @@ export function Header() {
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                <span>123 Health Street, Mumbai, India</span>
+                <span>Mama's Joint Road , Davanagere</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -49,11 +49,11 @@ export function Header() {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3">
               <div className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-lg md:text-xl">
-                S
+                G
               </div>
               <div className="flex flex-col">
-                <span className="text-lg md:text-xl font-bold text-foreground">SmileCare</span>
-                <span className="text-xs text-muted-foreground hidden sm:block">Dental Hospital</span>
+                <span className="text-lg md:text-xl font-bold text-foreground">Gouravi</span>
+                <span className="text-xs text-muted-foreground hidden sm:block">Dental Clinic</span>
               </div>
             </Link>
 

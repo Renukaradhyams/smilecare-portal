@@ -33,7 +33,7 @@ const contactInfo = [
   {
     icon: MapPin,
     title: "Our Location",
-    details: ["123 Health Street, Andheri West", "Mumbai, Maharashtra 400053", "India"],
+    details: ["Mama's Joint Road , Davanagere"],
     color: "from-primary to-primary/80",
   },
   {
@@ -95,7 +95,7 @@ export default function Contact() {
     <Layout>
       <SEOHead 
         title="Contact Us"
-        description="Get in touch with SmileCare Dental Hospital. Let's create your perfect smile together."
+        description="Get in touch with Gouravi Dental Clinic. Let's create your perfect smile together."
       />
 
       {/* Hero - Premium 3D */}
@@ -316,7 +316,7 @@ export default function Contact() {
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="SmileCare Location"
+                  title="Gouravi Location"
                 />
               </div>
 

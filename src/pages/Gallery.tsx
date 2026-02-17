@@ -40,7 +40,7 @@ export default function Gallery() {
     <Layout>
       <SEOHead 
         title="Gallery"
-        description="Take a virtual tour of SmileCare Dental Hospital."
+        description="Take a virtual tour of Gouravi Dental Clinic."
       />
 
       {/* Hero - 3D */}

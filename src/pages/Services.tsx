@@ -163,7 +163,7 @@ export default function Services() {
     <Layout>
       <SEOHead 
         title="Our Services"
-        description="Comprehensive dental services at SmileCare - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
+        description="Comprehensive dental services at Gouravi - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
       />
 
       {/* Hero - 3D */}

@@ -63,7 +63,7 @@ const certifications = [
 ];
 
 const milestones = [
-  { year: "1999", title: "Foundation", description: "SmileCare was established with a vision to provide world-class dental care." },
+  { year: "1999", title: "Foundation", description: "Gouravi was established with a vision to provide world-class dental care." },
   { year: "2005", title: "Expansion", description: "Opened our second clinic and introduced specialized departments." },
   { year: "2012", title: "Technology Upgrade", description: "Invested in state-of-the-art digital imaging and CAD/CAM systems." },
   { year: "2018", title: "NABH Accreditation", description: "Became one of the first dental hospitals in the region to receive NABH." },
@@ -75,7 +75,7 @@ export default function About() {
     <Layout>
       <SEOHead 
         title="About Us"
-        description="Learn about SmileCare Dental Hospital's 25+ years of excellence in dental care."
+        description="Learn about Gouravi Dental Clinic's 25+ years of excellence in dental care."
       />
 
       {/* Hero Section - 3D */}
@@ -98,13 +98,13 @@ export default function About() {
             className="max-w-3xl mx-auto text-center"
           >
             <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary rounded-full text-sm font-semibold mb-6 border border-primary/20">
-              About SmileCare
+              About Gouravi
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
               Caring for Your Smile <span className="gradient-text">Since 1999</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
-              For over 25 years, SmileCare Dental Hospital has been at the forefront of 
+              For over 25 years, Gouravi Dental Clinic has been at the forefront of 
               dental excellence, combining advanced technology with compassionate care 
               to create beautiful, healthy smiles.
             </p>
@@ -152,7 +152,7 @@ export default function About() {
               <SectionHeader badge="Our Story" title="A Legacy of Excellence in Dental Care" align="left" />
               <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  SmileCare Dental Hospital was founded in 1999 by Dr. Vikram Shah with a simple 
+                  Gouravi Dental Clinic was founded in 1999 by Dr. Vikram Shah with a simple 
                   yet powerful vision: to provide world-class dental care that is accessible, 
                   comfortable, and transformative.
                 </p>
@@ -184,7 +184,7 @@ export default function About() {
               className="grid grid-cols-2 gap-4"
             >
               {[
-                { src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&h=500&fit=crop", alt: "SmileCare Clinic" },
+                { src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&h=500&fit=crop", alt: "Gouravi Clinic" },
                 { src: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=400&h=500&fit=crop", alt: "Dental Equipment", offset: true },
                 { src: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=500&fit=crop", alt: "Treatment Room" },
                 { src: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=400&h=500&fit=crop", alt: "Reception Area", offset: true },
@@ -242,7 +242,7 @@ export default function About() {
           <SectionHeader
             badge="Our Values"
             title="What Drives Us Every Day"
-            description="These core values guide everything we do at SmileCare."
+            description="These core values guide everything we do at Gouravi."
           />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {values.map((value, index) => (
@@ -382,7 +382,7 @@ export default function About() {
             <div className="absolute top-10 right-10 w-32 h-32 rounded-full bg-primary-foreground/10 blur-[40px] animate-blob" />
             <div className="relative z-10">
               <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-                Ready to Experience the SmileCare Difference?
+                Ready to Experience the Gouravi Difference?
               </h2>
               <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
                 Book your appointment today and discover why thousands of patients trust us.

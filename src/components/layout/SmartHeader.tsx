@@ -63,7 +63,7 @@ export function SmartHeader() {
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
-                  <span>123 Health Street, Mumbai, India</span>
+                  <span>Mama's Joint Road , Davanagere</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -92,14 +92,14 @@ export function SmartHeader() {
                   whileHover={{ scale: 1.1, rotate: 5 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
-                  S
+                  G
                 </motion.div>
                 <div className="flex flex-col">
                   <span className="text-lg md:text-xl font-bold text-foreground group-hover:text-primary transition-colors">
-                    SmileCare
+                    Gouravi
                   </span>
                   <span className="text-xs text-muted-foreground hidden sm:block">
-                    Dental Hospital
+                    Dental Clinic
                   </span>
                 </div>
               </Link>
