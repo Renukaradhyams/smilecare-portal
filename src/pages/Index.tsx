@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion, useInView, AnimatePresence } from "framer-motion";
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect, useCallback, memo } from "react";
 import { 
   ArrowRight, 
   Shield, 
@@ -15,7 +15,10 @@ import {
   Baby,
   Syringe,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Play,
+  Star,
+  CheckCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
@@ -34,29 +37,32 @@ import heroImage from "@/assets/hero-dental.jpg";
 const heroSlides = [
   {
     image: heroImage,
-    title: "Your Smile is Our",
-    highlight: "Top Priority",
-    description: "Experience world-class dental care with our team of expert dentists. From routine check-ups to advanced treatments, we're here to give you the perfect smile you deserve.",
+    title: "Your Smile, Our",
+    highlight: "Passion",
+    description: "World-class dental care with 25+ years of excellence. From routine check-ups to advanced treatments — your perfect smile starts here.",
+    badge: "Welcome to Gouravi Dental Clinic",
   },
   {
-    image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1600&h=900&fit=crop",
-    title: "Advanced Dental",
-    highlight: "Technology",
-    description: "State-of-the-art equipment and cutting-edge techniques for precise, painless treatments. Your comfort is our priority.",
+    image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1920&h=1080&fit=crop&q=80",
+    title: "Painless, Precise",
+    highlight: "Dentistry",
+    description: "State-of-the-art 3D imaging, laser treatments, and sedation options — because your comfort matters as much as your results.",
+    badge: "Advanced Technology",
   },
   {
-    image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=1600&h=900&fit=crop",
-    title: "Expert Care for",
-    highlight: "Every Smile",
-    description: "Our team of 20+ specialists brings decades of experience to deliver personalized dental solutions for the whole family.",
+    image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=1920&h=1080&fit=crop&q=80",
+    title: "A Team That",
+    highlight: "Truly Cares",
+    description: "20+ specialists across every dental discipline, united by one mission — to give you a smile you'll love showing off.",
+    badge: "Expert Specialists",
   },
 ];
 
 const features = [
-  { icon: Shield, title: "Advanced Technology", description: "State-of-the-art equipment for precise treatment" },
-  { icon: Clock, title: "Flexible Hours", description: "Extended hours to fit your busy schedule" },
-  { icon: Users, title: "Expert Team", description: "Highly qualified dentists with years of experience" },
-  { icon: Award, title: "Quality Care", description: "Committed to providing the best dental care" },
+  { icon: Shield, title: "Advanced Technology", description: "Digital X-rays, 3D scanners & laser dentistry" },
+  { icon: Clock, title: "Flexible Hours", description: "Early morning to late evening, 6 days a week" },
+  { icon: Users, title: "20+ Specialists", description: "Experts in every branch of modern dentistry" },
+  { icon: Award, title: "25+ Years", description: "Trusted by 50,000+ happy patients since 1999" },
 ];
 
 const services = [
@@ -116,6 +122,18 @@ const testimonials = [
   },
 ];
 
+// Optimized lazy image component
+const LazyImage = memo(({ src, alt, className }: { src: string; alt: string; className?: string }) => (
+  <img
+    src={src}
+    alt={alt}
+    loading="lazy"
+    decoding="async"
+    className={className}
+  />
+));
+LazyImage.displayName = "LazyImage";
+
 function HeroCarousel() {
   const [current, setCurrent] = useState(0);
 
@@ -128,113 +146,158 @@ function HeroCarousel() {
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(next, 6000);
+    const interval = setInterval(next, 7000);
     return () => clearInterval(interval);
   }, [next]);
 
+  const slide = heroSlides[current];
+
   return (
-    <section className="relative min-h-[92vh] flex items-center overflow-hidden">
-      {/* Background images */}
+    <section className="relative min-h-[94vh] flex items-center overflow-hidden">
+      {/* Background images with GPU-optimized transitions */}
       <AnimatePresence mode="wait">
         <motion.div
           key={current}
-          initial={{ opacity: 0, scale: 1.08 }}
+          initial={{ opacity: 0, scale: 1.05 }}
           animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.98 }}
-          transition={{ duration: 1, ease: "easeInOut" }}
-          className="absolute inset-0"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: "easeInOut" }}
+          className="absolute inset-0 will-change-transform"
         >
           <img
-            src={heroSlides[current].image}
-            alt="Gouravi Dental"
+            src={slide.image}
+            alt="Gouravi Dental Clinic"
             className="w-full h-full object-cover"
+            fetchPriority="high"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-foreground/90 via-foreground/70 to-transparent" />
+          {/* Multi-layer gradient for depth */}
+          <div className="absolute inset-0 bg-gradient-to-r from-foreground/95 via-foreground/75 to-foreground/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-foreground/40 via-transparent to-transparent" />
         </motion.div>
       </AnimatePresence>
 
-      {/* Decorative accent line */}
-      <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-primary via-accent to-transparent z-10" />
+      {/* Decorative side accent */}
+      <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-accent to-transparent z-10" />
 
       {/* Content */}
       <div className="container-custom relative z-10 py-20">
-        <div className="max-w-2xl">
-          <AnimatePresence mode="wait">
-            <motion.div key={current}>
-              <motion.span 
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 20 }}
-                transition={{ duration: 0.4 }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary/20 backdrop-blur-md rounded-full text-sm font-semibold mb-6 text-primary-foreground border border-primary-foreground/10"
-              >
-                <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                Welcome to Gouravi Dental Clinic
-              </motion.span>
-              <motion.h1 
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.6, delay: 0.1 }}
-                className="text-4xl md:text-5xl lg:text-7xl font-extrabold text-background mb-6 leading-[1.1]"
-              >
-                {heroSlides[current].title}
-                <span className="block mt-2 gradient-text drop-shadow-lg">{heroSlides[current].highlight}</span>
-              </motion.h1>
-              <motion.p 
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="text-lg md:text-xl text-background/80 mb-10 leading-relaxed max-w-xl"
-              >
-                {heroSlides[current].description}
-              </motion.p>
+        <div className="grid lg:grid-cols-[1fr_auto] gap-12 items-center">
+          <div className="max-w-2xl">
+            <AnimatePresence mode="wait">
+              <motion.div key={current}>
+                <motion.span 
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-primary/15 backdrop-blur-md rounded-full text-sm font-semibold mb-8 text-primary-foreground/90 border border-primary-foreground/10"
+                >
+                  <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+                  {slide.badge}
+                </motion.span>
+
+                <motion.h1 
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -15 }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                  className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-background leading-[1.08] mb-6"
+                >
+                  {slide.title}
+                  <span className="block mt-1 gradient-text drop-shadow-lg">{slide.highlight}</span>
+                </motion.h1>
+
+                <motion.p 
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4, delay: 0.2 }}
+                  className="text-base sm:text-lg md:text-xl text-background/75 mb-10 leading-relaxed max-w-xl"
+                >
+                  {slide.description}
+                </motion.p>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* CTAs */}
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.4 }}
+              className="flex flex-col sm:flex-row gap-4"
+            >
+              <Link to="/appointment">
+                <Button size="lg" className="btn-shine text-base sm:text-lg px-8 py-6 rounded-2xl bg-gradient-to-r from-primary to-accent border-0 shadow-lg hover:shadow-xl transition-all w-full sm:w-auto">
+                  Book Appointment
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+              <Link to="/services">
+                <Button size="lg" variant="outline" className="text-base sm:text-lg px-8 py-6 rounded-2xl border-2 border-background/30 bg-background/10 text-background hover:bg-background/20 backdrop-blur-sm transition-all font-semibold w-full sm:w-auto">
+                  Our Services
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
             </motion.div>
-          </AnimatePresence>
 
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="flex flex-col sm:flex-row gap-4"
-          >
-            <Link to="/appointment">
-              <Button size="lg" className="btn-shine text-lg px-8 py-6 rounded-2xl bg-gradient-to-r from-primary to-accent border-0 shadow-lg hover:shadow-xl transition-shadow">
-                Book Appointment
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link to="/services">
-              <Button size="lg" variant="outline" className="text-lg px-8 py-6 rounded-2xl border-2 border-background/40 bg-background/10 text-background hover:bg-background/20 backdrop-blur-sm transition-all font-semibold">
-                Our Services
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-          </motion.div>
+            {/* Emergency contact */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: 0.6 }}
+              className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 mt-10"
+            >
+              <a href="tel:+919876543210" className="flex items-center gap-2.5 bg-background/10 backdrop-blur-md rounded-full px-5 py-2.5 border border-background/10 hover:bg-background/20 transition-colors">
+                <Phone className="h-4 w-4 text-accent" />
+                <span className="text-background font-semibold text-sm">+91 98765 43210</span>
+              </a>
+              <span className="text-background/60 text-sm flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+                24/7 Emergency Care
+              </span>
+            </motion.div>
+          </div>
 
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.6 }}
-            className="flex items-center gap-6 mt-12"
+          {/* Right side trust indicators - desktop only */}
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            className="hidden lg:flex flex-col gap-4"
           >
-            <a href="tel:+919876543210" className="flex items-center gap-2 bg-background/10 backdrop-blur-md rounded-full px-5 py-2.5 border border-background/10 hover:bg-background/20 transition-colors">
-              <Phone className="h-5 w-5 text-accent" />
-              <span className="text-background font-semibold">+91 98765 43210</span>
-            </a>
-            <span className="text-background/70 hidden sm:block text-sm">24/7 Emergency Care Available</span>
+            {[
+              { icon: Star, label: "4.9/5 Rating", sub: "Google Reviews" },
+              { icon: Award, label: "NABH Accredited", sub: "Since 2018" },
+              { icon: Users, label: "50,000+", sub: "Happy Patients" },
+            ].map((item, i) => (
+              <motion.div
+                key={item.label}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.7 + i * 0.1 }}
+                className="flex items-center gap-3 bg-background/8 backdrop-blur-md rounded-2xl px-5 py-4 border border-background/10 min-w-[200px]"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent">
+                  <item.icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-background font-bold text-sm">{item.label}</p>
+                  <p className="text-background/50 text-xs">{item.sub}</p>
+                </div>
+              </motion.div>
+            ))}
           </motion.div>
         </div>
       </div>
 
       {/* Carousel controls */}
-      <div className="absolute bottom-10 right-10 z-20 flex items-center gap-3">
+      <div className="absolute bottom-8 right-6 sm:bottom-10 sm:right-10 z-20 flex items-center gap-3">
         <motion.button 
           whileHover={{ scale: 1.1 }} 
           whileTap={{ scale: 0.9 }}
           onClick={prev}
-          className="flex h-12 w-12 items-center justify-center rounded-xl bg-background/10 backdrop-blur-md text-background hover:bg-background/20 transition-colors border border-background/10"
+          className="flex h-11 w-11 items-center justify-center rounded-xl bg-background/10 backdrop-blur-md text-background hover:bg-background/20 transition-colors border border-background/10"
+          aria-label="Previous slide"
         >
           <ChevronLeft className="h-5 w-5" />
         </motion.button>
@@ -243,8 +306,9 @@ function HeroCarousel() {
             <button
               key={i}
               onClick={() => setCurrent(i)}
-              className={`h-2.5 rounded-full transition-all duration-500 ${
-                i === current ? "w-10 bg-accent" : "w-2.5 bg-background/30 hover:bg-background/50"
+              aria-label={`Slide ${i + 1}`}
+              className={`h-2 rounded-full transition-all duration-500 ${
+                i === current ? "w-8 bg-accent" : "w-2 bg-background/30 hover:bg-background/50"
               }`}
             />
           ))}
@@ -253,18 +317,32 @@ function HeroCarousel() {
           whileHover={{ scale: 1.1 }} 
           whileTap={{ scale: 0.9 }}
           onClick={next}
-          className="flex h-12 w-12 items-center justify-center rounded-xl bg-background/10 backdrop-blur-md text-background hover:bg-background/20 transition-colors border border-background/10"
+          className="flex h-11 w-11 items-center justify-center rounded-xl bg-background/10 backdrop-blur-md text-background hover:bg-background/20 transition-colors border border-background/10"
+          aria-label="Next slide"
         >
           <ChevronRight className="h-5 w-5" />
         </motion.button>
       </div>
+
+      {/* Scroll indicator */}
+      <motion.div
+        animate={{ y: [0, 8, 0] }}
+        transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 hidden md:block"
+      >
+        <div className="w-6 h-10 rounded-full border-2 border-background/30 flex items-start justify-center p-1.5">
+          <motion.div
+            animate={{ y: [0, 12, 0] }}
+            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+            className="w-1.5 h-1.5 rounded-full bg-background/60"
+          />
+        </div>
+      </motion.div>
     </section>
   );
 }
 
 export default function Index() {
-  const heroRef = useRef(null);
-
   return (
     <Layout>
       <SEOHead
@@ -272,33 +350,29 @@ export default function Index() {
         description="Gouravi Dental Clinic offers world-class dental care in Davanagere. Expert dentists, advanced technology, and compassionate care for all your dental needs."
       />
 
-      {/* 3D Hero Carousel */}
+      {/* Hero Carousel */}
       <HeroCarousel />
 
-      {/* Features Section - Floating glass cards */}
-      <section className="py-16 relative bg-blobs">
+      {/* Features Strip */}
+      <section className="py-14 relative bg-blobs">
         <div className="container-custom relative z-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {features.map((feature, index) => (
               <motion.div
                 key={feature.title}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -8, scale: 1.03 }}
-                className="glass-card-strong rounded-2xl p-6 flex items-start gap-4 transition-all duration-500 hover:shadow-3d"
+                transition={{ duration: 0.4, delay: index * 0.08 }}
+                whileHover={{ y: -6 }}
+                className="glass-card-strong rounded-2xl p-5 flex items-start gap-4 transition-shadow duration-300 hover:shadow-3d"
               >
-                <motion.div 
-                  className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-lg"
-                  whileHover={{ rotate: 5, scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  <feature.icon className="h-7 w-7" />
-                </motion.div>
+                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-md">
+                  <feature.icon className="h-6 w-6" />
+                </div>
                 <div>
-                  <h3 className="font-semibold text-foreground mb-1">{feature.title}</h3>
-                  <p className="text-sm text-muted-foreground">{feature.description}</p>
+                  <h3 className="font-semibold text-foreground text-sm mb-0.5">{feature.title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{feature.description}</p>
                 </div>
               </motion.div>
             ))}
@@ -306,42 +380,42 @@ export default function Index() {
         </div>
       </section>
 
-      {/* About Preview - 3D depth */}
-      <section className="section-padding relative">
+      {/* About Preview */}
+      <section className="section-padding">
         <div className="container-custom">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <motion.div 
-              initial={{ opacity: 0, x: -50 }}
+              initial={{ opacity: 0, x: -40 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.5 }}
               className="relative"
             >
               <div className="relative rounded-3xl overflow-hidden shadow-3d">
-                <img
-                  src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&h=600&fit=crop"
-                  alt="Gouravi Reception"
-                  className="w-full h-[400px] lg:h-[500px] object-cover"
+                <LazyImage
+                  src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&h=600&fit=crop&q=75"
+                  alt="Gouravi Dental Clinic Reception"
+                  className="w-full h-[380px] lg:h-[480px] object-cover"
                 />
-                {/* Glassmorphism overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent" />
               </div>
               <motion.div 
                 initial={{ opacity: 0, scale: 0.8 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="absolute -bottom-6 -right-6 glass-card-strong p-6 rounded-2xl shadow-3d hidden md:block"
+                transition={{ duration: 0.4, delay: 0.3 }}
+                className="absolute -bottom-5 -right-5 glass-card-strong p-5 rounded-2xl shadow-3d hidden md:block"
               >
-                <p className="text-4xl font-bold gradient-text">25+</p>
-                <p className="text-sm text-muted-foreground">Years of Excellence</p>
+                <p className="text-3xl font-bold gradient-text">25+</p>
+                <p className="text-xs text-muted-foreground">Years of Excellence</p>
               </motion.div>
             </motion.div>
+
             <motion.div
-              initial={{ opacity: 0, x: 50 }}
+              initial={{ opacity: 0, x: 40 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.5 }}
             >
               <SectionHeader
                 badge="About Us"
@@ -349,38 +423,34 @@ export default function Index() {
                 description="At Gouravi Dental Clinic, we believe everyone deserves a healthy, beautiful smile. Our mission is to provide comprehensive dental care with compassion, expertise, and cutting-edge technology."
                 align="left"
               />
-              <div className="mt-8 space-y-4">
+              <div className="mt-8 space-y-3.5">
                 {[
                   "State-of-the-art facilities with latest dental technology",
-                  "Team of 15+ specialized and experienced dentists",
+                  "Team of 20+ specialized and experienced dentists",
                   "Comfortable and anxiety-free treatment environment",
                   "Affordable treatment plans with easy payment options",
                 ].map((item, index) => (
                   <motion.div 
                     key={index} 
                     className="flex items-center gap-3"
-                    initial={{ opacity: 0, x: 20 }}
+                    initial={{ opacity: 0, x: 15 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 0.4, delay: index * 0.1 }}
+                    transition={{ duration: 0.3, delay: index * 0.08 }}
                   >
-                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-success to-accent text-success-foreground shadow-sm">
-                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                      </svg>
+                    <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-success/15 text-success flex-shrink-0">
+                      <CheckCircle className="h-4 w-4" />
                     </div>
-                    <span className="text-muted-foreground">{item}</span>
+                    <span className="text-sm text-muted-foreground">{item}</span>
                   </motion.div>
                 ))}
               </div>
               <div className="mt-8">
                 <Link to="/about">
-                  <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
-                    <Button variant="outline" size="lg" className="group rounded-xl border-primary/30 hover:bg-primary/5">
-                      Learn More About Us
-                      <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </Button>
-                  </motion.div>
+                  <Button variant="outline" size="lg" className="group rounded-xl border-primary/30 hover:bg-primary/5">
+                    Learn More About Us
+                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Button>
                 </Link>
               </div>
             </motion.div>
@@ -388,7 +458,7 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Services Section - 3D floating cards */}
+      {/* Services Section */}
       <section className="section-padding relative bg-blobs">
         <div className="container-custom relative z-10">
           <SectionHeader
@@ -408,10 +478,10 @@ export default function Index() {
             ))}
           </div>
           <motion.div 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+            transition={{ duration: 0.4, delay: 0.2 }}
             className="mt-12 text-center"
           >
             <Link to="/services">
@@ -431,7 +501,7 @@ export default function Index() {
       <PatientJourneySection />
 
       {/* Doctors Section */}
-      <section className="section-padding relative">
+      <section className="section-padding">
         <div className="container-custom">
           <SectionHeader
             badge="Our Team"
@@ -442,17 +512,17 @@ export default function Index() {
             {doctors.map((doctor, index) => (
               <motion.div
                 key={doctor.name}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: index * 0.15 }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
               >
                 <DoctorCard {...doctor} />
               </motion.div>
             ))}
           </div>
           <motion.div 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="mt-12 text-center"
@@ -485,17 +555,17 @@ export default function Index() {
             {testimonials.map((testimonial, index) => (
               <motion.div
                 key={testimonial.name}
-                initial={{ opacity: 0, y: 40 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: index * 0.15 }}
+                transition={{ duration: 0.4, delay: index * 0.1 }}
               >
                 <TestimonialCard {...testimonial} />
               </motion.div>
             ))}
           </div>
           <motion.div 
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="mt-12 text-center"
@@ -513,63 +583,59 @@ export default function Index() {
       {/* Insurance Partners Section */}
       <InsurancePartnersSection />
 
-      {/* CTA Section */}
+      {/* Final CTA Section */}
       <section className="section-padding">
         <div className="container-custom">
           <motion.div 
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.5 }}
             className="relative bg-gradient-to-br from-foreground via-foreground to-foreground/95 rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d"
           >
             {/* Dot pattern */}
             <div className="absolute inset-0 opacity-[0.03]">
               <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--background)) 1px, transparent 0)', backgroundSize: '32px 32px' }} />
             </div>
-            <div className="absolute top-0 right-0 w-80 h-80 bg-primary/20 rounded-full blur-[100px]" />
-            <div className="absolute bottom-0 left-1/3 w-60 h-60 bg-accent/15 rounded-full blur-[80px]" />
+            <div className="absolute top-0 right-0 w-72 h-72 bg-primary/20 rounded-full blur-[100px]" />
+            <div className="absolute bottom-0 left-1/3 w-52 h-52 bg-accent/15 rounded-full blur-[80px]" />
 
             <div className="relative z-10 flex flex-col lg:flex-row items-center gap-10">
-              <div className="flex-1">
+              <div className="flex-1 text-center lg:text-left">
                 <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-background mb-4">
                   Ready for Your <span className="gradient-text">Best Smile?</span>
                 </h2>
-                <p className="text-lg text-background/70 mb-8 max-w-xl">
+                <p className="text-base sm:text-lg text-background/70 mb-8 max-w-xl mx-auto lg:mx-0">
                   Book your appointment today and take the first step towards a healthier, brighter smile. 
                   Our friendly team is ready to welcome you.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
                   <Link to="/appointment">
-                    <Button size="lg" variant="secondary" className="btn-shine text-lg px-8 py-6 rounded-2xl shadow-lg font-semibold">
+                    <Button size="lg" variant="secondary" className="btn-shine text-base sm:text-lg px-8 py-6 rounded-2xl shadow-lg font-semibold w-full sm:w-auto">
                       Book Appointment
                       <ArrowRight className="ml-2 h-5 w-5" />
                     </Button>
                   </Link>
                   <a href="tel:+919876543210">
-                    <motion.div
-                      whileHover={{ scale: 1.03 }}
-                      whileTap={{ scale: 0.97 }}
-                    >
-                      <Button size="lg" className="text-lg px-8 py-6 rounded-2xl bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg font-semibold">
-                        <Phone className="mr-2 h-5 w-5" />
-                        Call Now — 24/7
-                      </Button>
-                    </motion.div>
+                    <Button size="lg" className="text-base sm:text-lg px-8 py-6 rounded-2xl bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg font-semibold w-full sm:w-auto">
+                      <Phone className="mr-2 h-5 w-5" />
+                      Call Now — 24/7
+                    </Button>
                   </a>
                 </div>
               </div>
+
               {/* Stats mini */}
-              <div className="grid grid-cols-2 gap-4 flex-shrink-0">
+              <div className="grid grid-cols-2 gap-4 flex-shrink-0 w-full sm:w-auto max-w-xs">
                 {[
                   { val: "50K+", label: "Happy Patients" },
                   { val: "25+", label: "Years" },
                   { val: "20+", label: "Specialists" },
                   { val: "24/7", label: "Emergency" },
                 ].map((item) => (
-                  <div key={item.label} className="bg-background/5 backdrop-blur-sm border border-background/10 rounded-2xl p-5 text-center min-w-[120px]">
-                    <p className="text-2xl font-extrabold text-background">{item.val}</p>
-                    <p className="text-xs text-background/60 mt-1">{item.label}</p>
+                  <div key={item.label} className="bg-background/5 backdrop-blur-sm border border-background/10 rounded-2xl p-4 sm:p-5 text-center">
+                    <p className="text-xl sm:text-2xl font-extrabold text-background">{item.val}</p>
+                    <p className="text-xs text-background/60 mt-0.5">{item.label}</p>
                   </div>
                 ))}
               </div>

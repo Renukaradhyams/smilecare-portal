@@ -38,7 +38,7 @@ const services = [
       { title: "Procedure", description: "Perform necessary treatments with comfort measures" },
       { title: "Follow-up Care", description: "Schedule regular check-ups and maintenance" },
     ],
-    image: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=600&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=600&h=400&fit=crop&q=70",
   },
   {
     id: "rootcanal",
@@ -53,7 +53,7 @@ const services = [
       { title: "Cleaning & Shaping", description: "Remove infected tissue and clean canals" },
       { title: "Filling & Sealing", description: "Fill and seal the tooth permanently" },
     ],
-    image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600&h=400&fit=crop&q=70",
   },
   {
     id: "braces",
@@ -68,7 +68,7 @@ const services = [
       { title: "Active Treatment", description: "Regular adjustments and monitoring" },
       { title: "Retention", description: "Retainers to maintain your new smile" },
     ],
-    image: "https://images.unsplash.com/photo-1609840114035-3c981b782dfe?w=600&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1609840114035-3c981b782dfe?w=600&h=400&fit=crop&q=70",
   },
   {
     id: "implants",
@@ -83,7 +83,7 @@ const services = [
       { title: "Healing Period", description: "3-6 months for bone integration" },
       { title: "Crown Placement", description: "Attach custom-made crown" },
     ],
-    image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=600&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=600&h=400&fit=crop&q=70",
   },
   {
     id: "pediatric",
@@ -98,7 +98,7 @@ const services = [
       { title: "Education", description: "Teach proper brushing techniques" },
       { title: "Preventive Care", description: "Apply sealants and fluoride" },
     ],
-    image: "https://images.unsplash.com/photo-1489710437720-ebb67ec84dd2?w=600&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1489710437720-ebb67ec84dd2?w=600&h=400&fit=crop&q=70",
   },
   {
     id: "cosmetic",
@@ -113,7 +113,7 @@ const services = [
       { title: "Preparation", description: "Prepare teeth for veneers/bonding" },
       { title: "Final Placement", description: "Attach permanent restorations" },
     ],
-    image: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=600&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=600&h=400&fit=crop&q=70",
   },
   {
     id: "whitening",
@@ -128,7 +128,7 @@ const services = [
       { title: "Whitening Treatment", description: "Apply gel and activate with light" },
       { title: "Final Result", description: "Reveal your brighter smile" },
     ],
-    image: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=600&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=600&h=400&fit=crop&q=70",
   },
   {
     id: "surgery",
@@ -143,7 +143,7 @@ const services = [
       { title: "Surgery", description: "Minimally invasive procedure" },
       { title: "Recovery", description: "Post-op care and follow-up" },
     ],
-    image: "https://images.unsplash.com/photo-1629909615184-74f495363b67?w=600&h=400&fit=crop",
+    image: "https://images.unsplash.com/photo-1629909615184-74f495363b67?w=600&h=400&fit=crop&q=70",
   },
 ];
 
@@ -151,10 +151,10 @@ const additionalServices = [
   { icon: Shield, title: "Teeth Cleaning", desc: "Professional deep cleaning and polishing for optimal oral hygiene." },
   { icon: Sparkles, title: "Smile Makeover", desc: "Complete smile transformation combining multiple cosmetic procedures." },
   { icon: Eye, title: "Gum Treatment", desc: "Advanced periodontal treatments to restore gum health." },
-  { icon: Zap, title: "Emergency Dental Care", desc: "24/7 emergency services for dental trauma and severe pain." },
+  { icon: Zap, title: "Emergency Care", desc: "24/7 emergency services for dental trauma and severe pain." },
   { icon: Scan, title: "Digital X-Ray", desc: "Low-radiation digital imaging for accurate diagnosis." },
   { icon: Layers, title: "Invisible Aligners", desc: "Clear, removable aligners for discreet teeth straightening." },
-  { icon: Crown, title: "Dental Crowns & Bridges", desc: "Custom-made restorations to protect and replace damaged teeth." },
+  { icon: Crown, title: "Crowns & Bridges", desc: "Custom-made restorations to protect and replace damaged teeth." },
   { icon: HeartPulse, title: "Tooth Extraction", desc: "Safe and painless tooth removal when preservation isn't possible." },
 ];
 
@@ -166,13 +166,14 @@ export default function Services() {
         description="Comprehensive dental services at Gouravi - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
       />
 
-      {/* Hero - 3D */}
+      {/* Hero */}
       <section className="relative py-20 md:py-28 overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=1600&h=900&fit=crop"
+            src="https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=1600&h=900&fit=crop&q=70"
             alt=""
-            className="w-full h-full object-cover opacity-8"
+            loading="lazy"
+            className="w-full h-full object-cover opacity-[0.06]"
           />
           <div className="absolute inset-0 bg-gradient-to-br from-background via-background/95 to-primary/5" />
         </div>
@@ -191,7 +192,7 @@ export default function Services() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
               Comprehensive <span className="gradient-text">Dental Care</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
               From routine check-ups to advanced treatments, we offer a complete range of 
               dental services to meet all your oral health needs under one roof.
             </p>
@@ -199,27 +200,22 @@ export default function Services() {
         </div>
       </section>
 
-      {/* Quick Service Grid - New friendly cards */}
-      <section className="py-12 -mt-8">
+      {/* Quick Service Grid */}
+      <section className="py-10 -mt-6">
         <div className="container-custom">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {additionalServices.map((svc, index) => (
               <motion.div
                 key={svc.title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                whileHover={{ y: -6, scale: 1.03 }}
-                className="glass-card-strong rounded-2xl p-5 text-center shadow-3d transition-all duration-500 group cursor-pointer"
+                transition={{ duration: 0.3, delay: index * 0.04 }}
+                className="glass-card-strong rounded-2xl p-5 text-center hover:shadow-3d transition-shadow duration-300 group cursor-pointer"
               >
-                <motion.div
-                  className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 text-primary mx-auto mb-3 group-hover:from-primary group-hover:to-accent group-hover:text-primary-foreground transition-all duration-500"
-                  whileHover={{ rotate: 5, scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  <svc.icon className="h-6 w-6" />
-                </motion.div>
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 text-primary mx-auto mb-3 group-hover:from-primary group-hover:to-accent group-hover:text-primary-foreground transition-all duration-300">
+                  <svc.icon className="h-5 w-5" />
+                </div>
                 <h3 className="font-semibold text-foreground text-sm mb-1">{svc.title}</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">{svc.desc}</p>
               </motion.div>
@@ -231,66 +227,60 @@ export default function Services() {
       {/* Detailed Services */}
       <section className="section-padding">
         <div className="container-custom">
-          <div className="space-y-24">
+          <div className="space-y-20">
             {services.map((service, index) => (
               <motion.div
                 key={service.id}
                 id={service.id}
-                initial={{ opacity: 0, y: 50 }}
+                initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.6 }}
-                className={`grid lg:grid-cols-2 gap-12 items-start ${
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.5 }}
+                className={`grid lg:grid-cols-2 gap-10 items-start ${
                   index % 2 === 1 ? "lg:flex-row-reverse" : ""
                 }`}
               >
                 <div className={index % 2 === 1 ? "lg:order-2" : ""}>
-                  <motion.div 
-                    className="relative rounded-2xl overflow-hidden group shadow-3d"
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: 0.3 }}
-                  >
+                  <div className="relative rounded-2xl overflow-hidden group shadow-soft hover:shadow-3d transition-shadow duration-300">
                     <img
                       src={service.image}
                       alt={service.title}
-                      className="w-full h-[300px] md:h-[400px] object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                      className="w-full h-[280px] md:h-[360px] object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-foreground/20 to-transparent" />
                     <div className="absolute top-4 left-4">
-                      <motion.div 
-                        className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-lg backdrop-blur-sm"
-                        whileHover={{ rotate: 5, scale: 1.1 }}
-                      >
-                        <service.icon className="h-7 w-7" />
-                      </motion.div>
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-lg backdrop-blur-sm">
+                        <service.icon className="h-6 w-6" />
+                      </div>
                     </div>
-                  </motion.div>
+                  </div>
 
                   <div className="mt-8">
-                    <h4 className="text-lg font-semibold text-foreground mb-4">Treatment Process</h4>
+                    <h4 className="text-base font-semibold text-foreground mb-4">Treatment Process</h4>
                     <ServiceTimeline steps={service.timeline} />
                   </div>
                 </div>
                 <div className={index % 2 === 1 ? "lg:order-1" : ""}>
-                  <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
+                  <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4">
                     {service.title}
                   </h2>
-                  <p className="text-lg text-muted-foreground leading-relaxed mb-6">
+                  <p className="text-muted-foreground leading-relaxed mb-6">
                     {service.description}
                   </p>
                   <div className="space-y-3 mb-8">
-                    <h4 className="font-semibold text-foreground">Procedures Include:</h4>
+                    <h4 className="font-semibold text-foreground text-sm">Procedures Include:</h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {service.procedures.map((procedure, i) => (
                         <motion.div 
                           key={i} 
                           className="flex items-center gap-2"
-                          initial={{ opacity: 0, x: -10 }}
+                          initial={{ opacity: 0, x: -8 }}
                           whileInView={{ opacity: 1, x: 0 }}
                           viewport={{ once: true }}
-                          transition={{ delay: i * 0.05 }}
+                          transition={{ delay: i * 0.04 }}
                         >
-                          <CheckCircle className="h-5 w-5 text-success flex-shrink-0" />
+                          <CheckCircle className="h-4 w-4 text-success flex-shrink-0" />
                           <span className="text-sm text-muted-foreground">{procedure}</span>
                         </motion.div>
                       ))}
@@ -299,7 +289,7 @@ export default function Services() {
                   <Link to="/appointment">
                     <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
                       Book Consultation
-                      <ArrowRight className="ml-2 h-5 w-5" />
+                      <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>
                 </div>
@@ -313,17 +303,19 @@ export default function Services() {
       <section className="section-padding">
         <div className="container-custom">
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="relative bg-gradient-to-r from-primary via-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d text-center"
           >
-            <div className="absolute top-10 right-10 w-32 h-32 rounded-full bg-primary-foreground/10 blur-[40px] animate-blob" />
+            <div className="absolute inset-0 opacity-[0.04]">
+              <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--primary-foreground)) 1px, transparent 0)', backgroundSize: '32px 32px' }} />
+            </div>
             <div className="relative z-10">
               <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
                 Not Sure Which Treatment You Need?
               </h2>
-              <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
+              <p className="text-base md:text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
                 Book a consultation with our experts. We'll recommend the best treatment plan for your needs.
               </p>
               <Link to="/appointment">

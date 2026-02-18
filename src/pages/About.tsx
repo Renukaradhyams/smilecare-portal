@@ -11,7 +11,9 @@ import {
   Users,
   Zap,
   Star,
-  Clock
+  Clock,
+  ShieldCheck,
+  Lightbulb
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
@@ -36,14 +38,14 @@ function CountUp({ target, suffix = "" }: { target: number; suffix?: string }) {
     return () => clearInterval(timer);
   }, [isInView, target]);
 
-  return <span ref={ref}>{count}{suffix}</span>;
+  return <span ref={ref}>{count.toLocaleString()}{suffix}</span>;
 }
 
 const values = [
-  { icon: Heart, title: "Patient-First Care", description: "Every decision we make is centered around our patients' wellbeing and comfort." },
-  { icon: Award, title: "Excellence", description: "We strive for excellence in every treatment, ensuring the highest quality of care." },
-  { icon: Users, title: "Compassion", description: "We understand dental anxiety and treat every patient with empathy and kindness." },
-  { icon: Zap, title: "Innovation", description: "We stay at the forefront of dental technology to provide the best treatments." },
+  { icon: Heart, title: "Patient-First Care", description: "Every decision is centered around our patients' wellbeing and comfort." },
+  { icon: Award, title: "Excellence", description: "We strive for excellence in every treatment, ensuring the highest quality." },
+  { icon: Users, title: "Compassion", description: "We treat every patient with empathy, understanding dental anxiety." },
+  { icon: Zap, title: "Innovation", description: "We stay at the forefront of dental technology for the best treatments." },
 ];
 
 const stats = [
@@ -78,18 +80,19 @@ export default function About() {
         description="Learn about Gouravi Dental Clinic's 25+ years of excellence in dental care."
       />
 
-      {/* Hero Section - 3D */}
+      {/* Hero */}
       <section className="relative py-20 md:py-28 overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1600&h=900&fit=crop"
+            src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1600&h=900&fit=crop&q=70"
             alt=""
-            className="w-full h-full object-cover opacity-8"
+            loading="lazy"
+            className="w-full h-full object-cover opacity-[0.06]"
           />
           <div className="absolute inset-0 bg-gradient-to-br from-background via-background/95 to-primary/5" />
         </div>
-        <div className="absolute top-20 left-20 w-64 h-64 rounded-full bg-primary/10 blur-[100px] animate-blob" />
-        <div className="absolute bottom-20 right-20 w-96 h-96 rounded-full bg-accent/10 blur-[100px] animate-blob-delay-2" />
+        <div className="absolute top-20 left-20 w-64 h-64 rounded-full bg-primary/8 blur-[100px] animate-blob" />
+        <div className="absolute bottom-20 right-20 w-80 h-80 rounded-full bg-accent/8 blur-[100px] animate-blob-delay-2" />
         <div className="container-custom relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -103,51 +106,49 @@ export default function About() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
               Caring for Your Smile <span className="gradient-text">Since 1999</span>
             </h1>
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
               For over 25 years, Gouravi Dental Clinic has been at the forefront of 
-              dental excellence, combining advanced technology with compassionate care 
-              to create beautiful, healthy smiles.
+              dental excellence, combining advanced technology with compassionate care.
             </p>
           </motion.div>
         </div>
       </section>
 
-      {/* Floating Stats */}
-      <section className="py-12 -mt-8">
+      {/* Stats Bar */}
+      <section className="py-10 -mt-6">
         <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
             {stats.map((stat, index) => (
               <motion.div
                 key={stat.label}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -6, scale: 1.03 }}
-                className="glass-card-strong rounded-2xl p-6 text-center shadow-3d"
+                transition={{ duration: 0.4, delay: index * 0.08 }}
+                className="glass-card-strong rounded-2xl p-5 text-center shadow-soft hover:shadow-3d transition-shadow duration-300"
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground mx-auto mb-3 shadow-lg">
-                  <stat.icon className="h-6 w-6" />
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground mx-auto mb-3 shadow-md">
+                  <stat.icon className="h-5 w-5" />
                 </div>
-                <p className="text-3xl md:text-4xl font-bold gradient-text">
+                <p className="text-2xl md:text-3xl font-bold gradient-text">
                   <CountUp target={stat.value} suffix={stat.suffix} />
                 </p>
-                <p className="text-sm text-muted-foreground mt-1">{stat.label}</p>
+                <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Our Story - 3D split layout */}
+      {/* Our Story */}
       <section className="section-padding">
         <div className="container-custom">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <motion.div
-              initial={{ opacity: 0, x: -40 }}
+              initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.5 }}
             >
               <SectionHeader badge="Our Story" title="A Legacy of Excellence in Dental Care" align="left" />
               <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
@@ -158,13 +159,12 @@ export default function About() {
                 </p>
                 <p>
                   What started as a small clinic with just two dental chairs has grown into one 
-                  of the most trusted dental hospitals in India with 15+ specialized dentists 
+                  of the most trusted dental hospitals in India with 20+ specialized dentists 
                   and state-of-the-art facilities.
                 </p>
                 <p>
                   Our journey has been marked by continuous innovation, from being early adopters 
-                  of digital dentistry to implementing painless treatment protocols that have 
-                  changed how patients experience dental care.
+                  of digital dentistry to implementing painless treatment protocols.
                 </p>
               </div>
               <div className="mt-8">
@@ -176,25 +176,26 @@ export default function About() {
                 </Link>
               </div>
             </motion.div>
+
             <motion.div
-              initial={{ opacity: 0, x: 40 }}
+              initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
+              transition={{ duration: 0.5 }}
               className="grid grid-cols-2 gap-4"
             >
               {[
-                { src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&h=500&fit=crop", alt: "Gouravi Clinic" },
-                { src: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=400&h=500&fit=crop", alt: "Dental Equipment", offset: true },
-                { src: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=500&fit=crop", alt: "Treatment Room" },
-                { src: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=400&h=500&fit=crop", alt: "Reception Area", offset: true },
+                { src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&h=500&fit=crop&q=70", alt: "Gouravi Clinic" },
+                { src: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=400&h=500&fit=crop&q=70", alt: "Dental Equipment", offset: true },
+                { src: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=500&fit=crop&q=70", alt: "Treatment Room" },
+                { src: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=400&h=500&fit=crop&q=70", alt: "Reception Area", offset: true },
               ].map((img, i) => (
                 <motion.div
                   key={i}
-                  whileHover={{ scale: 1.03 }}
-                  className={`rounded-2xl overflow-hidden shadow-3d ${img.offset ? "mt-8" : ""}`}
+                  whileHover={{ scale: 1.02 }}
+                  className={`rounded-2xl overflow-hidden shadow-soft ${img.offset ? "mt-8" : ""}`}
                 >
-                  <img src={img.src} alt={img.alt} className="h-64 w-full object-cover" />
+                  <img src={img.src} alt={img.alt} loading="lazy" className="h-56 md:h-64 w-full object-cover" />
                 </motion.div>
               ))}
             </motion.div>
@@ -202,93 +203,85 @@ export default function About() {
         </div>
       </section>
 
-      {/* Vision & Mission - 3D Glass Cards */}
+      {/* Vision & Mission */}
       <section className="section-padding relative bg-blobs">
         <div className="container-custom relative z-10">
-          <div className="grid md:grid-cols-2 gap-8">
+          <SectionHeader badge="Our Purpose" title="Vision & Mission" />
+          <div className="mt-10 grid md:grid-cols-2 gap-6">
             {[
               { icon: Target, title: "Our Mission", color: "from-primary to-primary/80",
-                text: "To provide comprehensive, patient-centered dental care that combines clinical excellence with compassionate service. We are committed to improving the oral health and quality of life of every patient we serve, while making dental care accessible and anxiety-free." },
+                text: "To provide comprehensive, patient-centered dental care that combines clinical excellence with compassionate service. We are committed to improving the oral health and quality of life of every patient." },
               { icon: Eye, title: "Our Vision", color: "from-accent to-accent/80",
-                text: "To be the most trusted and innovative dental healthcare provider in India, setting the gold standard for patient experience, clinical outcomes, and ethical practice. We envision a world where everyone has access to quality dental care and can smile with confidence." },
+                text: "To be the most trusted and innovative dental healthcare provider in India, setting the gold standard for patient experience, clinical outcomes, and ethical practice." },
             ].map((item, index) => (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 25 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.15 }}
-                whileHover={{ y: -6 }}
-                className="glass-card-strong p-8 md:p-10 rounded-2xl shadow-3d transition-all duration-500"
+                transition={{ duration: 0.4, delay: index * 0.1 }}
+                className="glass-card-strong p-8 rounded-2xl hover:shadow-3d transition-shadow duration-300"
               >
-                <motion.div
-                  className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${item.color} text-primary-foreground mb-6 shadow-lg`}
-                  whileHover={{ rotate: 5, scale: 1.1 }}
-                  transition={{ type: "spring", stiffness: 300 }}
-                >
-                  <item.icon className="h-7 w-7" />
-                </motion.div>
-                <h3 className="text-2xl font-bold text-foreground mb-4">{item.title}</h3>
-                <p className="text-muted-foreground leading-relaxed">{item.text}</p>
+                <div className={`flex h-13 w-13 items-center justify-center rounded-2xl bg-gradient-to-br ${item.color} text-primary-foreground mb-5 shadow-md`}>
+                  <item.icon className="h-6 w-6" />
+                </div>
+                <h3 className="text-xl font-bold text-foreground mb-3">{item.title}</h3>
+                <p className="text-muted-foreground leading-relaxed text-sm">{item.text}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Values - 3D floating cards */}
+      {/* Values */}
       <section className="section-padding">
         <div className="container-custom">
           <SectionHeader
             badge="Our Values"
             title="What Drives Us Every Day"
-            description="These core values guide everything we do at Gouravi."
+            description="Core values that guide everything we do at Gouravi."
           />
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {values.map((value, index) => (
               <motion.div
                 key={value.title}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 25 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -8, scale: 1.03 }}
-                className="glass-card-strong p-6 rounded-2xl text-center shadow-3d transition-all duration-500"
+                transition={{ duration: 0.4, delay: index * 0.08 }}
+                className="glass-card-strong p-6 rounded-2xl text-center hover:shadow-3d transition-shadow duration-300"
               >
-                <motion.div
-                  className="flex h-14 w-14 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 text-primary mx-auto mb-4"
-                  whileHover={{ rotate: 10, scale: 1.1 }}
-                >
-                  <value.icon className="h-7 w-7" />
-                </motion.div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">{value.title}</h3>
-                <p className="text-sm text-muted-foreground">{value.description}</p>
+                <div className="flex h-13 w-13 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 text-primary mx-auto mb-4">
+                  <value.icon className="h-6 w-6" />
+                </div>
+                <h3 className="text-base font-semibold text-foreground mb-2">{value.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{value.description}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Infrastructure - 3D gradient section */}
+      {/* Infrastructure */}
       <section className="section-padding relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-accent" />
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 right-10 w-64 h-64 rounded-full bg-primary-foreground blur-[80px] animate-blob" />
+        <div className="absolute inset-0 opacity-[0.04]">
+          <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--primary-foreground)) 1px, transparent 0)', backgroundSize: '32px 32px' }} />
         </div>
         <div className="container-custom relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
             <div>
-              <span className="inline-block px-4 py-2 bg-primary-foreground/20 rounded-full text-sm font-medium mb-6 text-primary-foreground backdrop-blur-sm">
+              <span className="inline-block px-4 py-2 bg-primary-foreground/15 rounded-full text-sm font-medium mb-5 text-primary-foreground backdrop-blur-sm">
                 Our Infrastructure
               </span>
-              <h2 className="text-3xl md:text-4xl font-bold mb-6 text-primary-foreground">
+              <h2 className="text-3xl md:text-4xl font-bold mb-5 text-primary-foreground">
                 State-of-the-Art Facilities
               </h2>
-              <p className="text-primary-foreground/80 leading-relaxed mb-8">
+              <p className="text-primary-foreground/75 leading-relaxed mb-8 text-sm md:text-base">
                 Our hospital is equipped with the latest dental technology to ensure 
                 accurate diagnosis and comfortable treatments.
               </p>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 {[
                   "Digital X-Ray & OPG", "3D CBCT Scanner", "CAD/CAM System", "Laser Dentistry",
                   "Intraoral Cameras", "Digital Smile Design", "Sterilization Center", "Sedation Facility",
@@ -299,27 +292,27 @@ export default function About() {
                     initial={{ opacity: 0, x: -10 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
-                    transition={{ delay: index * 0.05 }}
+                    transition={{ delay: index * 0.04 }}
                   >
-                    <CheckCircle className="h-5 w-5 text-accent flex-shrink-0" />
-                    <span className="text-sm text-primary-foreground">{item}</span>
+                    <CheckCircle className="h-4 w-4 text-accent flex-shrink-0" />
+                    <span className="text-sm text-primary-foreground/90">{item}</span>
                   </motion.div>
                 ))}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
-              <motion.div whileHover={{ scale: 1.03 }} className="rounded-2xl overflow-hidden shadow-3d">
-                <img src="https://images.unsplash.com/photo-1629909615184-74f495363b67?w=400&h=300&fit=crop" alt="Treatment Room" className="w-full h-full object-cover" />
-              </motion.div>
-              <motion.div whileHover={{ scale: 1.03 }} className="rounded-2xl overflow-hidden shadow-3d mt-8">
-                <img src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=300&fit=crop" alt="Dental Chair" className="w-full h-full object-cover" />
-              </motion.div>
+              <div className="rounded-2xl overflow-hidden shadow-3d">
+                <img src="https://images.unsplash.com/photo-1629909615184-74f495363b67?w=400&h=300&fit=crop&q=70" alt="Treatment Room" loading="lazy" className="w-full h-48 md:h-full object-cover" />
+              </div>
+              <div className="rounded-2xl overflow-hidden shadow-3d mt-8">
+                <img src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=300&fit=crop&q=70" alt="Dental Chair" loading="lazy" className="w-full h-48 md:h-full object-cover" />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Timeline - 3D */}
+      {/* Timeline */}
       <section className="section-padding">
         <div className="container-custom">
           <SectionHeader badge="Our Journey" title="25 Years of Transforming Smiles" description="A timeline of our growth and achievements." />
@@ -327,19 +320,19 @@ export default function About() {
             {milestones.map((milestone, index) => (
               <motion.div
                 key={milestone.year}
-                initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30 }}
+                initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
+                transition={{ duration: 0.4, delay: index * 0.08 }}
                 className="relative pl-8 pb-8 last:pb-0"
               >
                 <div className="absolute left-0 top-0 w-px h-full bg-gradient-to-b from-primary to-accent">
-                  <div className="absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-gradient-to-br from-primary to-accent border-4 border-background shadow-lg" />
+                  <div className="absolute left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-primary to-accent border-3 border-background shadow-md" />
                 </div>
-                <div className="ml-6 glass-card-strong p-5 rounded-2xl shadow-3d hover:shadow-xl transition-all duration-300">
+                <div className="ml-6 glass-card-strong p-5 rounded-2xl hover:shadow-3d transition-shadow duration-300">
                   <span className="text-sm font-semibold gradient-text">{milestone.year}</span>
-                  <h3 className="text-lg font-semibold text-foreground mt-1">{milestone.title}</h3>
-                  <p className="text-muted-foreground mt-1">{milestone.description}</p>
+                  <h3 className="text-base font-semibold text-foreground mt-1">{milestone.title}</h3>
+                  <p className="text-sm text-muted-foreground mt-1">{milestone.description}</p>
                 </div>
               </motion.div>
             ))}
@@ -347,44 +340,45 @@ export default function About() {
         </div>
       </section>
 
-      {/* Certifications - 3D */}
+      {/* Certifications */}
       <section className="section-padding relative bg-blobs">
         <div className="container-custom relative z-10">
           <SectionHeader badge="Certifications" title="Accreditations & Memberships" description="We adhere to the highest standards of quality and safety." />
-          <div className="mt-12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="mt-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {certifications.map((cert, index) => (
               <motion.div
                 key={cert}
                 initial={{ opacity: 0, scale: 0.9 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-                whileHover={{ y: -4, scale: 1.05 }}
-                className="glass-card-strong p-4 rounded-xl text-center shadow-3d transition-all duration-300"
+                transition={{ duration: 0.3, delay: index * 0.05 }}
+                className="glass-card-strong p-4 rounded-xl text-center hover:shadow-3d transition-shadow duration-300"
               >
-                <Award className="h-8 w-8 text-primary mx-auto mb-2" />
-                <p className="text-sm font-medium text-foreground">{cert}</p>
+                <ShieldCheck className="h-7 w-7 text-primary mx-auto mb-2" />
+                <p className="text-xs font-medium text-foreground">{cert}</p>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA - 3D */}
+      {/* CTA */}
       <section className="section-padding">
         <div className="container-custom">
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="relative bg-gradient-to-r from-primary via-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d text-center"
           >
-            <div className="absolute top-10 right-10 w-32 h-32 rounded-full bg-primary-foreground/10 blur-[40px] animate-blob" />
+            <div className="absolute inset-0 opacity-[0.04]">
+              <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--primary-foreground)) 1px, transparent 0)', backgroundSize: '32px 32px' }} />
+            </div>
             <div className="relative z-10">
               <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
                 Ready to Experience the Gouravi Difference?
               </h2>
-              <p className="text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
+              <p className="text-base md:text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
                 Book your appointment today and discover why thousands of patients trust us.
               </p>
               <Link to="/appointment">
