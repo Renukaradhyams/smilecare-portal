@@ -15,6 +15,12 @@ const navigation = [
   { name: "Contact", href: "/contact" },
 ];
 
+const portalLinks = [
+  { name: "Patient Portal", href: "/patient/login" },
+  { name: "Doctor Portal", href: "/doctor/login" },
+  { name: "Admin Panel", href: "/admin/login" },
+];
+
 export function SmartHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
@@ -129,8 +135,20 @@ export function SmartHeader() {
                 ))}
               </div>
 
-              {/* CTA Button */}
-              <div className="hidden lg:flex lg:items-center lg:gap-4">
+              {/* CTA Buttons */}
+              <div className="hidden lg:flex lg:items-center lg:gap-3">
+                <div className="relative group">
+                  <Button variant="ghost" size="sm" className="rounded-xl text-muted-foreground hover:text-foreground">
+                    Portals ▾
+                  </Button>
+                  <div className="absolute right-0 top-full mt-1 w-44 bg-card border rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
+                    {portalLinks.map((link) => (
+                      <Link key={link.name} to={link.href} className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors">
+                        {link.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
                 <Link to="/appointment">
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
@@ -207,10 +225,22 @@ export function SmartHeader() {
                       </Link>
                     </motion.div>
                   ))}
+                  {/* Portal Links */}
+                  <div className="border-t border-border/50 pt-2 mt-2">
+                    <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Portals</p>
+                    {portalLinks.map((link, index) => (
+                      <motion.div key={link.name} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + index * 0.05 }}>
+                        <Link to={link.href} onClick={() => setMobileMenuOpen(false)}
+                          className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 rounded-xl transition-colors">
+                          {link.name}
+                        </Link>
+                      </motion.div>
+                    ))}
+                  </div>
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.35 }}
+                    transition={{ delay: 0.55 }}
                     className="pt-2"
                   >
                     <Link to="/appointment" onClick={() => setMobileMenuOpen(false)}>
