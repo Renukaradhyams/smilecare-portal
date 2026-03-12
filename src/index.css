@@ -191,15 +191,6 @@
     box-shadow: var(--shadow-3d);
   }
 
-  .dark .glass-card {
-    background: linear-gradient(135deg, hsl(220 25% 10% / 0.7) 0%, hsl(220 25% 10% / 0.4) 100%);
-    border: 1px solid hsl(0 0% 100% / 0.08);
-  }
-
-  .dark .glass-card-strong {
-    background: hsl(220 25% 10% / 0.8);
-    border: 1px solid hsl(0 0% 100% / 0.1);
-  }
 
   /* 3D Depth Shadow */
   .shadow-3d {

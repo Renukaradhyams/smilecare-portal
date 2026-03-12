@@ -3,7 +3,6 @@ import { SmartHeader } from "./SmartHeader";
 import { Footer } from "./Footer";
 import { FloatingActions } from "@/components/FloatingActions";
 import { BackToTop } from "@/components/BackToTop";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface LayoutProps {
   children: ReactNode;
@@ -17,7 +16,6 @@ export function Layout({ children }: LayoutProps) {
       <Footer />
       <FloatingActions />
       <BackToTop />
-      <ThemeToggle />
     </div>
   );
 }

@@ -15,6 +15,12 @@ const navigation = [
   { name: "Contact", href: "/contact" },
 ];
 
+const portalLinks = [
+  { name: "Patient Portal", href: "/patient/login" },
+  { name: "Doctor Portal", href: "/doctor/login" },
+  { name: "Admin Panel", href: "/admin/login" },
+];
+
 export function SmartHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
