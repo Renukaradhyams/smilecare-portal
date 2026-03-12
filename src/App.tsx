@@ -67,6 +67,12 @@ function AnimatedRoutes() {
         {/* Admin Portal */}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/appointments" element={<AdminAppointments />} />
+        <Route path="/admin/patients" element={<AdminPatients />} />
+        <Route path="/admin/patients/:id" element={<AdminPatientProfile />} />
+        <Route path="/admin/doctors" element={<AdminDoctors />} />
+        <Route path="/admin/reports" element={<AdminReports />} />
+        <Route path="/admin/settings" element={<AdminSettings />} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
