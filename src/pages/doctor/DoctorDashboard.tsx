@@ -5,6 +5,7 @@ import { Users, Calendar, ClipboardCheck, Clock, ArrowRight } from "lucide-react
 import { DoctorLayout } from "@/components/doctor/DoctorLayout";
 import { Badge } from "@/components/ui/badge";
 import { mockPatients, mockAppointments, mockDoctors } from "@/data/mockData";
+import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 
 export default function DoctorDashboard() {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ export default function DoctorDashboard() {
                 <p className="text-sm font-medium text-foreground truncate">{patient.name}</p>
                 <p className="text-[11px] text-muted-foreground">{patient.age} years</p>
                 <Badge variant="secondary" className={`mt-1.5 rounded-full text-[10px] px-2 py-0 border-0 ${
-                  patient.status === "Active" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
+                  patient.status === "Active" ? "bg-emerald-50 text-emerald-700" : "bg-muted text-muted-foreground"
                 }`}>{patient.status}</Badge>
               </motion.div>
             ))}
@@ -74,24 +75,30 @@ export default function DoctorDashboard() {
             <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">{todayAppts.length} appts</span>
           </div>
           <div className="space-y-2.5">
-            {todayAppts.map((apt, index) => (
-              <motion.div key={apt.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.06 }}
-                className="flex items-center gap-3 p-3 rounded-xl border hover:border-primary/30 transition-all hover:shadow-sm">
-                <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-primary/10">
-                  <p className="text-sm font-bold text-primary">{apt.timeSlot.split(" ")[0]}</p>
-                  <p className="text-[10px] text-primary/70">{apt.timeSlot.split(" ")[1]}</p>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">{apt.patientName}</p>
-                  <p className="text-[11px] text-muted-foreground truncate">{apt.treatmentType}</p>
-                </div>
-                <Badge variant="secondary" className={`rounded-full text-[10px] px-2 py-0.5 border-0 ${
-                  apt.status === "Completed" || apt.status === "completed" ? "bg-success/10 text-success"
-                  : apt.status === "In Progress" ? "bg-secondary/10 text-secondary"
-                  : "bg-warning/10 text-warning"
-                }`}>{apt.status}</Badge>
-              </motion.div>
-            ))}
+            {todayAppts.map((apt, index) => {
+              const treatColor = getColorForTreatment(apt.treatmentType);
+              const statColor = getStatusColor(apt.status);
+              return (
+                <motion.div key={apt.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.06 }}
+                  className={`flex items-center gap-3 p-3 rounded-xl border ${treatColor.border} ${treatColor.bg} transition-all hover:shadow-sm`}>
+                  <div className="flex flex-col items-center justify-center w-12 h-12 rounded-xl bg-primary/10">
+                    <p className="text-sm font-bold text-primary">{apt.timeSlot.split(" ")[0]}</p>
+                    <p className="text-[10px] text-primary/70">{apt.timeSlot.split(" ")[1]}</p>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">{apt.patientName}</p>
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
+                      <p className={`text-[11px] ${treatColor.text}`}>{apt.treatmentType}</p>
+                    </div>
+                  </div>
+                  <Badge variant="secondary" className={`rounded-full text-[10px] px-2 py-0.5 border-0 inline-flex items-center gap-1 ${statColor.bg} ${statColor.text}`}>
+                    <div className={`w-1.5 h-1.5 rounded-full ${statColor.dot}`} />
+                    {apt.status}
+                  </Badge>
+                </motion.div>
+              );
+            })}
             {todayAppts.length === 0 && <p className="text-center text-muted-foreground py-8 text-sm">No appointments today</p>}
           </div>
         </div>

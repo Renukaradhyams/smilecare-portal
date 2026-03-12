@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -6,25 +6,63 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { mockAppointments } from "@/data/mockData";
-import { Edit, Trash2 } from "lucide-react";
-
-const statusColors: Record<string, string> = {
-  scheduled: "bg-primary/10 text-primary",
-  Scheduled: "bg-primary/10 text-primary",
-  completed: "bg-success/10 text-success",
-  Completed: "bg-success/10 text-success",
-  cancelled: "bg-destructive/10 text-destructive",
-  rescheduled: "bg-warning/10 text-warning",
-  "In Progress": "bg-secondary/10 text-secondary",
-  Waiting: "bg-warning/10 text-warning",
-};
+import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
+import { Edit, Trash2, Calendar, Clock, CheckCircle, XCircle } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminAppointments() {
   const navigate = useNavigate();
+  const { toast } = useToast();
+  const [appointments, setAppointments] = useState(mockAppointments);
+  const [filterStatus, setFilterStatus] = useState("");
+
   useEffect(() => { if (!localStorage.getItem("adminAuth")) navigate("/admin/login"); }, [navigate]);
+
+  const filtered = filterStatus
+    ? appointments.filter((a) => a.status.toLowerCase() === filterStatus.toLowerCase())
+    : appointments;
+
+  const updateStatus = (id: string, newStatus: string) => {
+    setAppointments((prev) => prev.map((a) => a.id === id ? { ...a, status: newStatus as any } : a));
+    toast({ title: "Status Updated", description: `Appointment status changed to ${newStatus}` });
+  };
+
+  const statusCounts = {
+    all: appointments.length,
+    scheduled: appointments.filter((a) => a.status === "Scheduled" || a.status === "scheduled").length,
+    waiting: appointments.filter((a) => a.status === "Waiting").length,
+    inProgress: appointments.filter((a) => a.status === "In Progress").length,
+    completed: appointments.filter((a) => a.status === "Completed" || a.status === "completed").length,
+    cancelled: appointments.filter((a) => a.status === "cancelled").length,
+  };
 
   return (
     <AdminLayout title="Appointments" subtitle="View and manage all scheduled appointments">
+      {/* Status filter tabs */}
+      <div className="flex flex-wrap gap-2 mb-6">
+        {[
+          { key: "", label: "All", count: statusCounts.all },
+          { key: "Scheduled", label: "Scheduled", count: statusCounts.scheduled },
+          { key: "Waiting", label: "Waiting", count: statusCounts.waiting },
+          { key: "In Progress", label: "In Progress", count: statusCounts.inProgress },
+          { key: "Completed", label: "Completed", count: statusCounts.completed },
+          { key: "cancelled", label: "Cancelled", count: statusCounts.cancelled },
+        ].map((tab) => {
+          const isActive = filterStatus === tab.key;
+          const sc = tab.key ? getStatusColor(tab.key) : null;
+          return (
+            <button key={tab.key} onClick={() => setFilterStatus(tab.key)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                isActive ? "bg-primary text-primary-foreground shadow-sm" : "bg-card border text-muted-foreground hover:text-foreground hover:bg-muted/50"
+              }`}>
+              {sc && <div className={`w-2 h-2 rounded-full ${isActive ? "bg-primary-foreground" : sc.dot}`} />}
+              {tab.label}
+              <span className={`text-xs px-1.5 py-0.5 rounded-full ${isActive ? "bg-primary-foreground/20" : "bg-muted"}`}>{tab.count}</span>
+            </button>
+          );
+        })}
+      </div>
+
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
         className="bg-card rounded-2xl border overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
@@ -41,41 +79,69 @@ export default function AdminAppointments() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {mockAppointments.map((apt, index) => (
-                <motion.tr key={apt.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.03 }}
-                  className="hover:bg-muted/30 transition-colors border-b">
-                  <TableCell>
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-[10px] font-bold">
-                        {apt.patientName.split(" ").map((n) => n[0]).join("")}
+              {filtered.map((apt, index) => {
+                const treatColor = getColorForTreatment(apt.treatmentType);
+                const statColor = getStatusColor(apt.status);
+                return (
+                  <motion.tr key={apt.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.03 }}
+                    className="hover:bg-muted/30 transition-colors border-b">
+                    <TableCell>
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-[10px] font-bold">
+                          {apt.patientName.split(" ").map((n) => n[0]).join("")}
+                        </div>
+                        <span className="font-medium text-sm">{apt.patientName}</span>
                       </div>
-                      <span className="font-medium text-sm">{apt.patientName}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{apt.doctorName}</TableCell>
-                  <TableCell className="text-sm">{apt.date}</TableCell>
-                  <TableCell className="text-sm font-medium">{apt.timeSlot}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{apt.treatmentType}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={`${statusColors[apt.status] || ""} rounded-full text-[10px] px-2.5 py-0.5 font-medium border-0`}>
-                      {apt.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-primary/10 hover:text-primary">
-                        <Edit className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg hover:bg-destructive/10 hover:text-destructive">
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </motion.tr>
-              ))}
+                    </TableCell>
+                    <TableCell className="text-sm text-muted-foreground">{apt.doctorName}</TableCell>
+                    <TableCell className="text-sm">{apt.date}</TableCell>
+                    <TableCell className="text-sm font-medium">{apt.timeSlot}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1.5">
+                        <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
+                        <span className={`text-xs font-medium ${treatColor.text}`}>{apt.treatmentType}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary" className={`${statColor.bg} ${statColor.text} rounded-full text-[10px] px-2.5 py-0.5 font-medium border-0`}>
+                        <div className={`w-1.5 h-1.5 rounded-full ${statColor.dot} mr-1`} />
+                        {apt.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        {(apt.status === "Scheduled" || apt.status === "scheduled" || apt.status === "Waiting") && (
+                          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-sky-50 hover:text-sky-600"
+                            onClick={() => updateStatus(apt.id, "In Progress")} title="Start Treatment">
+                            <Clock className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                        {apt.status === "In Progress" && (
+                          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-emerald-50 hover:text-emerald-600"
+                            onClick={() => updateStatus(apt.id, "Completed")} title="Mark Complete">
+                            <CheckCircle className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                        <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-primary/10 hover:text-primary">
+                          <Edit className="h-3.5 w-3.5" />
+                        </Button>
+                        {apt.status !== "cancelled" && (
+                          <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-destructive/10 hover:text-destructive"
+                            onClick={() => updateStatus(apt.id, "cancelled")} title="Cancel">
+                            <XCircle className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </motion.tr>
+                );
+              })}
             </TableBody>
           </Table>
         </div>
+        {filtered.length === 0 && (
+          <div className="text-center py-12 text-muted-foreground text-sm">No appointments found</div>
+        )}
       </motion.div>
     </AdminLayout>
   );

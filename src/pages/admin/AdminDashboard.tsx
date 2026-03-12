@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { mockPatients, mockAppointments, mockDoctors } from "@/data/mockData";
+import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -79,7 +80,7 @@ export default function AdminDashboard() {
                   </div>
                   <div className="text-right">
                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${
-                      patient.status === "Active" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
+                      patient.status === "Active" ? "bg-emerald-50 text-emerald-700" : "bg-muted text-muted-foreground"
                     }`}>{patient.status}</span>
                     <p className="text-[11px] text-muted-foreground mt-0.5">{patient.lastVisit}</p>
                   </div>
@@ -95,22 +96,27 @@ export default function AdminDashboard() {
             <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">{todayAppts.length} appts</span>
           </div>
           <div className="space-y-2.5">
-            {todayAppts.slice(0, 5).map((apt, index) => (
-              <motion.div key={apt.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.06 }}
-                className="p-3 rounded-xl border hover:border-primary/30 transition-all hover:shadow-sm">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md">{apt.timeSlot}</span>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                    apt.status === "Completed" || apt.status === "completed" ? "bg-success/15 text-success"
-                    : apt.status === "In Progress" ? "bg-secondary/15 text-secondary"
-                    : apt.status === "Waiting" ? "bg-warning/15 text-warning"
-                    : "bg-primary/10 text-primary"
-                  }`}>{apt.status}</span>
-                </div>
-                <p className="text-sm font-medium text-foreground">{apt.patientName}</p>
-                <p className="text-[11px] text-muted-foreground">{apt.treatmentType}</p>
-              </motion.div>
-            ))}
+            {todayAppts.slice(0, 5).map((apt, index) => {
+              const treatColor = getColorForTreatment(apt.treatmentType);
+              const statColor = getStatusColor(apt.status);
+              return (
+                <motion.div key={apt.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.06 }}
+                  className={`p-3 rounded-xl border ${treatColor.border} ${treatColor.bg} hover:shadow-sm transition-all`}>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md">{apt.timeSlot}</span>
+                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium inline-flex items-center gap-1 ${statColor.bg} ${statColor.text}`}>
+                      <div className={`w-1.5 h-1.5 rounded-full ${statColor.dot}`} />
+                      {apt.status}
+                    </span>
+                  </div>
+                  <p className="text-sm font-medium text-foreground">{apt.patientName}</p>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
+                    <p className={`text-[11px] ${treatColor.text}`}>{apt.treatmentType}</p>
+                  </div>
+                </motion.div>
+              );
+            })}
             {todayAppts.length === 0 && (
               <div className="text-center py-8 text-muted-foreground text-sm">No appointments today</div>
             )}
