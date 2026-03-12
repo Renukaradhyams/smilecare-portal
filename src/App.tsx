@@ -25,6 +25,12 @@ import DoctorLogin from "./pages/doctor/DoctorLogin";
 import DoctorDashboard from "./pages/doctor/DoctorDashboard";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminAppointments from "./pages/admin/AdminAppointments";
+import AdminPatients from "./pages/admin/AdminPatients";
+import AdminPatientProfile from "./pages/admin/AdminPatientProfile";
+import AdminDoctors from "./pages/admin/AdminDoctors";
+import AdminReports from "./pages/admin/AdminReports";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 const queryClient = new QueryClient();
 
