@@ -82,32 +82,7 @@
     --sidebar-ring: 210 100% 56%;
   }
 
-  /* Soft/Low-light mode */
-  [data-theme="soft"] {
-    --background: 225 20% 96%;
-    --foreground: 225 15% 22%;
-    --card: 225 18% 98%;
-    --card-foreground: 225 15% 22%;
-    --popover: 225 18% 98%;
-    --popover-foreground: 225 15% 22%;
-    --primary: 210 80% 52%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 40% 92%;
-    --secondary-foreground: 210 60% 38%;
-    --muted: 225 15% 92%;
-    --muted-foreground: 225 10% 48%;
-    --accent: 180 55% 44%;
-    --accent-foreground: 0 0% 100%;
-    --success: 152 65% 38%;
-    --success-foreground: 0 0% 100%;
-    --warning: 38 80% 48%;
-    --warning-foreground: 0 0% 100%;
-    --destructive: 0 70% 55%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 225 14% 86%;
-    --input: 225 14% 86%;
-    --ring: 210 80% 52%;
-  }
+  /* Single clean medical theme — no alternate modes */
 
   .dark {
     --background: 220 25% 6%;

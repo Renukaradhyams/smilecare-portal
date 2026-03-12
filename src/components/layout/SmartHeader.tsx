@@ -135,8 +135,20 @@ export function SmartHeader() {
                 ))}
               </div>
 
-              {/* CTA Button */}
-              <div className="hidden lg:flex lg:items-center lg:gap-4">
+              {/* CTA Buttons */}
+              <div className="hidden lg:flex lg:items-center lg:gap-3">
+                <div className="relative group">
+                  <Button variant="ghost" size="sm" className="rounded-xl text-muted-foreground hover:text-foreground">
+                    Portals ▾
+                  </Button>
+                  <div className="absolute right-0 top-full mt-1 w-44 bg-card border rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
+                    {portalLinks.map((link) => (
+                      <Link key={link.name} to={link.href} className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors">
+                        {link.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
                 <Link to="/appointment">
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
                     <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
