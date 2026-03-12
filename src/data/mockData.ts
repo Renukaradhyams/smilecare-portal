@@ -1,5 +1,23 @@
 // Mock data store for the clinic management system
 
+export interface Treatment {
+  id: string;
+  procedure: string;
+  date: string;
+  doctor: string;
+  tooth?: string;
+  status: "Completed" | "Ongoing" | "Scheduled";
+  notes: string;
+}
+
+export interface BillingRecord {
+  id: string;
+  description: string;
+  date: string;
+  amount: number;
+  status: "Paid" | "Pending" | "Overdue";
+}
+
 export interface Patient {
   id: string;
   name: string;
@@ -9,6 +27,12 @@ export interface Patient {
   gender: string;
   registeredDate: string;
   bloodGroup: string;
+  address: string;
+  assignedDoctor: string;
+  status: "Active" | "Inactive" | "Pending";
+  lastVisit: string;
+  treatments: Treatment[];
+  billingHistory: BillingRecord[];
 }
 
 export interface Doctor {
@@ -17,11 +41,12 @@ export interface Doctor {
   specialization: string;
   qualification: string;
   experience: string;
-  availability: string;
+  availability: string[];
+  avatar: string;
   image: string;
   workingHours: { start: string; end: string };
   breakTime: { start: string; end: string };
-  slotDuration: number; // minutes
+  slotDuration: number;
   blockedDays: string[];
 }
 
@@ -34,39 +59,100 @@ export interface Appointment {
   doctorId: string;
   doctorName: string;
   date: string;
+  time: string;
   timeSlot: string;
   treatmentType: string;
-  status: "scheduled" | "completed" | "cancelled" | "rescheduled";
+  type: string;
+  status: "scheduled" | "completed" | "cancelled" | "rescheduled" | "Scheduled" | "Completed" | "In Progress" | "Waiting";
   notes?: string;
   createdAt: string;
 }
 
 export const mockPatients: Patient[] = [
-  { id: "p1", name: "Rahul Mehta", email: "rahul@example.com", phone: "+91 98765 11111", age: 32, gender: "Male", registeredDate: "2025-11-10", bloodGroup: "O+" },
-  { id: "p2", name: "Sneha Patel", email: "sneha@example.com", phone: "+91 98765 22222", age: 28, gender: "Female", registeredDate: "2025-12-05", bloodGroup: "A+" },
-  { id: "p3", name: "Amit Singh", email: "amit@example.com", phone: "+91 98765 33333", age: 45, gender: "Male", registeredDate: "2026-01-15", bloodGroup: "B+" },
-  { id: "p4", name: "Priya Verma", email: "priya@example.com", phone: "+91 98765 44444", age: 35, gender: "Female", registeredDate: "2026-02-20", bloodGroup: "AB+" },
-  { id: "p5", name: "Kiran Joshi", email: "kiran@example.com", phone: "+91 98765 55555", age: 50, gender: "Male", registeredDate: "2026-03-01", bloodGroup: "O-" },
+  {
+    id: "P-1001", name: "Rahul Mehta", email: "rahul@example.com", phone: "+91 98765 11111",
+    age: 32, gender: "Male", registeredDate: "2025-11-10", bloodGroup: "O+",
+    address: "42 MG Road, Davanagere", assignedDoctor: "d1", status: "Active", lastVisit: "2026-03-10",
+    treatments: [
+      { id: "t1", procedure: "Braces Installation", date: "2025-12-15", doctor: "Dr. Priya Sharma", tooth: "Full", status: "Completed", notes: "Ceramic braces installed successfully." },
+      { id: "t2", procedure: "Braces Adjustment", date: "2026-01-20", doctor: "Dr. Priya Sharma", tooth: "Full", status: "Completed", notes: "Wires tightened. Patient reports mild discomfort." },
+      { id: "t3", procedure: "Braces Consultation", date: "2026-03-12", doctor: "Dr. Priya Sharma", status: "Scheduled", notes: "Routine follow-up check." },
+    ],
+    billingHistory: [
+      { id: "b1", description: "Braces Installation", date: "2025-12-15", amount: 25000, status: "Paid" },
+      { id: "b2", description: "Braces Adjustment", date: "2026-01-20", amount: 3000, status: "Paid" },
+      { id: "b3", description: "Consultation Fee", date: "2026-03-12", amount: 500, status: "Pending" },
+    ],
+  },
+  {
+    id: "P-1002", name: "Sneha Patel", email: "sneha@example.com", phone: "+91 98765 22222",
+    age: 28, gender: "Female", registeredDate: "2025-12-05", bloodGroup: "A+",
+    address: "15 Station Road, Davanagere", assignedDoctor: "d2", status: "Active", lastVisit: "2026-03-08",
+    treatments: [
+      { id: "t4", procedure: "Root Canal - Molar", date: "2026-02-10", doctor: "Dr. Rajesh Kumar", tooth: "#36", status: "Completed", notes: "Root canal completed in two sessions." },
+      { id: "t5", procedure: "Crown Placement", date: "2026-03-05", doctor: "Dr. Rajesh Kumar", tooth: "#36", status: "Ongoing", notes: "Temporary crown placed. Permanent crown in 2 weeks." },
+    ],
+    billingHistory: [
+      { id: "b4", description: "Root Canal Treatment", date: "2026-02-10", amount: 8000, status: "Paid" },
+      { id: "b5", description: "Crown (Zirconia)", date: "2026-03-05", amount: 12000, status: "Pending" },
+    ],
+  },
+  {
+    id: "P-1003", name: "Amit Singh", email: "amit@example.com", phone: "+91 98765 33333",
+    age: 45, gender: "Male", registeredDate: "2026-01-15", bloodGroup: "B+",
+    address: "78 PJ Extension, Davanagere", assignedDoctor: "d3", status: "Active", lastVisit: "2026-03-12",
+    treatments: [
+      { id: "t6", procedure: "Dental Implant", date: "2026-03-12", doctor: "Dr. Anita Desai", tooth: "#14", status: "Completed", notes: "Implant placed successfully. Follow-up in 2 weeks." },
+    ],
+    billingHistory: [
+      { id: "b6", description: "Dental Implant (Titanium)", date: "2026-03-12", amount: 35000, status: "Paid" },
+    ],
+  },
+  {
+    id: "P-1004", name: "Priya Verma", email: "priya@example.com", phone: "+91 98765 44444",
+    age: 35, gender: "Female", registeredDate: "2026-02-20", bloodGroup: "AB+",
+    address: "23 Saraswathi Nagar, Davanagere", assignedDoctor: "d1", status: "Active", lastVisit: "2026-03-06",
+    treatments: [
+      { id: "t7", procedure: "Teeth Whitening", date: "2026-03-13", doctor: "Dr. Priya Sharma", status: "Scheduled", notes: "Zoom whitening procedure." },
+    ],
+    billingHistory: [
+      { id: "b7", description: "Teeth Whitening", date: "2026-03-13", amount: 5000, status: "Pending" },
+    ],
+  },
+  {
+    id: "P-1005", name: "Kiran Joshi", email: "kiran@example.com", phone: "+91 98765 55555",
+    age: 50, gender: "Male", registeredDate: "2026-03-01", bloodGroup: "O-",
+    address: "56 Hadadi Road, Davanagere", assignedDoctor: "d2", status: "Inactive", lastVisit: "2026-03-07",
+    treatments: [
+      { id: "t8", procedure: "General Checkup", date: "2026-03-07", doctor: "Dr. Rajesh Kumar", status: "Completed", notes: "Routine dental check. No issues found." },
+    ],
+    billingHistory: [
+      { id: "b8", description: "General Checkup", date: "2026-03-07", amount: 500, status: "Paid" },
+    ],
+  },
 ];
 
 export const mockDoctors: Doctor[] = [
   {
     id: "d1", name: "Dr. Priya Sharma", specialization: "Orthodontist", qualification: "BDS, MDS (Orthodontics)",
-    experience: "15+ Years", availability: "Mon-Sat",
+    experience: "15+ Years", availability: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    avatar: "👩‍⚕️",
     image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=500&fit=crop",
     workingHours: { start: "09:00", end: "17:00" }, breakTime: { start: "13:00", end: "14:00" },
     slotDuration: 30, blockedDays: ["2026-03-15"],
   },
   {
     id: "d2", name: "Dr. Rajesh Kumar", specialization: "Endodontist", qualification: "BDS, MDS (Endodontics)",
-    experience: "12+ Years", availability: "Mon-Fri",
+    experience: "12+ Years", availability: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    avatar: "👨‍⚕️",
     image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop",
     workingHours: { start: "10:00", end: "18:00" }, breakTime: { start: "13:00", end: "14:00" },
     slotDuration: 30, blockedDays: [],
   },
   {
     id: "d3", name: "Dr. Anita Desai", specialization: "Implantologist", qualification: "BDS, MDS, FICOI",
-    experience: "10+ Years", availability: "Tue-Sat",
+    experience: "10+ Years", availability: ["Tue", "Wed", "Thu", "Fri", "Sat"],
+    avatar: "👩‍⚕️",
     image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=500&fit=crop",
     workingHours: { start: "09:30", end: "17:30" }, breakTime: { start: "12:30", end: "13:30" },
     slotDuration: 30, blockedDays: [],
@@ -75,50 +161,46 @@ export const mockDoctors: Doctor[] = [
 
 export const mockAppointments: Appointment[] = [
   {
-    id: "a1", patientId: "p1", patientName: "Rahul Mehta", patientPhone: "+91 98765 11111", patientEmail: "rahul@example.com",
-    doctorId: "d1", doctorName: "Dr. Priya Sharma", date: "2026-03-12", timeSlot: "09:30 AM",
-    treatmentType: "Braces Consultation", status: "scheduled", createdAt: "2026-03-10",
+    id: "a1", patientId: "P-1001", patientName: "Rahul Mehta", patientPhone: "+91 98765 11111", patientEmail: "rahul@example.com",
+    doctorId: "d1", doctorName: "Dr. Priya Sharma", date: "2026-03-12", time: "09:30", timeSlot: "09:30 AM",
+    treatmentType: "Braces Consultation", type: "Braces Consultation", status: "Scheduled", createdAt: "2026-03-10",
   },
   {
-    id: "a2", patientId: "p2", patientName: "Sneha Patel", patientPhone: "+91 98765 22222", patientEmail: "sneha@example.com",
-    doctorId: "d2", doctorName: "Dr. Rajesh Kumar", date: "2026-03-12", timeSlot: "10:30 AM",
-    treatmentType: "Root Canal", status: "scheduled", createdAt: "2026-03-09",
+    id: "a2", patientId: "P-1002", patientName: "Sneha Patel", patientPhone: "+91 98765 22222", patientEmail: "sneha@example.com",
+    doctorId: "d2", doctorName: "Dr. Rajesh Kumar", date: "2026-03-12", time: "10:30", timeSlot: "10:30 AM",
+    treatmentType: "Root Canal", type: "Root Canal", status: "In Progress", createdAt: "2026-03-09",
   },
   {
-    id: "a3", patientId: "p3", patientName: "Amit Singh", patientPhone: "+91 98765 33333", patientEmail: "amit@example.com",
-    doctorId: "d3", doctorName: "Dr. Anita Desai", date: "2026-03-12", timeSlot: "11:00 AM",
-    treatmentType: "Dental Implant", status: "completed", notes: "Implant placed successfully. Follow-up in 2 weeks.", createdAt: "2026-03-08",
+    id: "a3", patientId: "P-1003", patientName: "Amit Singh", patientPhone: "+91 98765 33333", patientEmail: "amit@example.com",
+    doctorId: "d3", doctorName: "Dr. Anita Desai", date: "2026-03-12", time: "11:00", timeSlot: "11:00 AM",
+    treatmentType: "Dental Implant", type: "Dental Implant", status: "Completed", notes: "Implant placed successfully. Follow-up in 2 weeks.", createdAt: "2026-03-08",
   },
   {
-    id: "a4", patientId: "p4", patientName: "Priya Verma", patientPhone: "+91 98765 44444", patientEmail: "priya@example.com",
-    doctorId: "d1", doctorName: "Dr. Priya Sharma", date: "2026-03-13", timeSlot: "02:00 PM",
-    treatmentType: "Teeth Whitening", status: "scheduled", createdAt: "2026-03-11",
+    id: "a4", patientId: "P-1004", patientName: "Priya Verma", patientPhone: "+91 98765 44444", patientEmail: "priya@example.com",
+    doctorId: "d1", doctorName: "Dr. Priya Sharma", date: "2026-03-13", time: "14:00", timeSlot: "02:00 PM",
+    treatmentType: "Teeth Whitening", type: "Teeth Whitening", status: "Scheduled", createdAt: "2026-03-11",
   },
   {
-    id: "a5", patientId: "p5", patientName: "Kiran Joshi", patientPhone: "+91 98765 55555", patientEmail: "kiran@example.com",
-    doctorId: "d2", doctorName: "Dr. Rajesh Kumar", date: "2026-03-11", timeSlot: "03:00 PM",
-    treatmentType: "General Checkup", status: "cancelled", createdAt: "2026-03-07",
+    id: "a5", patientId: "P-1005", patientName: "Kiran Joshi", patientPhone: "+91 98765 55555", patientEmail: "kiran@example.com",
+    doctorId: "d2", doctorName: "Dr. Rajesh Kumar", date: "2026-03-11", time: "15:00", timeSlot: "03:00 PM",
+    treatmentType: "General Checkup", type: "General Checkup", status: "cancelled", createdAt: "2026-03-07",
   },
   {
-    id: "a6", patientId: "p1", patientName: "Rahul Mehta", patientPhone: "+91 98765 11111", patientEmail: "rahul@example.com",
-    doctorId: "d1", doctorName: "Dr. Priya Sharma", date: "2026-03-14", timeSlot: "10:00 AM",
-    treatmentType: "Braces Adjustment", status: "scheduled", createdAt: "2026-03-12",
+    id: "a6", patientId: "P-1001", patientName: "Rahul Mehta", patientPhone: "+91 98765 11111", patientEmail: "rahul@example.com",
+    doctorId: "d1", doctorName: "Dr. Priya Sharma", date: "2026-03-14", time: "10:00", timeSlot: "10:00 AM",
+    treatmentType: "Braces Adjustment", type: "Braces Adjustment", status: "Scheduled", createdAt: "2026-03-12",
+  },
+  {
+    id: "a7", patientId: "P-1002", patientName: "Sneha Patel", patientPhone: "+91 98765 22222", patientEmail: "sneha@example.com",
+    doctorId: "d2", doctorName: "Dr. Rajesh Kumar", date: "2026-03-12", time: "14:30", timeSlot: "02:30 PM",
+    treatmentType: "Crown Placement", type: "Crown Placement", status: "Waiting", createdAt: "2026-03-10",
   },
 ];
 
 export const treatmentTypes = [
-  "General Checkup",
-  "Root Canal",
-  "Dental Implant",
-  "Braces Consultation",
-  "Braces Adjustment",
-  "Teeth Whitening",
-  "Teeth Cleaning",
-  "Cavity Filling",
-  "Tooth Extraction",
-  "Crown & Bridge",
-  "Cosmetic Dentistry",
-  "Pediatric Dentistry",
+  "General Checkup", "Root Canal", "Dental Implant", "Braces Consultation",
+  "Braces Adjustment", "Teeth Whitening", "Teeth Cleaning", "Cavity Filling",
+  "Tooth Extraction", "Crown & Bridge", "Cosmetic Dentistry", "Pediatric Dentistry",
 ];
 
 export const allTimeSlots = [
