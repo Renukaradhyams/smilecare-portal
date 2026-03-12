@@ -18,6 +18,7 @@ const navigation = [
 const portalLinks = [
   { name: "Patient Portal", href: "/patient/login" },
   { name: "Doctor Portal", href: "/doctor/login" },
+  { name: "Staff Portal", href: "/staff/login" },
   { name: "Admin Panel", href: "/admin/login" },
 ];
 

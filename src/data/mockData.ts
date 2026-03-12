@@ -215,3 +215,47 @@ export function getAvailableSlots(date: string, doctorId?: string): string[] {
     .map((a) => a.timeSlot);
   return allTimeSlots.filter((slot) => !booked.includes(slot));
 }
+
+// Staff members
+export interface StaffMember {
+  id: string;
+  name: string;
+  avatar: string;
+  role: string;
+}
+
+export const staffMembers: StaffMember[] = [
+  { id: "s1", name: "Meera Kulkarni", avatar: "👩‍💼", role: "Receptionist" },
+  { id: "s2", name: "Arun Hegde", avatar: "👨‍💼", role: "Front Desk" },
+];
+
+// Dental chart tooth data
+export interface ToothData {
+  id: string;
+  name: string;
+  status: "normal" | "treated" | "pending";
+}
+
+const toothNames: Record<string, string> = {
+  "11": "Upper Right Central Incisor", "12": "Upper Right Lateral Incisor", "13": "Upper Right Canine",
+  "14": "Upper Right First Premolar", "15": "Upper Right Second Premolar", "16": "Upper Right First Molar",
+  "17": "Upper Right Second Molar", "18": "Upper Right Third Molar",
+  "21": "Upper Left Central Incisor", "22": "Upper Left Lateral Incisor", "23": "Upper Left Canine",
+  "24": "Upper Left First Premolar", "25": "Upper Left Second Premolar", "26": "Upper Left First Molar",
+  "27": "Upper Left Second Molar", "28": "Upper Left Third Molar",
+  "31": "Lower Left Central Incisor", "32": "Lower Left Lateral Incisor", "33": "Lower Left Canine",
+  "34": "Lower Left First Premolar", "35": "Lower Left Second Premolar", "36": "Lower Left First Molar",
+  "37": "Lower Left Second Molar", "38": "Lower Left Third Molar",
+  "41": "Lower Right Central Incisor", "42": "Lower Right Lateral Incisor", "43": "Lower Right Canine",
+  "44": "Lower Right First Premolar", "45": "Lower Right Second Premolar", "46": "Lower Right First Molar",
+  "47": "Lower Right Second Molar", "48": "Lower Right Third Molar",
+};
+
+const treatedTeeth = ["16", "26", "36", "46"];
+const pendingTeeth = ["14", "25", "37", "48"];
+
+export const toothData: ToothData[] = Object.entries(toothNames).map(([id, name]) => ({
+  id,
+  name,
+  status: treatedTeeth.includes(id) ? "treated" : pendingTeeth.includes(id) ? "pending" : "normal",
+}));
