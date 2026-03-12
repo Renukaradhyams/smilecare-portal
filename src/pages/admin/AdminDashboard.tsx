@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Users, Calendar, DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight,
+  Activity, Clock,
 } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { mockPatients, mockAppointments, mockDoctors } from "@/data/mockData";
@@ -16,94 +17,103 @@ export default function AdminDashboard() {
   }, [navigate]);
 
   const todayAppts = mockAppointments.filter((a) => a.date === "2026-03-12");
+  const completedToday = todayAppts.filter((a) => a.status === "Completed" || a.status === "completed");
+  const cancelledToday = mockAppointments.filter((a) => a.status === "cancelled");
 
   const stats = [
-    { title: "Total Patients", value: mockPatients.length, change: "+12%", trend: "up", icon: Users, color: "bg-primary/10 text-primary" },
-    { title: "Appointments Today", value: todayAppts.length, change: "+5%", trend: "up", icon: Calendar, color: "bg-success/10 text-success" },
-    { title: "Revenue (MTD)", value: "₹88,500", change: "+18%", trend: "up", icon: DollarSign, color: "bg-warning/10 text-warning" },
-    { title: "Active Treatments", value: mockPatients.reduce((s, p) => s + p.treatments.filter(t => t.status !== "Completed").length, 0), change: "-3%", trend: "down", icon: TrendingUp, color: "bg-accent/10 text-accent-foreground" },
+    { title: "Total Appointments", value: mockAppointments.length, change: "+12%", trend: "up", icon: Calendar, gradient: "from-primary to-primary/70" },
+    { title: "Today's Appointments", value: todayAppts.length, change: "+5%", trend: "up", icon: Clock, gradient: "from-success to-success/70" },
+    { title: "Completed Today", value: completedToday.length, change: "+18%", trend: "up", icon: Activity, gradient: "from-secondary to-secondary/70" },
+    { title: "Cancelled", value: cancelledToday.length, change: "-3%", trend: "down", icon: TrendingUp, gradient: "from-warning to-warning/70" },
+    { title: "Total Patients", value: mockPatients.length, change: "+8%", trend: "up", icon: Users, gradient: "from-primary to-secondary" },
   ];
 
   return (
-    <AdminLayout title="Dashboard" subtitle="Welcome back! Here's your hospital overview">
+    <AdminLayout title="Clinic Management Dashboard" subtitle="Overview of your clinic performance">
       {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
         {stats.map((stat, index) => (
           <motion.div
             key={stat.title}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.05 }}
-            className="bg-card rounded-2xl p-5 border shadow-sm hover:shadow-md transition-shadow"
+            className="bg-card rounded-2xl p-4 border shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-1 group"
           >
-            <div className="flex items-start justify-between">
-              <div className={`p-3 rounded-xl ${stat.color}`}>
-                <stat.icon className="w-6 h-6" />
+            <div className="flex items-center justify-between mb-3">
+              <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${stat.gradient} flex items-center justify-center shadow-sm`}>
+                <stat.icon className="w-5 h-5 text-primary-foreground" />
               </div>
-              <div className={`flex items-center gap-1 text-sm ${stat.trend === "up" ? "text-success" : "text-destructive"}`}>
-                {stat.trend === "up" ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
+              <div className={`flex items-center gap-0.5 text-xs font-medium ${stat.trend === "up" ? "text-success" : "text-destructive"}`}>
+                {stat.trend === "up" ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                 {stat.change}
               </div>
             </div>
-            <div className="mt-4">
-              <p className="text-2xl font-bold text-foreground">{stat.value}</p>
-              <p className="text-sm text-muted-foreground">{stat.title}</p>
-            </div>
+            <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{stat.title}</p>
           </motion.div>
         ))}
       </div>
 
       {/* Recent Patients + Today's Schedule */}
       <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-card rounded-2xl border p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-foreground">Recent Patients</h3>
-            <Link to="/admin/patients" className="text-sm text-primary hover:underline">View All</Link>
+        <div className="lg:col-span-2 bg-card rounded-2xl border p-5">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-base font-bold text-foreground">Recent Patients</h3>
+            <Link to="/admin/patients" className="text-xs text-primary font-medium hover:underline">View All →</Link>
           </div>
-          <div className="space-y-4">
-            {mockPatients.slice(0, 4).map((patient) => {
+          <div className="space-y-3">
+            {mockPatients.slice(0, 5).map((patient, index) => {
               const doctor = mockDoctors.find((d) => d.id === patient.assignedDoctor);
               return (
-                <div key={patient.id} className="flex items-center justify-between p-4 rounded-xl bg-muted/50 hover:bg-muted transition-colors">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground font-medium">
+                <motion.div key={patient.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.04 }}
+                  className="flex items-center justify-between p-3 rounded-xl hover:bg-muted/50 transition-colors group cursor-pointer">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-xs font-bold">
                       {patient.name.split(" ").map((n) => n[0]).join("")}
                     </div>
                     <div>
-                      <p className="font-medium text-foreground">{patient.name}</p>
-                      <p className="text-sm text-muted-foreground">{doctor?.name || "Unassigned"}</p>
+                      <p className="text-sm font-medium text-foreground">{patient.name}</p>
+                      <p className="text-xs text-muted-foreground">{doctor?.name || "Unassigned"}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm text-muted-foreground">Last Visit</p>
-                    <p className="text-sm font-medium text-foreground">{patient.lastVisit}</p>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium ${
+                      patient.status === "Active" ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
+                    }`}>{patient.status}</span>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{patient.lastVisit}</p>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
         </div>
 
-        <div className="bg-card rounded-2xl border p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-foreground">Today's Schedule</h3>
-            <span className="text-sm text-muted-foreground">{todayAppts.length} appointments</span>
+        <div className="bg-card rounded-2xl border p-5">
+          <div className="flex items-center justify-between mb-5">
+            <h3 className="text-base font-bold text-foreground">Today's Schedule</h3>
+            <span className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-full">{todayAppts.length} appts</span>
           </div>
-          <div className="space-y-3">
-            {todayAppts.slice(0, 5).map((apt) => (
-              <div key={apt.id} className="p-3 rounded-xl border hover:border-primary/30 transition-colors">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-foreground">{apt.timeSlot}</span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                    apt.status === "Completed" || apt.status === "completed" ? "bg-success/20 text-success"
-                    : apt.status === "In Progress" ? "bg-primary/20 text-primary"
-                    : "bg-warning/20 text-warning"
+          <div className="space-y-2.5">
+            {todayAppts.slice(0, 5).map((apt, index) => (
+              <motion.div key={apt.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.06 }}
+                className="p-3 rounded-xl border hover:border-primary/30 transition-all hover:shadow-sm">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xs font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded-md">{apt.timeSlot}</span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                    apt.status === "Completed" || apt.status === "completed" ? "bg-success/15 text-success"
+                    : apt.status === "In Progress" ? "bg-secondary/15 text-secondary"
+                    : apt.status === "Waiting" ? "bg-warning/15 text-warning"
+                    : "bg-primary/10 text-primary"
                   }`}>{apt.status}</span>
                 </div>
-                <p className="text-sm text-foreground">{apt.patientName}</p>
-                <p className="text-xs text-muted-foreground">{apt.treatmentType}</p>
-              </div>
+                <p className="text-sm font-medium text-foreground">{apt.patientName}</p>
+                <p className="text-[11px] text-muted-foreground">{apt.treatmentType}</p>
+              </motion.div>
             ))}
+            {todayAppts.length === 0 && (
+              <div className="text-center py-8 text-muted-foreground text-sm">No appointments today</div>
+            )}
           </div>
         </div>
       </div>
