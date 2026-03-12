@@ -4,13 +4,14 @@ import { motion } from "framer-motion";
 import { UserPlus, Calendar, Clock, CheckCircle, ArrowRight, Users } from "lucide-react";
 import { StaffLayout } from "@/components/staff/StaffLayout";
 import { mockPatients, mockAppointments } from "@/data/mockData";
+import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 
 export default function StaffDashboard() {
   const navigate = useNavigate();
   useEffect(() => { if (!localStorage.getItem("staffAuth")) navigate("/staff/login"); }, [navigate]);
 
   const todayAppts = mockAppointments.filter((a) => a.date === "2026-03-12");
-  const waiting = todayAppts.filter((a) => a.status === "Waiting");
+  const waiting = todayAppts.filter((a) => a.status === "Waiting" || a.status === "Scheduled" || a.status === "scheduled");
   const inProgress = todayAppts.filter((a) => a.status === "In Progress");
   const completed = todayAppts.filter((a) => a.status === "Completed" || a.status === "completed");
 
@@ -71,22 +72,28 @@ export default function StaffDashboard() {
         <h3 className="text-base font-bold text-foreground mb-5">Live Status Board</h3>
         <div className="grid md:grid-cols-3 gap-5">
           {[
-            { title: "Waiting", items: waiting, color: "warning", dot: "bg-warning animate-pulse" },
-            { title: "In Treatment", items: inProgress, color: "primary", dot: "bg-primary animate-pulse" },
-            { title: "Completed", items: completed, color: "success", dot: "bg-success" },
+            { title: "Waiting", items: waiting, dotClass: "bg-amber-500 animate-pulse" },
+            { title: "In Treatment", items: inProgress, dotClass: "bg-sky-500 animate-pulse" },
+            { title: "Completed", items: completed, dotClass: "bg-emerald-500" },
           ].map((col) => (
             <div key={col.title} className="space-y-2.5">
               <div className="flex items-center gap-2 mb-3">
-                <div className={`w-2.5 h-2.5 rounded-full ${col.dot}`} />
+                <div className={`w-2.5 h-2.5 rounded-full ${col.dotClass}`} />
                 <h4 className="text-sm font-semibold text-foreground">{col.title} ({col.items.length})</h4>
               </div>
-              {col.items.map((apt) => (
-                <div key={apt.id} className={`p-3 rounded-xl bg-${col.color}/5 border border-${col.color}/15 hover:border-${col.color}/30 transition-colors`}>
-                  <p className="text-sm font-medium text-foreground">{apt.patientName}</p>
-                  <p className="text-[11px] text-muted-foreground">{apt.treatmentType}</p>
-                  <p className={`text-[10px] mt-1.5 font-medium text-${col.color}`}>{apt.timeSlot}</p>
-                </div>
-              ))}
+              {col.items.map((apt) => {
+                const treatColor = getColorForTreatment(apt.treatmentType);
+                return (
+                  <div key={apt.id} className={`p-3 rounded-xl ${treatColor.bg} border ${treatColor.border} hover:shadow-sm transition-all`}>
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
+                      <p className="text-sm font-medium text-foreground">{apt.patientName}</p>
+                    </div>
+                    <p className={`text-[11px] ${treatColor.text}`}>{apt.treatmentType}</p>
+                    <p className="text-[10px] mt-1.5 font-medium text-muted-foreground">{apt.timeSlot}</p>
+                  </div>
+                );
+              })}
               {col.items.length === 0 && (
                 <p className="text-[11px] text-muted-foreground text-center py-6 bg-muted/30 rounded-xl">No patients</p>
               )}
