@@ -225,10 +225,22 @@ export function SmartHeader() {
                       </Link>
                     </motion.div>
                   ))}
+                  {/* Portal Links */}
+                  <div className="border-t border-border/50 pt-2 mt-2">
+                    <p className="px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">Portals</p>
+                    {portalLinks.map((link, index) => (
+                      <motion.div key={link.name} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 + index * 0.05 }}>
+                        <Link to={link.href} onClick={() => setMobileMenuOpen(false)}
+                          className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 rounded-xl transition-colors">
+                          {link.name}
+                        </Link>
+                      </motion.div>
+                    ))}
+                  </div>
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.35 }}
+                    transition={{ delay: 0.55 }}
                     className="pt-2"
                   >
                     <Link to="/appointment" onClick={() => setMobileMenuOpen(false)}>
