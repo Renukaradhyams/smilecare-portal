@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, UserPlus, Clock, Users,
-  LogOut, Menu, X, ChevronRight, Search, Bell,
+  LogOut, Menu, X, ChevronRight, Search, Bell, Power,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,8 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const auth = JSON.parse(localStorage.getItem("staffAuth") || '{"name":"Meera K.","staffId":"s1"}');
 
   const handleLogout = () => {
     localStorage.removeItem("staffAuth");
@@ -57,7 +59,7 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
       <aside className="hidden lg:flex w-[260px] flex-col bg-card border-r min-h-screen sticky top-0">
         <div className="p-5 border-b">
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md">🦷</div>
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">🦷</div>
             <div>
               <span className="font-bold text-foreground text-sm tracking-tight">DentalCare Pro</span>
               <p className="text-[11px] text-muted-foreground">Receptionist</p>
@@ -85,7 +87,7 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
               className="fixed left-0 top-0 bottom-0 w-[260px] bg-card border-r z-50 lg:hidden shadow-xl">
               <div className="p-5 border-b flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md">🦷</div>
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">🦷</div>
                   <div>
                     <span className="font-bold text-foreground text-sm">DentalCare Pro</span>
                     <p className="text-[11px] text-muted-foreground">Receptionist</p>
@@ -123,15 +125,23 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
               <Bell className="h-5 w-5 text-muted-foreground" />
               <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
             </button>
-            <div className="flex items-center gap-2.5 pl-2 border-l ml-1">
-              <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
-                M
+            <div className="flex items-center gap-2.5 pl-3 border-l ml-1">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
+                {(auth.name || "M")[0]}
               </div>
               <div className="hidden sm:block">
-                <p className="text-sm font-semibold text-foreground leading-tight">Meera K.</p>
+                <p className="text-sm font-semibold text-foreground leading-tight">{auth.name || "Meera K."}</p>
                 <p className="text-[11px] text-muted-foreground leading-tight">Receptionist</p>
               </div>
             </div>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10 transition-all ml-1"
+              title="Logout"
+            >
+              <Power className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </header>
 

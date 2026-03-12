@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, Users, Stethoscope, FileText,
-  Settings, LogOut, Menu, X, Search, Bell, ChevronRight,
+  Settings, LogOut, Menu, X, Search, Bell, ChevronRight, Power,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -28,6 +28,8 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const auth = JSON.parse(localStorage.getItem("adminAuth") || '{"name":"Admin","email":"admin@clinic.com"}');
 
   const handleLogout = () => {
     localStorage.removeItem("adminAuth");
@@ -62,7 +64,7 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
       <aside className="hidden lg:flex w-[260px] flex-col bg-card border-r min-h-screen sticky top-0">
         <div className="p-5 border-b">
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">
               🦷
             </div>
             <div>
@@ -83,7 +85,7 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
         </div>
       </aside>
 
-      {/* Mobile sidebar overlay */}
+      {/* Mobile sidebar */}
       <AnimatePresence>
         {sidebarOpen && (
           <>
@@ -94,7 +96,7 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
               className="fixed left-0 top-0 bottom-0 w-[260px] bg-card border-r z-50 lg:hidden shadow-xl">
               <div className="p-5 border-b flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md">🦷</div>
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">🦷</div>
                   <div>
                     <span className="font-bold text-foreground text-sm">DentalCare Pro</span>
                     <p className="text-[11px] text-muted-foreground">Administrator</p>
@@ -118,7 +120,7 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
 
       {/* Main Area */}
       <div className="flex-1 flex flex-col min-h-screen">
-        {/* Top Header */}
+        {/* Top Header with Logout */}
         <header className="sticky top-0 z-30 bg-card/80 backdrop-blur-xl border-b h-16 flex items-center px-4 lg:px-6 gap-4">
           <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-muted transition-colors">
             <Menu className="h-5 w-5" />
@@ -136,15 +138,23 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
               <Bell className="h-5 w-5 text-muted-foreground" />
               <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
             </button>
-            <div className="flex items-center gap-2.5 pl-2 border-l ml-1">
-              <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
+            <div className="flex items-center gap-2.5 pl-3 border-l ml-1">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
                 A
               </div>
               <div className="hidden sm:block">
-                <p className="text-sm font-semibold text-foreground leading-tight">Admin</p>
+                <p className="text-sm font-semibold text-foreground leading-tight">{auth.name || "Admin"}</p>
                 <p className="text-[11px] text-muted-foreground leading-tight">Administrator</p>
               </div>
             </div>
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10 transition-all ml-1"
+              title="Logout"
+            >
+              <Power className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </header>
 
