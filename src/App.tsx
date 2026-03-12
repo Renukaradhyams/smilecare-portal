@@ -19,10 +19,24 @@ import Testimonials from "./pages/Testimonials";
 import FAQ from "./pages/FAQ";
 import Blog from "./pages/Blog";
 import NotFound from "./pages/NotFound";
+// Patient Portal
 import PatientLogin from "./pages/patient/PatientLogin";
 import PatientDashboard from "./pages/patient/PatientDashboard";
+// Doctor Portal
 import DoctorLogin from "./pages/doctor/DoctorLogin";
 import DoctorDashboard from "./pages/doctor/DoctorDashboard";
+import DoctorSchedule from "./pages/doctor/DoctorSchedule";
+import DoctorMyPatients from "./pages/doctor/DoctorMyPatients";
+import DoctorTreatmentNotes from "./pages/doctor/DoctorTreatmentNotes";
+import DoctorDentalChart from "./pages/doctor/DoctorDentalChart";
+// Staff Portal
+import StaffLogin from "./pages/staff/StaffLogin";
+import StaffDashboard from "./pages/staff/StaffDashboard";
+import StaffAppointmentScheduler from "./pages/staff/StaffAppointmentScheduler";
+import StaffVisitStatus from "./pages/staff/StaffVisitStatus";
+import StaffPatients from "./pages/staff/StaffPatients";
+import StaffAddPatient from "./pages/staff/StaffAddPatient";
+// Admin Portal
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminAppointments from "./pages/admin/AdminAppointments";
@@ -64,6 +78,17 @@ function AnimatedRoutes() {
         {/* Doctor Portal */}
         <Route path="/doctor/login" element={<DoctorLogin />} />
         <Route path="/doctor/dashboard" element={<DoctorDashboard />} />
+        <Route path="/doctor/schedule" element={<DoctorSchedule />} />
+        <Route path="/doctor/patients" element={<DoctorMyPatients />} />
+        <Route path="/doctor/notes" element={<DoctorTreatmentNotes />} />
+        <Route path="/doctor/chart" element={<DoctorDentalChart />} />
+        {/* Staff Portal */}
+        <Route path="/staff/login" element={<StaffLogin />} />
+        <Route path="/staff/dashboard" element={<StaffDashboard />} />
+        <Route path="/staff/appointments" element={<StaffAppointmentScheduler />} />
+        <Route path="/staff/status" element={<StaffVisitStatus />} />
+        <Route path="/staff/patients" element={<StaffPatients />} />
+        <Route path="/staff/add-patient" element={<StaffAddPatient />} />
         {/* Admin Portal */}
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
