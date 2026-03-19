@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, Users, ClipboardList,
-  LogOut, Menu, X, ChevronRight, FileText, Search, Bell,
+  LogOut, Menu, X, ChevronRight, FileText, Search,
 } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { SEOHead } from "@/components/SEOHead";
