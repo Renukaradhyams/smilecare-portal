@@ -45,6 +45,12 @@ import AdminPatientProfile from "./pages/admin/AdminPatientProfile";
 import AdminDoctors from "./pages/admin/AdminDoctors";
 import AdminReports from "./pages/admin/AdminReports";
 import AdminSettings from "./pages/admin/AdminSettings";
+// Pharmacist Portal
+import PharmacistLogin from "./pages/pharmacist/PharmacistLogin";
+import PharmacistDashboard from "./pages/pharmacist/PharmacistDashboard";
+import PharmacistMedicines from "./pages/pharmacist/PharmacistMedicines";
+import PharmacistPrescriptions from "./pages/pharmacist/PharmacistPrescriptions";
+import PharmacistStock from "./pages/pharmacist/PharmacistStock";
 
 const queryClient = new QueryClient();
 
