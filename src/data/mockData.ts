@@ -259,3 +259,66 @@ export const toothData: ToothData[] = Object.entries(toothNames).map(([id, name]
   name,
   status: treatedTeeth.includes(id) ? "treated" : pendingTeeth.includes(id) ? "pending" : "normal",
 }));
+
+// Medicine catalog
+export interface Medicine {
+  id: string;
+  name: string;
+  type: string;
+  price: number;
+  stock: number;
+  expiry: string;
+}
+
+export const mockMedicines: Medicine[] = [
+  { id: "m1", name: "Paracetamol 500mg", type: "Tablet", price: 25, stock: 500, expiry: "2027-06-15" },
+  { id: "m2", name: "Ibuprofen 400mg", type: "Tablet", price: 35, stock: 320, expiry: "2027-08-20" },
+  { id: "m3", name: "Amoxicillin 500mg", type: "Capsule", price: 60, stock: 200, expiry: "2027-03-10" },
+  { id: "m4", name: "Azithromycin 250mg", type: "Tablet", price: 80, stock: 150, expiry: "2027-05-25" },
+  { id: "m5", name: "Dolo 650", type: "Tablet", price: 30, stock: 600, expiry: "2027-09-12" },
+  { id: "m6", name: "Crocin", type: "Tablet", price: 20, stock: 450, expiry: "2027-07-18" },
+  { id: "m7", name: "Augmentin 625mg", type: "Tablet", price: 120, stock: 180, expiry: "2027-04-30" },
+  { id: "m8", name: "Cetrizine 10mg", type: "Tablet", price: 15, stock: 400, expiry: "2027-11-05" },
+  { id: "m9", name: "Pantoprazole 40mg", type: "Tablet", price: 45, stock: 280, expiry: "2027-06-22" },
+  { id: "m10", name: "Vitamin D3 60K IU", type: "Capsule", price: 90, stock: 350, expiry: "2027-12-01" },
+  { id: "m11", name: "Calcium Tablets", type: "Tablet", price: 55, stock: 250, expiry: "2027-10-15" },
+  { id: "m12", name: "Dental Pain Relief Gel", type: "Gel", price: 150, stock: 100, expiry: "2027-08-08" },
+  { id: "m13", name: "Antibiotic Cream", type: "Cream", price: 110, stock: 130, expiry: "2027-07-20" },
+  { id: "m14", name: "Metronidazole 400mg", type: "Tablet", price: 40, stock: 220, expiry: "2027-05-14" },
+  { id: "m15", name: "Clindamycin 300mg", type: "Capsule", price: 95, stock: 160, expiry: "2027-09-28" },
+];
+
+// Prescriptions
+export interface Prescription {
+  id: string;
+  patientId: string;
+  patientName: string;
+  doctorName: string;
+  date: string;
+  medicines: { medicineId: string; name: string; dosage: string; duration: string; quantity: number; price: number }[];
+  totalAmount: number;
+  status: "Pending" | "Prepared" | "Dispensed";
+}
+
+export const mockPrescriptions: Prescription[] = [
+  {
+    id: "rx1", patientId: "P-1001", patientName: "Rahul Mehta", doctorName: "Dr. Priya Sharma",
+    date: "2026-03-12",
+    medicines: [
+      { medicineId: "m1", name: "Paracetamol 500mg", dosage: "1-0-1", duration: "5 days", quantity: 10, price: 25 },
+      { medicineId: "m3", name: "Amoxicillin 500mg", dosage: "1-1-1", duration: "7 days", quantity: 21, price: 60 },
+    ],
+    totalAmount: 1510,
+    status: "Pending",
+  },
+  {
+    id: "rx2", patientId: "P-1002", patientName: "Sneha Patel", doctorName: "Dr. Rajesh Kumar",
+    date: "2026-03-12",
+    medicines: [
+      { medicineId: "m2", name: "Ibuprofen 400mg", dosage: "1-0-1", duration: "3 days", quantity: 6, price: 35 },
+      { medicineId: "m12", name: "Dental Pain Relief Gel", dosage: "Apply twice", duration: "5 days", quantity: 1, price: 150 },
+    ],
+    totalAmount: 360,
+    status: "Prepared",
+  },
+];
