@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, Users, Stethoscope, FileText,
-  Settings, LogOut, Menu, X, Search, Bell, ChevronRight, Power,
+  Settings, LogOut, Menu, X, Search, ChevronRight, Power,
 } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { SEOHead } from "@/components/SEOHead";
@@ -134,10 +135,7 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
-            <button className="relative p-2 rounded-xl hover:bg-muted transition-colors">
-              <Bell className="h-5 w-5 text-muted-foreground" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
-            </button>
+            <NotificationBell />
             <div className="flex items-center gap-2.5 pl-3 border-l ml-1">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
                 A

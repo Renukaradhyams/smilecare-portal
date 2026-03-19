@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, Users, ClipboardList,
-  LogOut, Menu, X, ChevronRight, FileText, Search, Bell,
+  LogOut, Menu, X, ChevronRight, FileText, Search,
 } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { SEOHead } from "@/components/SEOHead";
@@ -123,10 +124,7 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
-            <button className="relative p-2 rounded-xl hover:bg-muted transition-colors">
-              <Bell className="h-5 w-5 text-muted-foreground" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
-            </button>
+            <NotificationBell />
             <div className="flex items-center gap-2.5 pl-2 border-l ml-1">
               <div className="w-8 h-8 rounded-full bg-gradient-primary flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
                 {doctor.name.replace("Dr. ", "").charAt(0)}

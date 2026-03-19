@@ -18,8 +18,9 @@ const navigation = [
 const portalLinks = [
   { name: "Patient Portal", href: "/patient/login" },
   { name: "Doctor Portal", href: "/doctor/login" },
-  { name: "Staff Portal", href: "/staff/login" },
+  { name: "Receptionist Portal", href: "/staff/login" },
   { name: "Admin Panel", href: "/admin/login" },
+  { name: "Pharmacist Portal", href: "/pharmacist/login" },
 ];
 
 export function SmartHeader() {

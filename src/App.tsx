@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { RouteProgressBar } from "@/components/animation/RouteProgressBar";
 import { PageTransition } from "@/components/animation/PageTransition";
+import { NotificationProvider } from "@/contexts/NotificationContext";
 import Index from "./pages/Index";
 import About from "./pages/About";
 import Services from "./pages/Services";
@@ -120,13 +121,15 @@ const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <ScrollToTop />
-          <RouteProgressBar />
-          <AnimatedRoutes />
-        </BrowserRouter>
+        <NotificationProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <ScrollToTop />
+            <RouteProgressBar />
+            <AnimatedRoutes />
+          </BrowserRouter>
+        </NotificationProvider>
       </TooltipProvider>
     </QueryClientProvider>
   </HelmetProvider>
