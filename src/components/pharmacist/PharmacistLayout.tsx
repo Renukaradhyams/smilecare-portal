@@ -122,7 +122,6 @@ export function PharmacistLayout({ children, title, subtitle }: PharmacistLayout
           <div className="ml-auto flex items-center gap-2">
             <button className="relative p-2 rounded-xl hover:bg-muted transition-colors">
               <Bell className="h-5 w-5 text-muted-foreground" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-destructive rounded-full" />
             </button>
             <div className="flex items-center gap-2.5 pl-3 border-l ml-1">
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
