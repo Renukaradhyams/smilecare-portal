@@ -8,6 +8,7 @@ import { useEffect } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { RouteProgressBar } from "@/components/animation/RouteProgressBar";
 import { PageTransition } from "@/components/animation/PageTransition";
+import { NotificationProvider } from "@/contexts/NotificationContext";
 import Index from "./pages/Index";
 import About from "./pages/About";
 import Services from "./pages/Services";
