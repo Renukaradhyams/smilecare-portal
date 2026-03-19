@@ -1,16 +1,17 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Search, Eye, Edit2, Trash2, UserPlus } from "lucide-react";
+import { Search, Eye, Edit2, Trash2, UserPlus, Save } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
-import { mockPatients, mockDoctors } from "@/data/mockData";
+import { mockPatients, mockDoctors, Patient } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AdminPatients() {
@@ -21,6 +22,8 @@ export default function AdminPatients() {
   const [filterStatus, setFilterStatus] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [patients, setPatients] = useState(mockPatients);
+  const [editPatient, setEditPatient] = useState<Patient | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", age: "", gender: "", address: "", bloodGroup: "", assignedDoctor: "", status: "" as string });
 
   useEffect(() => { if (!localStorage.getItem("adminAuth")) navigate("/admin/login"); }, [navigate]);
 
@@ -38,6 +41,28 @@ export default function AdminPatients() {
       toast({ title: "Patient Removed", description: `${p?.name} has been removed.` });
       setDeleteId(null);
     }
+  };
+
+  const openEdit = (patient: Patient) => {
+    setEditPatient(patient);
+    setEditForm({
+      name: patient.name, email: patient.email, phone: patient.phone,
+      age: String(patient.age), gender: patient.gender, address: patient.address,
+      bloodGroup: patient.bloodGroup, assignedDoctor: patient.assignedDoctor, status: patient.status,
+    });
+  };
+
+  const handleEditSave = () => {
+    if (!editPatient) return;
+    setPatients((prev) => prev.map((p) => p.id === editPatient.id ? {
+      ...p,
+      name: editForm.name, email: editForm.email, phone: editForm.phone,
+      age: Number(editForm.age), gender: editForm.gender, address: editForm.address,
+      bloodGroup: editForm.bloodGroup, assignedDoctor: editForm.assignedDoctor,
+      status: editForm.status as Patient["status"],
+    } : p));
+    toast({ title: "Patient Updated", description: `${editForm.name}'s details updated successfully.` });
+    setEditPatient(null);
   };
 
   return (
@@ -71,12 +96,8 @@ export default function AdminPatients() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Patient ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Age</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Assigned Doctor</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Patient ID</TableHead><TableHead>Name</TableHead><TableHead>Age</TableHead>
+                <TableHead>Contact</TableHead><TableHead>Assigned Doctor</TableHead><TableHead>Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -84,13 +105,8 @@ export default function AdminPatients() {
               {filtered.map((patient, index) => {
                 const doctor = mockDoctors.find((d) => d.id === patient.assignedDoctor);
                 return (
-                  <motion.tr
-                    key={patient.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: index * 0.03 }}
-                    className="border-b transition-colors hover:bg-muted/50"
-                  >
+                  <motion.tr key={patient.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.03 }}
+                    className="border-b transition-colors hover:bg-muted/50">
                     <TableCell><span className="font-mono text-xs text-muted-foreground">{patient.id}</span></TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
@@ -118,7 +134,7 @@ export default function AdminPatients() {
                         <Link to={`/admin/patients/${patient.id}`}>
                           <Button size="sm" variant="ghost" className="h-8 w-8 p-0"><Eye className="h-3.5 w-3.5" /></Button>
                         </Link>
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0"><Edit2 className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => openEdit(patient)}><Edit2 className="h-3.5 w-3.5" /></Button>
                         <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" onClick={() => setDeleteId(patient.id)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
@@ -147,6 +163,53 @@ export default function AdminPatients() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteId(null)}>Cancel</Button>
             <Button variant="destructive" onClick={handleDelete}>Delete Patient</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Patient Modal */}
+      <Dialog open={!!editPatient} onOpenChange={() => setEditPatient(null)}>
+        <DialogContent className="rounded-2xl max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit Patient</DialogTitle>
+            <DialogDescription>Update patient details</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Full Name</Label><Input value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className="mt-1 rounded-xl" /></div>
+              <div><Label>Email</Label><Input value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} className="mt-1 rounded-xl" /></div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Phone</Label><Input value={editForm.phone} onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })} className="mt-1 rounded-xl" /></div>
+              <div><Label>Age</Label><Input type="number" value={editForm.age} onChange={(e) => setEditForm({ ...editForm, age: e.target.value })} className="mt-1 rounded-xl" /></div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Gender</Label>
+                <select value={editForm.gender} onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
+                  <option>Male</option><option>Female</option><option>Other</option>
+                </select>
+              </div>
+              <div><Label>Blood Group</Label><Input value={editForm.bloodGroup} onChange={(e) => setEditForm({ ...editForm, bloodGroup: e.target.value })} className="mt-1 rounded-xl" /></div>
+            </div>
+            <div><Label>Address</Label><Input value={editForm.address} onChange={(e) => setEditForm({ ...editForm, address: e.target.value })} className="mt-1 rounded-xl" /></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div><Label>Assigned Doctor</Label>
+                <select value={editForm.assignedDoctor} onChange={(e) => setEditForm({ ...editForm, assignedDoctor: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
+                  {mockDoctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                </select>
+              </div>
+              <div><Label>Status</Label>
+                <select value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
+                  <option>Active</option><option>Inactive</option><option>Pending</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditPatient(null)} className="rounded-xl">Cancel</Button>
+            <Button onClick={handleEditSave} className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+              <Save className="w-4 h-4 mr-1" /> Save Changes
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
