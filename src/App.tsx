@@ -104,6 +104,12 @@ function AnimatedRoutes() {
         <Route path="/admin/doctors" element={<AdminDoctors />} />
         <Route path="/admin/reports" element={<AdminReports />} />
         <Route path="/admin/settings" element={<AdminSettings />} />
+        {/* Pharmacist Portal */}
+        <Route path="/pharmacist/login" element={<PharmacistLogin />} />
+        <Route path="/pharmacist/dashboard" element={<PharmacistDashboard />} />
+        <Route path="/pharmacist/medicines" element={<PharmacistMedicines />} />
+        <Route path="/pharmacist/prescriptions" element={<PharmacistPrescriptions />} />
+        <Route path="/pharmacist/stock" element={<PharmacistStock />} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
