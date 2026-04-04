@@ -57,60 +57,70 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
     <div className="min-h-screen bg-dashboard-gradient flex">
       <SEOHead title={`${title} — Staff`} description="Staff portal - DentalCare Pro" />
 
-      <aside className="hidden lg:flex w-[260px] flex-col bg-card border-r min-h-screen sticky top-0">
-        <div className="p-5 border-b">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">🦷</div>
-            <div>
-              <span className="font-bold text-foreground text-sm tracking-tight">DentalCare Pro</span>
-              <p className="text-[11px] text-muted-foreground">Receptionist</p>
+      <aside className="hidden lg:flex w-[280px] flex-col bg-card border-r min-h-screen sticky top-0 z-40">
+        <div className="p-6 border-b">
+          <Link to="/" className="flex items-center gap-3 group">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-xl shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">🦷</div>
+            <div className="overflow-hidden">
+              <span className="font-black text-foreground text-sm tracking-tighter block truncate uppercase">SmileCare Portal</span>
+              <p className="text-[10px] font-black uppercase tracking-widest text-primary opacity-60">Admin Desk</p>
             </div>
           </Link>
         </div>
-        <nav className="flex-1 p-3 space-y-1">
+        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto custom-scrollbar">
           {sidebarLinks.map((link) => <NavItem key={link.href} link={link} />)}
         </nav>
-        <div className="p-3 border-t">
+        <div className="p-4 border-t bg-muted/20">
           <button onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all w-full">
-            <LogOut className="h-[18px] w-[18px]" /><span>Logout</span>
+            className="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all w-full group">
+            <LogOut className="h-[18px] w-[18px] group-hover:-translate-x-1 transition-transform" />
+            <span>Logout</span>
           </button>
         </div>
       </aside>
 
       <AnimatePresence>
         {sidebarOpen && (
-          <>
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-foreground/20 backdrop-blur-sm z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
-            <motion.aside initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="fixed left-0 top-0 bottom-0 w-[260px] bg-card border-r z-50 lg:hidden shadow-xl">
-              <div className="p-5 border-b flex items-center justify-between">
+          <div className="fixed inset-0 z-[100] lg:hidden">
+            <motion.div 
+              initial={{ opacity: 0 }} 
+              animate={{ opacity: 1 }} 
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-foreground/30 backdrop-blur-md" 
+              onClick={() => setSidebarOpen(false)} 
+            />
+            <motion.aside 
+              initial={{ x: -280 }} 
+              animate={{ x: 0 }} 
+              exit={{ x: -280 }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="absolute left-0 top-0 bottom-0 w-[280px] bg-card border-r shadow-2xl flex flex-col"
+            >
+              <div className="p-6 border-b flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">🦷</div>
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-xl shadow-lg shadow-primary/20">🦷</div>
                   <div>
-                    <span className="font-bold text-foreground text-sm">DentalCare Pro</span>
-                    <p className="text-[11px] text-muted-foreground">Receptionist</p>
+                    <span className="font-black text-foreground text-sm tracking-tighter block uppercase">SmileCare</span>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-primary leading-tight">Mobile Desk</p>
                   </div>
                 </div>
-                <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>
+                <button onClick={() => setSidebarOpen(false)} className="p-2 rounded-xl hover:bg-muted transition-colors"><X className="h-5 w-5" /></button>
               </div>
-              <nav className="p-3 space-y-1">
+              <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
                 {sidebarLinks.map((link) => <NavItem key={link.href} link={link} mobile />)}
               </nav>
-              <div className="p-3 border-t mt-auto">
+              <div className="p-4 border-t mt-auto">
                 <button onClick={handleLogout}
-                  className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all w-full">
+                  className="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all w-full">
                   <LogOut className="h-[18px] w-[18px]" /><span>Logout</span>
                 </button>
               </div>
             </motion.aside>
-          </>
+          </div>
         )}
       </AnimatePresence>
 
-      <div className="flex-1 flex flex-col min-h-screen">
+      <div className="flex-1 flex flex-col min-h-screen relative overflow-x-hidden">
         <header className="sticky top-0 z-30 bg-card/80 backdrop-blur-xl border-b h-16 flex items-center px-4 lg:px-6 gap-4">
           <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-muted transition-colors">
             <Menu className="h-5 w-5" />
@@ -118,37 +128,50 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
           <div className="flex-1 max-w-sm">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search..." className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />
+              <Input placeholder="Search records..." className="pl-10 rounded-xl bg-muted/30 border-0 h-10 text-sm focus-visible:ring-primary/20" />
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
-            <div className="flex items-center gap-2.5 pl-3 border-l ml-1">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
-                {(auth.name || "M")[0]}
+            <div className="flex items-center gap-3 pl-3 border-l ml-2">
+              <div className="flex flex-col items-end hidden xs:flex">
+                <p className="text-sm font-bold text-foreground leading-tight">{auth.name || "Meera K."}</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-primary leading-tight mt-0.5">Receptionist</p>
               </div>
-              <div className="hidden sm:block">
-                <p className="text-sm font-semibold text-foreground leading-tight">{auth.name || "Meera K."}</p>
-                <p className="text-[11px] text-muted-foreground leading-tight">Receptionist</p>
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 border border-white/20">
+                {(auth.name || "M")[0]}
               </div>
             </div>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10 transition-all ml-1"
+              className="p-2.5 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all ml-1"
               title="Logout"
             >
-              <Power className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Logout</span>
+              <Power className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6">
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="mb-6">
-            <h1 className="text-xl md:text-2xl font-bold text-foreground">{title}</h1>
-            {subtitle && <p className="text-sm text-muted-foreground mt-0.5">{subtitle}</p>}
-          </motion.div>
-          {children}
+        <main className="flex-1 p-4 lg:p-8 max-w-[1600px] mx-auto w-full">
+          <AnimatePresence mode="wait">
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }} 
+              animate={{ opacity: 1, y: 0 }} 
+              exit={{ opacity: 0, y: -10 }}
+              key={location.pathname}
+              className="w-full"
+            >
+              <div className="mb-8">
+                <div className="flex items-center gap-2 mb-1">
+                   <div className="w-1 h-3 rounded-full bg-primary" />
+                   <p className="text-[10px] font-black uppercase tracking-widest text-primary opacity-80">Clinic Operations</p>
+                </div>
+                <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight">{title}</h1>
+                {subtitle && <p className="text-sm text-muted-foreground mt-1 font-medium">{subtitle}</p>}
+              </div>
+              {children}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
     </div>

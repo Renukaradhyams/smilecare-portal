@@ -30,6 +30,7 @@ import DoctorSchedule from "./pages/doctor/DoctorSchedule";
 import DoctorMyPatients from "./pages/doctor/DoctorMyPatients";
 import DoctorTreatmentNotes from "./pages/doctor/DoctorTreatmentNotes";
 import DoctorDentalChart from "./pages/doctor/DoctorDentalChart";
+import PatientTimeline from "./pages/doctor/PatientTimeline";
 // Staff Portal
 import StaffLogin from "./pages/staff/StaffLogin";
 import StaffDashboard from "./pages/staff/StaffDashboard";
@@ -68,7 +69,7 @@ function AnimatedRoutes() {
 
   return (
     <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
+      <Routes>
         <Route path="/" element={<PageTransition><Index /></PageTransition>} />
         <Route path="/about" element={<PageTransition><About /></PageTransition>} />
         <Route path="/services" element={<PageTransition><Services /></PageTransition>} />
@@ -88,23 +89,24 @@ function AnimatedRoutes() {
         <Route path="/doctor/schedule" element={<DoctorSchedule />} />
         <Route path="/doctor/patients" element={<DoctorMyPatients />} />
         <Route path="/doctor/notes" element={<DoctorTreatmentNotes />} />
-        <Route path="/doctor/chart" element={<DoctorDentalChart />} />
+        <Route path="/doctor/chart/:patientId" element={<DoctorDentalChart />} />
+        <Route path="/doctor/patient/:patientId/timeline" element={<PatientTimeline />} />
         {/* Staff Portal */}
-        <Route path="/staff/login" element={<StaffLogin />} />
-        <Route path="/staff/dashboard" element={<StaffDashboard />} />
-        <Route path="/staff/appointments" element={<StaffAppointmentScheduler />} />
-        <Route path="/staff/status" element={<StaffVisitStatus />} />
-        <Route path="/staff/patients" element={<StaffPatients />} />
-        <Route path="/staff/add-patient" element={<StaffAddPatient />} />
+        <Route path="/staff/login" element={<PageTransition><StaffLogin /></PageTransition>} />
+        <Route path="/staff/dashboard" element={<PageTransition><StaffDashboard /></PageTransition>} />
+        <Route path="/staff/appointments" element={<PageTransition><StaffAppointmentScheduler /></PageTransition>} />
+        <Route path="/staff/status" element={<PageTransition><StaffVisitStatus /></PageTransition>} />
+        <Route path="/staff/patients" element={<PageTransition><StaffPatients /></PageTransition>} />
+        <Route path="/staff/add-patient" element={<PageTransition><StaffAddPatient /></PageTransition>} />
         {/* Admin Portal */}
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/appointments" element={<AdminAppointments />} />
-        <Route path="/admin/patients" element={<AdminPatients />} />
-        <Route path="/admin/patients/:id" element={<AdminPatientProfile />} />
-        <Route path="/admin/doctors" element={<AdminDoctors />} />
-        <Route path="/admin/reports" element={<AdminReports />} />
-        <Route path="/admin/settings" element={<AdminSettings />} />
+        <Route path="/admin/login" element={<PageTransition><AdminLogin /></PageTransition>} />
+        <Route path="/admin/dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
+        <Route path="/admin/appointments" element={<PageTransition><AdminAppointments /></PageTransition>} />
+        <Route path="/admin/patients" element={<PageTransition><AdminPatients /></PageTransition>} />
+        <Route path="/admin/patients/:id" element={<PageTransition><AdminPatientProfile /></PageTransition>} />
+        <Route path="/admin/doctors" element={<PageTransition><AdminDoctors /></PageTransition>} />
+        <Route path="/admin/reports" element={<PageTransition><AdminReports /></PageTransition>} />
+        <Route path="/admin/settings" element={<PageTransition><AdminSettings /></PageTransition>} />
         {/* Pharmacist Portal */}
         <Route path="/pharmacist/login" element={<PharmacistLogin />} />
         <Route path="/pharmacist/dashboard" element={<PharmacistDashboard />} />
@@ -117,14 +119,17 @@ function AnimatedRoutes() {
   );
 }
 
+import { ThemeToggle } from "@/components/ThemeToggle";
+
 const App = () => (
   <HelmetProvider>
+    <ThemeToggle />
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <NotificationProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
+          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <ScrollToTop />
             <RouteProgressBar />
             <AnimatedRoutes />

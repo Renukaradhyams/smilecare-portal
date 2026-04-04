@@ -18,7 +18,9 @@ import {
   ChevronRight,
   Play,
   Star,
-  CheckCircle
+  CheckCircle,
+  Activity,
+  Search
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
@@ -32,6 +34,9 @@ import { HygieneSection } from "@/components/sections/HygieneSection";
 import { PatientJourneySection } from "@/components/sections/PatientJourneySection";
 import { BeforeAfterSection } from "@/components/sections/BeforeAfterSection";
 import { InsurancePartnersSection } from "@/components/sections/InsurancePartnersSection";
+import { GlassCard } from "@/components/ui/GlassCard";
+import { Badge } from "@/components/ui/badge";
+import { api } from "@/lib/api";
 import heroImage from "@/assets/hero-dental.jpg";
 
 const heroSlides = [
@@ -343,6 +348,35 @@ function HeroCarousel() {
 }
 
 export default function Index() {
+  const [trackingId, setTrackingId] = useState("");
+  const [trackingResult, setTrackingResult] = useState<any>(null);
+  const [isTracking, setIsTracking] = useState(false);
+  const [trackingError, setTrackingError] = useState(false);
+
+  const handleTrack = async () => {
+    if (!trackingId) return;
+    setIsTracking(true);
+    setTrackingError(false);
+    setTrackingResult(null);
+    try {
+      const data = await api.trackAppointment(trackingId);
+      setTrackingResult(data);
+    } catch (err) {
+      setTrackingError(true);
+    } finally {
+      setIsTracking(false);
+    }
+  };
+
+  const statusColors: any = {
+    'Pending': 'bg-warning/20 text-warning border-warning/30',
+    'Confirmed': 'bg-primary/20 text-primary border-primary/30',
+    'Arrived': 'bg-blue-500/20 text-blue-600 border-blue-500/30',
+    'In Treatment': 'bg-violet-500/20 text-violet-600 border-violet-500/30',
+    'Completed': 'bg-success/20 text-success border-success/30',
+    'cancelled': 'bg-destructive/20 text-destructive border-destructive/30'
+  };
+
   return (
     <Layout>
       <SEOHead
@@ -352,6 +386,102 @@ export default function Index() {
 
       {/* Hero Carousel */}
       <HeroCarousel />
+
+      {/* Appointment Tracker Section [NEW WOW FEATURE] */}
+      <section className="py-20 relative overflow-hidden">
+        <div className="container-custom relative z-10">
+          <div className="max-w-4xl mx-auto">
+            <GlassCard className="p-8 md:p-12 bg-gradient-to-br from-primary/10 via-background/80 to-accent/5 backdrop-blur-xl border-primary/20">
+              <div className="grid md:grid-cols-[1.2fr_1fr] gap-12 items-center">
+                <div>
+                  <Badge className="mb-4 bg-primary/20 text-primary hover:bg-primary/30 border-0 px-4 py-1 rounded-full text-xs font-black uppercase tracking-widest">Live Status</Badge>
+                  <h2 className="text-3xl md:text-4xl font-black text-foreground mb-4 tracking-tight leading-tight">
+                    Track Your <span className="text-primary italic">Smile Journey</span>
+                  </h2>
+                  <p className="text-muted-foreground mb-8 text-sm md:text-base leading-relaxed font-medium">
+                    Enter your unique Appointment ID to see your live treatment status, assigned doctor, and scheduled time in real-time.
+                  </p>
+                  
+                  <div className="relative group">
+                    <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+                    <div className="relative flex flex-col sm:flex-row gap-3">
+                      <div className="relative flex-1">
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <input 
+                          type="text" 
+                          value={trackingId}
+                          onChange={(e) => setTrackingId(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && handleTrack()}
+                          placeholder="Enter Appointment ID (e.g. APT-101)" 
+                          className="w-full h-14 pl-12 pr-4 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold placeholder:font-medium placeholder:text-muted-foreground/50 text-foreground"
+                        />
+                      </div>
+                      <Button 
+                        onClick={handleTrack}
+                        size="lg" 
+                        disabled={isTracking}
+                        className="h-14 px-8 rounded-xl bg-primary text-primary-foreground font-black uppercase tracking-widest shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 active:scale-95 transition-all disabled:opacity-50"
+                      >
+                        {isTracking ? "Tracking..." : "Track Now"}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="min-h-[220px] flex items-center justify-center border-l border-border/50 pl-0 md:pl-12">
+                   {isTracking ? (
+                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                   ) : trackingResult ? (
+                     <div className="w-full animate-fade-up">
+                        <div className="flex items-center justify-between mb-6">
+                           <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Appointment Found</span>
+                           <span className={`px-3 py-1 rounded-full text-[10px] font-black border uppercase tracking-wider ${statusColors[trackingResult.status] || 'bg-muted text-muted-foreground'}`}>
+                              {trackingResult.status}
+                           </span>
+                        </div>
+                        <div className="space-y-4">
+                          <div>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Patient</p>
+                            <p className="text-lg font-black text-foreground">{trackingResult.patientName}</p>
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Doctor</p>
+                              <p className="text-sm font-bold text-foreground">Dr. {trackingResult.doctorName}</p>
+                            </div>
+                            <div>
+                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Time</p>
+                              <p className="text-sm font-bold text-foreground">{trackingResult.timeSlot}</p>
+                            </div>
+                          </div>
+                           <div>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Treatment</p>
+                            <p className="text-sm font-bold text-primary italic">{trackingResult.treatmentType}</p>
+                          </div>
+                        </div>
+                      </div>
+                   ) : trackingError ? (
+                      <div className="text-center space-y-3 animate-fade-in">
+                        <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mx-auto text-destructive border border-destructive/20">
+                           <Activity className="w-6 h-6" />
+                        </div>
+                        <p className="text-sm font-bold text-destructive">Appointment ID not found</p>
+                        <p className="text-xs text-muted-foreground">Please check your ID and try again</p>
+                      </div>
+                   ) : (
+                     <div className="text-center space-y-4 opacity-40">
+                        <div className="w-16 h-16 rounded-3xl bg-muted flex items-center justify-center mx-auto mb-4 border-2 border-dashed border-border group-hover:border-primary/20 transition-colors">
+                           <Activity className="w-8 h-8 text-muted-foreground" />
+                        </div>
+                        <p className="text-sm font-bold uppercase tracking-widest text-muted-foreground tracking-tighter">Results will appear here</p>
+                     </div>
+                   )}
+                </div>
+              </div>
+            </GlassCard>
+          </div>
+        </div>
+      </section>
 
       {/* Features Strip */}
       <section className="py-14 relative bg-blobs">

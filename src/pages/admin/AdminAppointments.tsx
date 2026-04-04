@@ -10,23 +10,48 @@ import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 import { Edit, Trash2, Clock, CheckCircle, XCircle, CalendarDays, LayoutList } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import InteractiveCalendar from "@/components/calendar/InteractiveCalendar";
+import { api, Appointment } from "@/lib/api";
 
 export default function AdminAppointments() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [appointments, setAppointments] = useState(mockAppointments);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "calendar">("calendar");
 
-  useEffect(() => { if (!localStorage.getItem("adminAuth")) navigate("/admin/login"); }, [navigate]);
+  useEffect(() => {
+    if (!localStorage.getItem("adminAuthToken")) {
+      navigate("/admin/login");
+      return;
+    }
+
+    const fetchAppointments = async () => {
+      try {
+        const data = await api.getAdminAppointments();
+        setAppointments(data);
+      } catch (err) {
+        console.error("Failed to fetch appointments:", err);
+        toast({ title: "Error", description: "Failed to load appointments", variant: "destructive" });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchAppointments();
+  }, [navigate, toast]);
 
   const filtered = filterStatus
     ? appointments.filter((a) => a.status.toLowerCase() === filterStatus.toLowerCase())
     : appointments;
 
-  const updateStatus = (id: string, newStatus: string) => {
-    setAppointments((prev) => prev.map((a) => a.id === id ? { ...a, status: newStatus as any } : a));
-    toast({ title: "Status Updated", description: `Appointment status changed to ${newStatus}` });
+  const updateStatus = async (id: string, newStatus: string) => {
+    try {
+      await api.updateAppointmentStatus(id, newStatus);
+      setAppointments((prev) => prev.map((a) => a.id === id ? { ...a, status: newStatus } : a));
+      toast({ title: "Status Updated", description: `Appointment status changed to ${newStatus}` });
+    } catch (err) {
+      toast({ title: "Update Failed", description: "Failed to update appointment status", variant: "destructive" });
+    }
   };
 
   const statusCounts = {

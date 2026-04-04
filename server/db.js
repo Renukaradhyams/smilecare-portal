@@ -1,0 +1,107 @@
+const Database = require('better-sqlite3');
+const path = require('path');
+const dotenv = require('dotenv');
+
+dotenv.config();
+
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'database.sqlite');
+const db = new Database(dbPath);
+
+// Enable WAL mode
+db.pragma('journal_mode = WAL');
+
+// Initialize tables
+db.exec(`
+  CREATE TABLE IF NOT EXISTS admins (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    createdAt DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE TABLE IF NOT EXISTS doctors (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    specialization TEXT NOT NULL,
+    qualification TEXT,
+    experience TEXT,
+    image TEXT,
+    workingHoursStart TEXT,
+    workingHoursEnd TEXT,
+    slotDuration INTEGER DEFAULT 30
+  );
+
+  CREATE TABLE IF NOT EXISTS patients (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT,
+    phone TEXT,
+    age INTEGER,
+    gender TEXT,
+    address TEXT,
+    bloodGroup TEXT,
+    status TEXT DEFAULT 'Active',
+    registeredDate TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS appointments (
+    id TEXT PRIMARY KEY,
+    patientId TEXT,
+    patientName TEXT NOT NULL,
+    patientPhone TEXT,
+    patientEmail TEXT,
+    doctorId TEXT NOT NULL,
+    doctorName TEXT NOT NULL,
+    date TEXT NOT NULL,
+    time TEXT NOT NULL,
+    timeSlot TEXT NOT NULL,
+    treatmentType TEXT NOT NULL,
+    status TEXT DEFAULT 'Scheduled',
+    notes TEXT,
+    reminderSent INTEGER DEFAULT 0,
+    createdAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (doctorId) REFERENCES doctors(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS medical_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    patientId TEXT NOT NULL,
+    condition TEXT NOT NULL,
+    notes TEXT,
+    date TEXT NOT NULL,
+    FOREIGN KEY (patientId) REFERENCES patients(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS dental_charts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    patientId TEXT NOT NULL,
+    toothId TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'normal',
+    treatment TEXT,
+    notes TEXT,
+    updatedAt DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(patientId, toothId),
+    FOREIGN KEY (patientId) REFERENCES patients(id)
+  );
+`);
+
+// Migration: Check and add missing columns to appointments table
+try {
+  const tableInfo = db.prepare("PRAGMA table_info(appointments)").all();
+  const columnNames = tableInfo.map((col) => col.name);
+
+  if (!columnNames.includes('reminderSent')) {
+    console.log('Migrating appointments table: Adding reminderSent column...');
+    db.prepare('ALTER TABLE appointments ADD COLUMN reminderSent INTEGER DEFAULT 0').run();
+  }
+  
+  if (!columnNames.includes('patientId')) {
+    console.log('Migrating appointments table: Adding patientId column...');
+    db.prepare('ALTER TABLE appointments ADD COLUMN patientId TEXT').run();
+  }
+} catch (error) {
+  console.error('Migration failed:', error);
+}
+
+module.exports = db;

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { Clock, Play, CheckCircle, XCircle, RefreshCw } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { Clock, Play, CheckCircle, XCircle, RefreshCw, ChevronLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { StaffLayout } from "@/components/staff/StaffLayout";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { mockAppointments } from "@/data/mockData";
 import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 import { useToast } from "@/hooks/use-toast";
@@ -80,25 +81,48 @@ export default function StaffVisitStatus() {
   };
 
   return (
-    <StaffLayout title="Visit Status Board" subtitle="Track patient visits in real-time">
-      <div className="grid lg:grid-cols-3 gap-6">
+    <StaffLayout title="Live Queue Board" subtitle="Real-time patient flow across the clinic">
+      <div className="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Link to="/staff/dashboard">
+            <Button variant="ghost" size="sm" className="rounded-xl gap-2 hover:bg-primary/5">
+              <ChevronLeft className="w-4 h-4" /> Back to Dashboard
+            </Button>
+          </Link>
+          <Badge className="bg-primary/10 text-primary border-primary/20 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest hidden xs:block">
+            Station Status: ACTIVE
+          </Badge>
+        </div>
+        <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5 ml-auto sm:ml-0">
+          <RefreshCw className="w-3 h-3 animate-spin-slow" />
+          Last updated: Just now
+        </p>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-8">
         {[
-          { title: "Waiting", items: waiting, dotClass: "bg-amber-500 animate-pulse", countBg: "bg-amber-50 text-amber-700" },
-          { title: "In Treatment", items: inProgress, dotClass: "bg-sky-500 animate-pulse", countBg: "bg-sky-50 text-sky-700" },
-          { title: "Completed", items: completed, dotClass: "bg-emerald-500", countBg: "bg-emerald-50 text-emerald-700" },
+          { title: "Waiting Room", items: waiting, dotClass: "bg-amber-500 animate-pulse", countBg: "bg-amber-500/10 text-amber-600", borderColor: "border-amber-500/20" },
+          { title: "In Treatment", items: inProgress, dotClass: "bg-sky-500 animate-pulse shadow-[0_0_10px_rgba(14,165,233,0.5)]", countBg: "bg-sky-500/10 text-sky-600", borderColor: "border-sky-500/20" },
+          { title: "Completed Today", items: completed, dotClass: "bg-emerald-500", countBg: "bg-emerald-500/10 text-emerald-600", borderColor: "border-emerald-500/20" },
         ].map((col) => (
-          <div key={col.title}>
-            <div className="flex items-center gap-3 mb-4 px-2">
-              <div className={`w-4 h-4 rounded-full ${col.dotClass}`} />
-              <h3 className="text-lg font-bold text-foreground">{col.title}</h3>
-              <span className={`ml-auto px-3 py-1 rounded-full text-sm font-medium ${col.countBg}`}>{col.items.length}</span>
+          <div key={col.title} className={`bg-muted/30 rounded-3xl p-5 border-2 border-dashed ${col.borderColor} min-h-[600px] flex flex-col`}>
+            <div className="flex items-center gap-3 mb-6 px-2">
+              <div className={`w-2.5 h-2.5 rounded-full ${col.dotClass}`} />
+              <h3 className="text-sm font-black uppercase tracking-widest text-foreground">{col.title}</h3>
+              <span className={`ml-auto px-2.5 py-0.5 rounded-lg text-[10px] font-black ${col.countBg}`}>{col.items.length}</span>
             </div>
-            {col.items.map((apt) => <StatusCard key={apt.id} apt={apt} />)}
-            {col.items.length === 0 && (
-              <div className="bg-card rounded-2xl border p-8 text-center">
-                <p className="text-muted-foreground text-sm">No patients</p>
-              </div>
-            )}
+            
+            <div className="space-y-4 flex-1">
+              {col.items.map((apt) => <StatusCard key={apt.id} apt={apt} />)}
+              {col.items.length === 0 && (
+                <div className="flex-1 flex flex-col items-center justify-center text-center opacity-30 py-20">
+                  <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center mb-3">
+                    <Clock className="w-6 h-6" />
+                  </div>
+                  <p className="text-[10px] font-black uppercase tracking-widest">No Active Records</p>
+                </div>
+              )}
+            </div>
           </div>
         ))}
       </div>

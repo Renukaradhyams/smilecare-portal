@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { mockPatients, mockDoctors, Patient } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
 
 export default function AdminPatients() {
   const navigate = useNavigate();
@@ -21,11 +22,29 @@ export default function AdminPatients() {
   const [filterDoctor, setFilterDoctor] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [patients, setPatients] = useState(mockPatients);
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [editPatient, setEditPatient] = useState<Patient | null>(null);
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", age: "", gender: "", address: "", bloodGroup: "", assignedDoctor: "", status: "" as string });
 
-  useEffect(() => { if (!localStorage.getItem("adminAuth")) navigate("/admin/login"); }, [navigate]);
+  useEffect(() => {
+    if (!localStorage.getItem("adminAuthToken")) {
+      navigate("/admin/login");
+      return;
+    }
+
+    const fetchPatients = async () => {
+      try {
+        const data = await api.getPatients();
+        setPatients(data);
+      } catch (err) {
+        console.error("Failed to fetch patients:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchPatients();
+  }, [navigate]);
 
   const filtered = patients.filter((p) => {
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.id.toLowerCase().includes(search.toLowerCase());
@@ -34,11 +53,15 @@ export default function AdminPatients() {
     return matchSearch && matchDoc && matchStatus;
   });
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (deleteId) {
-      const p = patients.find((x) => x.id === deleteId);
-      setPatients((prev) => prev.filter((x) => x.id !== deleteId));
-      toast({ title: "Patient Removed", description: `${p?.name} has been removed.` });
+      try {
+        await api.deletePatient(deleteId);
+        setPatients((prev) => prev.filter((x) => x.id !== deleteId));
+        toast({ title: "Patient Removed", description: `Record has been deleted.` });
+      } catch (err) {
+        toast({ title: "Error", description: "Failed to delete patient", variant: "destructive" });
+      }
       setDeleteId(null);
     }
   };
@@ -52,17 +75,21 @@ export default function AdminPatients() {
     });
   };
 
-  const handleEditSave = () => {
+  const handleEditSave = async () => {
     if (!editPatient) return;
-    setPatients((prev) => prev.map((p) => p.id === editPatient.id ? {
-      ...p,
-      name: editForm.name, email: editForm.email, phone: editForm.phone,
-      age: Number(editForm.age), gender: editForm.gender, address: editForm.address,
-      bloodGroup: editForm.bloodGroup, assignedDoctor: editForm.assignedDoctor,
-      status: editForm.status as Patient["status"],
-    } : p));
-    toast({ title: "Patient Updated", description: `${editForm.name}'s details updated successfully.` });
-    setEditPatient(null);
+    try {
+      const updatedData = {
+        name: editForm.name, email: editForm.email, phone: editForm.phone,
+        age: Number(editForm.age), gender: editForm.gender, address: editForm.address,
+        bloodGroup: editForm.bloodGroup, status: editForm.status as Patient["status"],
+      };
+      await api.updatePatient(editPatient.id, updatedData);
+      setPatients((prev) => prev.map((p) => p.id === editPatient.id ? { ...p, ...updatedData } : p));
+      toast({ title: "Patient Updated", description: `${editForm.name}'s details updated successfully.` });
+      setEditPatient(null);
+    } catch (err) {
+      toast({ title: "Error", description: "Failed to update patient", variant: "destructive" });
+    }
   };
 
   return (

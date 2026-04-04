@@ -1,22 +1,99 @@
 import { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { ArrowLeft, Phone, Mail, MapPin, Calendar, FileText, DollarSign, Edit2, UserCog } from "lucide-react";
+import { ArrowLeft, Phone, Mail, MapPin, Calendar, FileText, DollarSign, Edit2, UserCog, Activity } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { mockPatients, mockDoctors } from "@/data/mockData";
+import { mockPatients, mockDoctors, Patient } from "@/data/mockData";
+import { api } from "@/lib/api";
+import { format } from "date-fns";
 
-type Tab = "overview" | "treatments" | "billing";
+type Tab = "overview" | "treatments" | "billing" | "medical-history";
 
 export default function AdminPatientProfile() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [patient, setPatient] = useState<Patient | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [medicalHistory, setMedicalHistory] = useState<any[]>([]);
+  const [isHistLoading, setIsHistLoading] = useState(false);
+  const [newCondition, setNewCondition] = useState("");
+  const [newNotes, setNewNotes] = useState("");
 
-  useEffect(() => { if (!localStorage.getItem("adminAuth")) navigate("/admin/login"); }, [navigate]);
+  useEffect(() => {
+    if (!localStorage.getItem("adminAuthToken")) {
+      navigate("/admin/login");
+      return;
+    }
 
-  const patient = mockPatients.find((p) => p.id === id);
+    const fetchPatient = async () => {
+      if (!id) return;
+      try {
+        const data = await api.getPatient(id);
+        // Merge with mock data for treatments/billing since we haven't migrated those yet
+        const mockP = mockPatients.find((p) => p.id === id);
+        setPatient({
+          ...data,
+          treatments: data.treatments || mockP?.treatments || [],
+          billingHistory: data.billingHistory || mockP?.billingHistory || [],
+        });
+      } catch (err) {
+        console.error("Failed to fetch patient:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchPatient();
+  }, [id, navigate]);
+
+  useEffect(() => {
+    if (activeTab === "medical-history" && id) {
+      const fetchHistory = async () => {
+        setIsHistLoading(true);
+        try {
+          const data = await api.getMedicalHistory(id);
+          setMedicalHistory(data);
+        } catch (err) {
+          console.error("Failed to fetch medical history:", err);
+        } finally {
+          setIsHistLoading(false);
+        }
+      };
+      fetchHistory();
+    }
+  }, [activeTab, id]);
+
+  const handleAddHistory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!id || !newCondition) return;
+    try {
+      await api.addMedicalHistory(id, {
+        condition: newCondition,
+        notes: newNotes,
+        date: format(new Date(), "yyyy-MM-dd"),
+      });
+      setNewCondition("");
+      setNewNotes("");
+      // Refresh history
+      const data = await api.getMedicalHistory(id);
+      setMedicalHistory(data);
+    } catch (err) {
+      console.error("Failed to add medical history:", err);
+    }
+  };
+
   const doctor = mockDoctors.find((d) => d.id === patient?.assignedDoctor);
+
+  if (isLoading) {
+    return (
+      <AdminLayout title="Loading...">
+        <div className="flex items-center justify-center py-20">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+      </AdminLayout>
+    );
+  }
 
   if (!patient) {
     return (
@@ -32,6 +109,7 @@ export default function AdminPatientProfile() {
   const tabs = [
     { id: "overview" as Tab, label: "Overview", icon: FileText },
     { id: "treatments" as Tab, label: "Treatments", icon: Calendar },
+    { id: "medical-history" as Tab, label: "Medical History", icon: Activity },
     { id: "billing" as Tab, label: "Billing", icon: DollarSign },
   ];
 
@@ -162,6 +240,63 @@ export default function AdminPatientProfile() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "medical-history" && (
+            <div className="space-y-6">
+              <div className="bg-card rounded-2xl border p-6">
+                <h3 className="text-lg font-bold text-foreground mb-4">Add Medical Record</h3>
+                <form onSubmit={handleAddHistory} className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Condition / Allergy</label>
+                      <input 
+                        type="text" 
+                        value={newCondition} 
+                        onChange={(e) => setNewCondition(e.target.value)}
+                        placeholder="e.g. Hypertension, Penicillin Allergy"
+                        className="w-full h-10 px-3 rounded-lg border bg-background text-sm focus:ring-2 focus:ring-primary/20"
+                        required
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-sm font-medium">Notes</label>
+                      <input 
+                        type="text" 
+                        value={newNotes} 
+                        onChange={(e) => setNewNotes(e.target.value)}
+                        placeholder="Additional details..."
+                        className="w-full h-10 px-3 rounded-lg border bg-background text-sm focus:ring-2 focus:ring-primary/20"
+                      />
+                    </div>
+                  </div>
+                  <Button type="submit" size="sm" className="rounded-lg">Add Record</Button>
+                </form>
+              </div>
+
+              <div className="bg-card rounded-2xl border p-6">
+                <h3 className="text-lg font-bold text-foreground mb-4">Medical Records</h3>
+                {isHistLoading ? (
+                  <div className="text-center py-8 text-muted-foreground">Loading records...</div>
+                ) : medicalHistory.length > 0 ? (
+                  <div className="space-y-4">
+                    {medicalHistory.map((record) => (
+                      <div key={record.id} className="p-4 rounded-xl border border-warning/20 bg-warning/5 transition-colors">
+                        <div className="flex items-center justify-between mb-1">
+                          <h4 className="font-bold text-foreground">{record.condition}</h4>
+                          <span className="text-xs text-muted-foreground">{record.date}</span>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{record.notes || "No additional notes."}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground bg-muted/30 rounded-xl border-dashed border-2">
+                    No medical records found for this patient.
+                  </div>
+                )}
               </div>
             </div>
           )}

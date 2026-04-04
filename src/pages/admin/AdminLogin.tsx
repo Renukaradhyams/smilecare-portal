@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SEOHead } from "@/components/SEOHead";
 import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
 
 const floatingCards = [
   { icon: Users, label: "248 Patients", delay: 0, x: "10%", y: "20%" },
@@ -22,11 +23,26 @@ export default function AdminLogin() {
   const navigate = useNavigate();
   const { toast } = useToast();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    localStorage.setItem("adminAuth", JSON.stringify({ name: "Admin", email, role: "admin" }));
-    toast({ title: "Welcome, Admin!", description: "You've been logged in successfully." });
-    navigate("/admin/dashboard");
+    setIsLoading(true);
+    try {
+      const data = await api.login({ email, password });
+      localStorage.setItem("adminAuthToken", data.token);
+      localStorage.setItem("adminAuth", JSON.stringify(data.admin));
+      toast({ title: "Welcome, Admin!", description: "You've been logged in successfully." });
+      navigate("/admin/dashboard");
+    } catch (err: any) {
+      toast({ 
+        title: "Login Failed", 
+        description: err.message || "Invalid credentials. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (

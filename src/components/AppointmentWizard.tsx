@@ -30,6 +30,8 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { api } from "@/lib/api";
+import { useEffect } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
@@ -58,7 +60,8 @@ const timeSlots = [
   "4:30 PM - 5:00 PM",
 ];
 
-const doctors = [
+// Doctors will be fetched from API
+const initialDoctors = [
   { id: "priya", name: "Dr. Priya Sharma", specialization: "Orthodontist" },
   { id: "rajesh", name: "Dr. Rajesh Kumar", specialization: "Endodontist" },
   { id: "anita", name: "Dr. Anita Desai", specialization: "Implantologist" },
@@ -80,6 +83,9 @@ interface AppointmentWizardProps {
 export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [doctors, setDoctors] = useState<any[]>(initialDoctors);
+  const [availableSlots, setAvailableSlots] = useState<string[]>(timeSlots);
+  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -90,6 +96,40 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
       problem: "",
     },
   });
+
+  const selectedDate = form.watch("date");
+  const selectedDoctorId = form.watch("doctor");
+
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        const data = await api.getDoctors();
+        if (data && data.length > 0) setDoctors(data);
+      } catch (err) {
+        console.error("Failed to fetch doctors:", err);
+      }
+    };
+    fetchDoctors();
+  }, []);
+
+  useEffect(() => {
+    const fetchSlots = async () => {
+      if (selectedDate && selectedDoctorId) {
+        setIsLoadingSlots(true);
+        try {
+          const formattedDate = format(selectedDate, "yyyy-MM-dd");
+          const slots = await api.getAvailableSlots(formattedDate, selectedDoctorId);
+          setAvailableSlots(slots);
+        } catch (err) {
+          console.error("Failed to fetch slots:", err);
+          setAvailableSlots(timeSlots); // Fallback
+        } finally {
+          setIsLoadingSlots(false);
+        }
+      }
+    };
+    fetchSlots();
+  }, [selectedDate, selectedDoctorId]);
 
   const validateStep = async (step: number) => {
     let fieldsToValidate: (keyof FormData)[] = [];
@@ -125,10 +165,28 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.log("Appointment data:", data);
-    setIsSubmitting(false);
-    onSuccess();
+    try {
+      const selectedDoctor = doctors.find(d => d.id === data.doctor);
+      const appointmentData = {
+        patientName: data.name,
+        patientEmail: data.email,
+        patientPhone: data.phone,
+        doctorId: data.doctor,
+        doctorName: selectedDoctor?.name || data.doctor,
+        date: format(data.date, "yyyy-MM-dd"),
+        timeSlot: data.timeSlot,
+        treatmentType: "General Checkup", // Default for wizard, could be improved
+        problem: data.problem,
+      };
+
+      await api.bookAppointment(appointmentData);
+      setIsSubmitting(false);
+      onSuccess();
+    } catch (err: any) {
+      console.error("Booking error:", err);
+      alert(err.message || "Failed to book appointment. Please try again.");
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -306,11 +364,17 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {timeSlots.map((slot) => (
-                              <SelectItem key={slot} value={slot}>
-                                {slot}
-                              </SelectItem>
-                            ))}
+                            {isLoadingSlots ? (
+                              <div className="p-4 text-center text-sm text-muted-foreground">Loading slots...</div>
+                            ) : availableSlots.length > 0 ? (
+                              availableSlots.map((slot) => (
+                                <SelectItem key={slot} value={slot}>
+                                  {slot}
+                                </SelectItem>
+                              ))
+                            ) : (
+                              <div className="p-4 text-center text-sm text-muted-foreground">No slots available for this date</div>
+                            )}
                           </SelectContent>
                         </Select>
                         <FormMessage className="animate-fade-in" />
