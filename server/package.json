@@ -2,13 +2,15 @@
   "name": "server",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "node index.js",
+    "start": "node server.js",
+    "dev": "node --watch server.js",
     "test": "echo \"Error: no test specified\" && exit 1",
     "start:mysql": "node server.js",
-    "dev:mysql": "node --watch server.js"
+    "dev:mysql": "node --watch server.js",
+    "start:sqlite": "node index.js",
+    "dev:sqlite": "node --watch index.js"
   },
   "keywords": [],
   "author": "",

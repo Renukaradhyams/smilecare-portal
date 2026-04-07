@@ -219,3 +219,25 @@ Then test via domain:
 - `https://aradhyanextgenlabs.online/api/patients`
 - `https://aradhyanextgenlabs.online/admin/login`
 
+
+
+### If tables still do not appear in phpMyAdmin
+
+Most common cause: PM2 is still running legacy `index.js` (SQLite mode) instead of `server.js` (MySQL mode).
+
+Recreate PM2 process with MySQL entry:
+
+```bash
+cd /var/www/smilecare-portal/server
+pm2 delete smilecare-api
+pm2 start ecosystem.config.cjs
+pm2 save
+pm2 logs smilecare-api --lines 100
+```
+
+You must see log:
+- `runtime.mode: mysql | db=...`
+- `db.status: Required tables are ready (admins, patients)`
+
+If log shows SQLite or no mysql runtime line, wrong script is still running.
+

@@ -43,6 +43,7 @@ const startServer = async () => {
     await initializeDatabase();
     app.listen(PORT, () => {
       console.log(`server.status: API server running on port ${PORT}`);
+      console.log(`runtime.mode: mysql | db=${process.env.DB_NAME} | host=${process.env.DB_HOST}:${process.env.DB_PORT || '3306'}`);
     });
   } catch (error) {
     console.error('server.fatal: Startup failed due to database error');
