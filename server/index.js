@@ -25,7 +25,8 @@ if (process.env.TRUST_PROXY === '1') {
   app.set('trust proxy', 1);
 }
 
-app.use(cors({ origin: '*' }));
+const corsOrigin = process.env.CORS_ORIGIN || '*';
+app.use(cors({ origin: corsOrigin === '*' ? '*' : corsOrigin.split(',').map((origin) => origin.trim()) }));
 app.use(bodyParser.json());
 
 // Serve static files from the Vite build directory
@@ -49,7 +50,7 @@ app.get('/test-db', (req, res) => {
 });
 
 app.get('/api/health', (_req, res) => {
-  res.send('API is working');
+  res.json({ status: 'OK', message: 'Backend is running' });
 });
 
 app.use('/api', doctorsRoutes);
@@ -268,8 +269,8 @@ app.get('/api/patients/:id/full-history', verifyToken, (req, res) => {
   }
 });
 
-app.use('/api/*', (_req, res) => {
-  res.status(404).json({ message: 'API route not found' });
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API route not found' });
 });
 
 // All other GET requests not handled before will return the React app
@@ -282,5 +283,5 @@ app.use((req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log('Server started on port', PORT);
 });
