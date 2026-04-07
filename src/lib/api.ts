@@ -3,7 +3,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 const getCandidateApiBaseUrls = () => {
   if (API_BASE_URL) return [API_BASE_URL.replace(/\/$/, '')];
 
-  if (typeof window === 'undefined') return ['/api'];
+  if (typeof window === 'undefined') return ['http://localhost:5000/api'];
 
   const urls = [`${window.location.origin}/api`];
 
@@ -12,7 +12,7 @@ const getCandidateApiBaseUrls = () => {
     urls.push(`${window.location.protocol}//${apexHost}/api`);
   }
 
-  return [...new Set(urls.map((url) => url.replace(/\/$/, ''))), '/api'];
+  return [...new Set(urls.map((url) => url.replace(/\/$/, '')))];
 };
 
 const getAuthHeaders = () => {

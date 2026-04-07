@@ -38,6 +38,7 @@ DB_CONNECTION_LIMIT=10
 
 SMTP_HOST=smtp.hostinger.com
 SMTP_PORT=465
+SMTP_SECURE=true
 SMTP_USER=<YOUR_SMTP_USER>
 SMTP_PASS=<YOUR_SMTP_PASSWORD>
 SMTP_FROM="SmileCare Portal <admin@aradhyanextgenlabs.online>"
