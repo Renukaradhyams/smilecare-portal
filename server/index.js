@@ -6,7 +6,9 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const dotenv = require('dotenv');
 const db = require('./db');
-const { sendConfirmationEmail, sendReminderEmail } = require('./mailer');
+const { sendReminderEmail } = require('./mailer');
+const doctorsRoutes = require('./routes/doctors');
+const appointmentsRoutes = require('./routes/appointments');
 const cron = require('node-cron');
 
 dotenv.config();
@@ -23,19 +25,8 @@ if (process.env.TRUST_PROXY === '1') {
   app.set('trust proxy', 1);
 }
 
-const allowedOrigins = (process.env.CORS_ORIGIN || '')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-app.use(cors({
-  origin: (origin, callback) => {
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    }
-    return callback(new Error('CORS not allowed for this origin'));
-  },
-}));
+const corsOrigin = process.env.CORS_ORIGIN || '*';
+app.use(cors({ origin: corsOrigin === '*' ? '*' : corsOrigin.split(',').map((origin) => origin.trim()) }));
 app.use(bodyParser.json());
 
 // Serve static files from the Vite build directory
@@ -57,6 +48,13 @@ app.get('/api/test-db', (req, res) => {
 app.get('/test-db', (req, res) => {
   return res.redirect('/api/test-db');
 });
+
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'OK', message: 'Backend is running' });
+});
+
+app.use('/api', doctorsRoutes);
+app.use('/api', appointmentsRoutes);
 
 // Middleware to verify Admin JWT
 const verifyToken = (req, res, next) => {
@@ -84,64 +82,6 @@ app.post('/api/admin/login', (req, res) => {
 
   const token = jwt.sign({ id: admin.id, email: admin.email }, JWT_SECRET, { expiresIn: '1d' });
   res.json({ token, admin: { id: admin.id, name: admin.name, email: admin.email } });
-});
-
-// Get Doctors
-app.get('/api/doctors', (req, res) => {
-  const doctors = db.prepare('SELECT * FROM doctors').all();
-  res.json(doctors);
-});
-
-// Get Available Slots
-app.get('/api/available-slots', (req, res) => {
-  const { date, doctorId } = req.query;
-  if (!date || !doctorId) return res.status(400).json({ message: 'Date and Doctor ID required' });
-
-  const appointments = db.prepare("SELECT timeSlot FROM appointments WHERE date = ? AND doctorId = ? AND status != 'cancelled'").all(date, doctorId);
-  const bookedSlots = appointments.map((a) => a.timeSlot);
-
-  // For this project, all slots are predefined, so we return the booked ones or we filter a predefined list
-  const allTimeSlots = [
-    "09:00 AM", "09:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
-    "12:00 PM", "12:30 PM", "02:00 PM", "02:30 PM", "03:00 PM", "03:30 PM",
-    "04:00 PM", "04:30 PM", "05:00 PM"
-  ];
-
-  const availableSlots = allTimeSlots.filter((slot) => !bookedSlots.includes(slot));
-  res.json({ availableSlots, bookedSlots });
-});
-
-// Create Appointment
-app.post('/api/appointments', async (req, res) => {
-  const { patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, treatmentType, problem } = req.body;
-
-  // 1. Check if the slot is still available
-  const existing = db.prepare("SELECT id FROM appointments WHERE date = ? AND doctorId = ? AND timeSlot = ? AND status != 'cancelled'").get(date, doctorId, timeSlot);
-  if (existing) return res.status(409).json({ message: 'This slot is already booked' });
-
-  // 2. Save appointment
-  const id = 'A-' + Math.random().toString(36).substr(2, 6).toUpperCase();
-  try {
-    db.prepare(`
-      INSERT INTO appointments (id, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, time, treatmentType, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(id, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, timeSlot.split(' ')[0], treatmentType, problem);
-
-    const newAppointment = { id, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, treatmentType };
-
-    // 3. Send Email
-    try {
-      await sendConfirmationEmail(newAppointment);
-    } catch (err) {
-      console.error('Email error:', err);
-      // Don't fail the request if just the email fails, but maybe log it
-    }
-
-    res.status(201).json({ message: 'Appointment booked successfully', appointment: newAppointment });
-  } catch (error) {
-    console.error('DB error:', error);
-    res.status(500).json({ message: 'Failed to create appointment' });
-  }
 });
 
 // Patients
@@ -282,30 +222,6 @@ app.get('/api/admin/dashboard-stats', verifyToken, (req, res) => {
   }
 });
 
-// Public Appointment Tracking
-app.get('/api/appointments/track/:id', (req, res) => {
-  const { id } = req.params;
-  const appointment = db.prepare(`
-    SELECT a.*, d.name as doctorName 
-    FROM appointments a
-    JOIN doctors d ON a.doctorId = d.id
-    WHERE a.id = ?
-  `).get(id);
-
-  if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
-  
-  // Return a subset of data for privacy
-  res.json({
-    id: appointment.id,
-    patientName: appointment.patientName,
-    doctorName: appointment.doctorName,
-    date: appointment.date,
-    timeSlot: appointment.timeSlot,
-    status: appointment.status,
-    treatmentType: appointment.treatmentType
-  });
-});
-
 // Dental Charts
 app.get('/api/patients/:id/dental-chart', (req, res) => {
   const { id } = req.params;
@@ -353,6 +269,10 @@ app.get('/api/patients/:id/full-history', verifyToken, (req, res) => {
   }
 });
 
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API route not found' });
+});
+
 // All other GET requests not handled before will return the React app
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
@@ -363,5 +283,5 @@ app.use((req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log('Server started on port', PORT);
 });
