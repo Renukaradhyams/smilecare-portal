@@ -87,8 +87,8 @@ const resolveSpaAssets = () => {
   const spaIndexCandidates = roots.flatMap((rootDir) => collectIndexCandidates(rootDir));
   const dedupedCandidates = [...new Set(spaIndexCandidates)];
   const existingCandidates = dedupedCandidates.filter((candidate) => fs.existsSync(candidate));
-  const builtSpaCandidate = existingCandidates.find((candidate) => !isSourceViteIndex(candidate));
-  const spaIndexPath = builtSpaCandidate || existingCandidates[0];
+  const builtCandidates = existingCandidates.filter((candidate) => !isSourceViteIndex(candidate));
+  const spaIndexPath = builtCandidates[0] || null;
 
   return {
     spaIndexCandidates: dedupedCandidates,
