@@ -188,6 +188,7 @@ If `/api/test-db` fails:
 - `GET /api/doctors` - returns doctors list
 - `GET /api/available-slots?date=YYYY-MM-DD&doctorId=<id>` - slot availability
 - `POST /api/appointments` - book an appointment
+- `GET /api/appointments/track/:id` - public appointment tracking
 - `GET /api/patients` - fetches all rows from `patients` table
 - `GET /api/db-status` - shows MySQL current database and tables visible to this user
 - `POST /api/admin/login` - admin auth endpoint (returns JWT + admin profile)
@@ -253,3 +254,31 @@ If `/api/db-status` shows `tableCount: 0` after startup, then one of these is tr
 1. wrong `DB_NAME` in `.env`,
 2. wrong MySQL user connected,
 3. MySQL user lacks `CREATE` privilege on that database.
+
+
+### If **every** `/api/*` URL returns 404
+
+This means Nginx is serving frontend only and not proxying API.
+
+1) Verify backend locally on VPS first:
+```bash
+curl -sS http://127.0.0.1:5000/api/test-db
+curl -sS http://127.0.0.1:5000/api/doctors
+```
+
+2) If local works, Nginx is misconfigured. Replace site config with:
+- `server/nginx.hostinger.conf`
+
+3) Enable and reload:
+```bash
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+4) Test again from domain:
+```bash
+curl -i https://aradhyanextgenlabs.online/api/test-db
+```
+
+If response is HTML (`<!DOCTYPE ...>`), request is not reaching Node API.
+

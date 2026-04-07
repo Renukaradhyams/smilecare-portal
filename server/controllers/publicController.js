@@ -24,7 +24,7 @@ const getAvailableSlots = async (req, res) => {
 
   try {
     const [rows] = await pool.query(
-      "SELECT timeSlot FROM appointments WHERE date = ? AND doctorId = ? AND status != 'cancelled'",
+      "SELECT timeSlot FROM appointments WHERE date = ? AND doctorId = ? AND LOWER(status) != 'cancelled'",
       [date, doctorId]
     );
 
@@ -35,6 +35,30 @@ const getAvailableSlots = async (req, res) => {
   } catch (error) {
     console.error('public.error: failed to fetch slots:', error.message);
     return res.status(500).json({ message: 'Failed to fetch available slots' });
+  }
+};
+
+
+const trackAppointment = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, patientName, doctorName, date, timeSlot, status, treatmentType
+       FROM appointments
+       WHERE id = ?
+       LIMIT 1`,
+      [id]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Appointment not found' });
+    }
+
+    return res.json(rows[0]);
+  } catch (error) {
+    console.error('public.error: failed to track appointment:', error.message);
+    return res.status(500).json({ message: 'Failed to track appointment' });
   }
 };
 
@@ -57,7 +81,7 @@ const createAppointment = async (req, res) => {
 
   try {
     const [existing] = await pool.query(
-      "SELECT id FROM appointments WHERE date = ? AND doctorId = ? AND timeSlot = ? AND status != 'cancelled' LIMIT 1",
+      "SELECT id FROM appointments WHERE date = ? AND doctorId = ? AND timeSlot = ? AND LOWER(status) != 'cancelled' LIMIT 1",
       [date, doctorId, timeSlot]
     );
 
@@ -97,4 +121,4 @@ const createAppointment = async (req, res) => {
   }
 };
 
-module.exports = { getDoctors, getAvailableSlots, createAppointment };
+module.exports = { getDoctors, getAvailableSlots, trackAppointment, createAppointment };
