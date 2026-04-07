@@ -60,3 +60,4 @@ npm start
 Follow the complete step-by-step guide here:
 
 - `HOSTINGER_DEPLOYMENT.md`
+- `HOSTINGER_BUILD_SETTINGS.md` (exact GitHub import build settings to use in Hostinger panel)
