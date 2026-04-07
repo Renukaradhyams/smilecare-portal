@@ -11,23 +11,13 @@ const publicRoutes = require('./routes/publicRoutes');
 const { initializeDatabase, testDatabaseConnection, pool } = require('./config/db');
 
 const APP_ROOT = path.resolve();
-const FRONTEND_PATH = process.env.FRONTEND_DIST_DIR
-  ? path.resolve(process.env.FRONTEND_DIST_DIR)
-  : path.join(APP_ROOT, 'dist');
+const FRONTEND_PATH = path.join(APP_ROOT, 'dist');
+const FRONTEND_INDEX_PATH = path.join(FRONTEND_PATH, 'index.html');
+const FRONTEND_INDEX_EXISTS = fs.existsSync(FRONTEND_INDEX_PATH);
 
-const FRONTEND_DIST_CANDIDATES = [...new Set([
-  FRONTEND_PATH,
-  path.join(__dirname, '../dist'),
-  path.join(__dirname, 'dist'),
-])];
-
-const FRONTEND_DIST_DIR = FRONTEND_DIST_CANDIDATES.find((dirPath) =>
-  fs.existsSync(path.join(dirPath, 'index.html'))
-);
-const FRONTEND_INDEX_PATH = FRONTEND_DIST_DIR ? path.join(FRONTEND_DIST_DIR, 'index.html') : null;
-console.log('Checking frontend path:', FRONTEND_PATH);
-console.log('Frontend exists:', fs.existsSync(FRONTEND_PATH));
-console.log('Frontend candidates:', FRONTEND_DIST_CANDIDATES.join(', '));
+console.log('App root:', APP_ROOT);
+console.log('Frontend path:', FRONTEND_PATH);
+console.log('Index exists:', FRONTEND_INDEX_EXISTS);
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '5000', 10);
@@ -86,23 +76,22 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ success: false, message: 'Internal server error' });
 });
 
-if (FRONTEND_DIST_DIR) {
-  app.use(express.static(FRONTEND_DIST_DIR));
+if (FRONTEND_INDEX_EXISTS) {
+  app.use(express.static(FRONTEND_PATH));
 } else {
   console.error('Frontend build missing. Please run npm run build and upload dist folder');
-  console.error(`spa.error: Frontend index.html not found in: ${FRONTEND_DIST_CANDIDATES.join(', ')}`);
+  console.error(`spa.error: Frontend index.html not found at: ${FRONTEND_INDEX_PATH}`);
 }
 
 app.get(/^(?!\/api).*/, (req, res) => {
-  if (!FRONTEND_INDEX_PATH) {
+  if (!FRONTEND_INDEX_EXISTS) {
     if (req.accepts('json')) {
       return res.status(503).json({
         error: 'Frontend build not found',
-        message: 'Frontend build missing. Please run npm run build and upload dist folder.',
-        expected: FRONTEND_DIST_CANDIDATES,
+        expected: [FRONTEND_PATH],
       });
     }
-    return res.status(503).send('Frontend build missing. Run npm run build and upload dist folder');
+    return res.status(503).send('Frontend missing at /nodejs/dist');
   }
   return res.sendFile(FRONTEND_INDEX_PATH);
 });
