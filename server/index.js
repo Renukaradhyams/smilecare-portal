@@ -41,6 +41,21 @@ app.get('/', (req, res) => {
   res.json({ message: 'SmileCare API is running', version: '1.0.0' });
 });
 
+
+app.get('/api/test-db', (req, res) => {
+  try {
+    const row = db.prepare('SELECT 1 AS db_ok').get();
+    res.json({ success: true, message: 'Database connection successful', db: row.db_ok });
+  } catch (error) {
+    console.error('api.error: /api/test-db failed:', error.message);
+    res.status(500).json({ success: false, message: 'Database connection failed' });
+  }
+});
+
+app.get('/test-db', (req, res) => {
+  return res.redirect('/api/test-db');
+});
+
 // Middleware to verify Admin JWT
 const verifyToken = (req, res, next) => {
   const token = req.headers['authorization'];
