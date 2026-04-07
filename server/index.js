@@ -16,7 +16,11 @@ dotenv.config();
 
 const FRONTEND_DIST_CANDIDATES = [
   path.resolve(process.cwd(), 'dist'),
+  path.resolve(process.cwd(), 'build'),
+  path.resolve(process.cwd(), 'public_html/dist'),
   path.resolve(__dirname, '../dist'),
+  path.resolve(__dirname, '../build'),
+  path.resolve(__dirname, '../public_html/dist'),
   path.resolve(__dirname, 'dist'),
 ];
 
@@ -24,6 +28,8 @@ const FRONTEND_DIST_DIR = FRONTEND_DIST_CANDIDATES.find((dirPath) =>
   fs.existsSync(path.join(dirPath, 'index.html'))
 );
 const FRONTEND_INDEX_PATH = FRONTEND_DIST_DIR ? path.join(FRONTEND_DIST_DIR, 'index.html') : null;
+console.log('Looking for dist at:', __dirname);
+console.log('Frontend candidates:', FRONTEND_DIST_CANDIDATES.join(', '));
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -290,10 +296,7 @@ if (FRONTEND_DIST_DIR) {
 
 app.get(/^(?!\/api).*/, (_req, res) => {
   if (!FRONTEND_INDEX_PATH) {
-    return res.status(503).json({
-      error: 'Frontend build not found',
-      expected: FRONTEND_DIST_CANDIDATES,
-    });
+    return res.status(503).send('Frontend build missing - please run npm run build');
   }
   return res.sendFile(FRONTEND_INDEX_PATH);
 });
