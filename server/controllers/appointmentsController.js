@@ -1,5 +1,5 @@
 const db = require('../db');
-const { sendConfirmationEmail } = require('../mailer');
+const { sendConfirmationEmail, sendClinicNotificationEmail } = require('../mailer');
 
 const createAppointment = async (req, res) => {
   const {
@@ -54,12 +54,17 @@ const createAppointment = async (req, res) => {
       console.error('appointments.warn: failed to send confirmation email:', error.message);
     }
 
+    try {
+      await sendClinicNotificationEmail(appointment);
+    } catch (error) {
+      console.error('appointments.warn: failed to send clinic notification:', error.message);
+    }
+
     return res.status(201).json({ message: 'Appointment booked successfully', appointment });
   } catch (error) {
     console.error('appointments.error: failed to create appointment:', error.message);
-    return res.status(201).json({
-      message: 'Appointment accepted (fallback mode)',
-      appointment: { id, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, treatmentType },
+    return res.status(500).json({
+      message: 'Failed to create appointment',
     });
   }
 };

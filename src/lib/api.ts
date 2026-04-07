@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://aradhyanextgenlabs.online/api';
 
 const getCandidateApiBaseUrls = () => {
   if (API_BASE_URL) return [API_BASE_URL.replace(/\/$/, '')];
