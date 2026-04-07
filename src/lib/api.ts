@@ -1,4 +1,74 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+const getCandidateApiBaseUrls = () => {
+  if (API_BASE_URL) return [API_BASE_URL.replace(/\/$/, '')];
+
+  if (typeof window === 'undefined') return ['/api'];
+
+  const urls = [`${window.location.origin}/api`];
+
+  if (window.location.hostname.startsWith('www.')) {
+    const apexHost = window.location.hostname.replace(/^www\./, '');
+    urls.push(`${window.location.protocol}//${apexHost}/api`);
+  }
+
+  return [...new Set(urls.map((url) => url.replace(/\/$/, ''))), '/api'];
+};
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('adminAuthToken');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': token ? `Bearer ${token}` : '',
+  };
+};
+
+const parseResponseBody = async (res: Response) => {
+  const text = await res.text();
+  if (!text) return null;
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+};
+
+const requestJson = async (path: string, options?: RequestInit) => {
+  const apiBases = getCandidateApiBaseUrls();
+  let lastError: Error | null = null;
+
+  for (const baseUrl of apiBases) {
+    const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
+
+    try {
+      const res = await fetch(url, options);
+      const data = await parseResponseBody(res);
+
+      if (!res.ok) {
+        if (apiBases.length > 1 && res.status === 404 && data === null) {
+          lastError = new Error(`API route not found at ${url}`);
+          continue;
+        }
+
+        const message =
+          (data && typeof data === 'object' && 'message' in data && typeof data.message === 'string' && data.message) ||
+          `Request failed with status ${res.status}`;
+        throw new Error(message);
+      }
+
+      if (data === null) {
+        throw new Error(`Invalid JSON response from ${url}`);
+      }
+
+      return data;
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error('Request failed');
+    }
+  }
+
+  throw lastError || new Error('Request failed');
+};
 
 export interface Doctor {
   id: string;
@@ -26,56 +96,38 @@ export interface Appointment {
   createdAt: string;
 }
 
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('adminAuthToken');
-  return {
-    'Content-Type': 'application/json',
-    'Authorization': token ? `Bearer ${token}` : '',
-  };
-};
-
 export const api = {
   // Public
   async getDoctors(): Promise<Doctor[]> {
-    const res = await fetch(`${API_BASE_URL}/doctors`);
-    return res.json();
+    return requestJson('/doctors');
   },
 
   async getAvailableSlots(date: string, doctorId: string): Promise<string[]> {
-    const res = await fetch(`${API_BASE_URL}/available-slots?date=${date}&doctorId=${doctorId}`);
-    const data = await res.json();
+    const data = await requestJson(`/available-slots?date=${date}&doctorId=${doctorId}`);
     return data.availableSlots;
   },
 
   async bookAppointment(data: any) {
-    const res = await fetch(`${API_BASE_URL}/appointments`, {
+    return requestJson('/appointments', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.message || 'Booking failed');
-    return result;
   },
 
   // Admin
   async login(credentials: any) {
-    const res = await fetch(`${API_BASE_URL}/admin/login`, {
+    return requestJson('/admin/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(credentials),
     });
-    const result = await res.json();
-    if (!res.ok) throw new Error(result.message || 'Login failed');
-    return result;
   },
 
   async getAdminAppointments(): Promise<Appointment[]> {
-    const res = await fetch(`${API_BASE_URL}/admin/appointments`, {
+    return requestJson('/admin/appointments', {
       headers: getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Failed to fetch appointments');
-    return res.json();
   },
 
   async getAppointments(): Promise<Appointment[]> {
@@ -83,21 +135,17 @@ export const api = {
   },
 
   async updateAppointmentStatus(id: string, status: string) {
-    const res = await fetch(`${API_BASE_URL}/admin/appointments/${id}/status`, {
+    return requestJson(`/admin/appointments/${id}/status`, {
       method: 'PATCH',
       headers: getAuthHeaders(),
       body: JSON.stringify({ status }),
     });
-    if (!res.ok) throw new Error('Failed to update status');
-    return res.json();
   },
 
   async getMedicalHistory(patientId: string) {
-    const res = await fetch(`${API_BASE_URL}/admin/patients/${patientId}/medical-history`, {
+    return requestJson(`/admin/patients/${patientId}/medical-history`, {
       headers: getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Failed to fetch medical history');
-    return res.json();
   },
 
   async getPatientMedicalHistory(patientId: string) {
@@ -105,29 +153,23 @@ export const api = {
   },
 
   async addMedicalHistory(patientId: string, data: any) {
-    const res = await fetch(`${API_BASE_URL}/admin/patients/${patientId}/medical-history`, {
+    return requestJson(`/admin/patients/${patientId}/medical-history`, {
       method: 'POST',
       headers: getAuthHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error('Failed to add medical history');
-    return res.json();
   },
 
   async getPatients() {
-    const res = await fetch(`${API_BASE_URL}/admin/patients`, {
+    return requestJson('/admin/patients', {
       headers: getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Failed to fetch patients');
-    return res.json();
   },
 
   async getPatient(id: string) {
-    const res = await fetch(`${API_BASE_URL}/admin/patients/${id}`, {
+    return requestJson(`/admin/patients/${id}`, {
       headers: getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Failed to fetch patient');
-    return res.json();
   },
 
   async getPatientById(id: string) {
@@ -135,59 +177,45 @@ export const api = {
   },
 
   async updatePatient(id: string, data: any) {
-    const res = await fetch(`${API_BASE_URL}/admin/patients/${id}`, {
+    return requestJson(`/admin/patients/${id}`, {
       method: 'PATCH',
       headers: getAuthHeaders(),
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error('Failed to update patient');
-    return res.json();
   },
 
   async deletePatient(id: string) {
-    const res = await fetch(`${API_BASE_URL}/admin/patients/${id}`, {
+    return requestJson(`/admin/patients/${id}`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Failed to delete patient');
-    return res.json();
   },
 
   async getDashboardStats() {
-    const res = await fetch(`${API_BASE_URL}/admin/dashboard-stats`, {
+    return requestJson('/admin/dashboard-stats', {
       headers: getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Failed to fetch dashboard stats');
-    return res.json();
   },
 
   async trackAppointment(id: string) {
-    const res = await fetch(`${API_BASE_URL}/appointments/track/${id}`);
-    if (!res.ok) throw { status: res.status, message: 'Appointment not found' };
-    return res.json();
+    return requestJson(`/appointments/track/${id}`);
   },
 
   async getDentalChart(patientId: string) {
-    const res = await fetch(`${API_BASE_URL}/patients/${patientId}/dental-chart`);
-    if (!res.ok) throw new Error('Failed to fetch dental chart');
-    return res.json();
+    return requestJson(`/patients/${patientId}/dental-chart`);
   },
 
   async updateDentalChart(patientId: string, chartData: any) {
-    const res = await fetch(`${API_BASE_URL}/patients/${patientId}/dental-chart`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    return requestJson(`/patients/${patientId}/dental-chart`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(chartData),
     });
-    if (!res.ok) throw new Error('Failed to update dental chart');
-    return res.json();
   },
 
   async getFullPatientHistory(patientId: string) {
-    const res = await fetch(`${API_BASE_URL}/patients/${patientId}/full-history`, {
+    return requestJson(`/patients/${patientId}/full-history`, {
       headers: getAuthHeaders(),
     });
-    if (!res.ok) throw new Error('Failed to fetch full patient history');
-    return res.json();
   },
 };
