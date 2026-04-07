@@ -86,6 +86,33 @@ db.exec(`
   );
 `);
 
+const ensureColumn = (tableName, columnName, definition) => {
+  const tableInfo = db.prepare(`PRAGMA table_info(${tableName})`).all();
+  const columnNames = tableInfo.map((col) => col.name);
+
+  if (!columnNames.includes(columnName)) {
+    console.log(`Migrating ${tableName} table: Adding ${columnName} column...`);
+    db.prepare(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${definition}`).run();
+  }
+};
+
+// Migration: Check and add missing columns for legacy SQLite schemas
+try {
+  ensureColumn('patients', 'status', "TEXT DEFAULT 'Active'");
+  ensureColumn('patients', 'registeredDate', "TEXT DEFAULT (date('now'))");
+
+  ensureColumn('appointments', 'patientId', 'TEXT');
+  ensureColumn('appointments', 'time', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('appointments', 'timeSlot', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('appointments', 'treatmentType', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn('appointments', 'status', "TEXT DEFAULT 'Scheduled'");
+  ensureColumn('appointments', 'notes', 'TEXT');
+  ensureColumn('appointments', 'reminderSent', 'INTEGER DEFAULT 0');
+  ensureColumn('appointments', 'createdAt', 'DATETIME DEFAULT CURRENT_TIMESTAMP');
+} catch (error) {
+  console.error('Migration failed:', error);
+}
+
 // Seed minimal baseline data (idempotent)
 try {
   const bcrypt = require('bcryptjs');
@@ -111,24 +138,6 @@ try {
   `).run();
 } catch (error) {
   console.error('Seed baseline data failed:', error.message);
-}
-
-// Migration: Check and add missing columns to appointments table
-try {
-  const tableInfo = db.prepare("PRAGMA table_info(appointments)").all();
-  const columnNames = tableInfo.map((col) => col.name);
-
-  if (!columnNames.includes('reminderSent')) {
-    console.log('Migrating appointments table: Adding reminderSent column...');
-    db.prepare('ALTER TABLE appointments ADD COLUMN reminderSent INTEGER DEFAULT 0').run();
-  }
-  
-  if (!columnNames.includes('patientId')) {
-    console.log('Migrating appointments table: Adding patientId column...');
-    db.prepare('ALTER TABLE appointments ADD COLUMN patientId TEXT').run();
-  }
-} catch (error) {
-  console.error('Migration failed:', error);
 }
 
 module.exports = db;

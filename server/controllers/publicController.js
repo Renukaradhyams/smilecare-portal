@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { sendConfirmationEmail, sendClinicNotificationEmail } = require('../mailer');
 
 const ALL_TIME_SLOTS = [
   '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
@@ -111,13 +112,40 @@ const createAppointment = async (req, res) => {
       ]
     );
 
+    const appointment = {
+      id,
+      patientName,
+      patientEmail,
+      patientPhone,
+      doctorId,
+      doctorName,
+      date,
+      timeSlot,
+      treatmentType,
+    };
+
+    try {
+      await sendConfirmationEmail(appointment);
+    } catch (error) {
+      console.error('public.warn: failed to send confirmation email:', error.message);
+    }
+
+    try {
+      await sendClinicNotificationEmail(appointment);
+    } catch (error) {
+      console.error('public.warn: failed to send clinic notification:', error.message);
+    }
+
     return res.status(201).json({
       message: 'Appointment booked successfully',
-      appointment: { id, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, treatmentType },
+      appointment,
     });
   } catch (error) {
-    console.error('public.error: failed to create appointment:', error.message);
-    return res.status(500).json({ message: 'Failed to create appointment' });
+    console.error('public.error: failed to create appointment:', error.message, '| code:', error.code);
+    return res.status(500).json({
+      message: 'Failed to create appointment',
+      errorCode: error.code || 'UNKNOWN_DB_ERROR',
+    });
   }
 };
 
