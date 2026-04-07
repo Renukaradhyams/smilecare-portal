@@ -1,81 +1,59 @@
-# Hostinger Build Settings Review (GitHub Import)
+# Hostinger Build Settings (Node.js + Express runtime)
 
-Use these settings for repository **smilecare-portal** when deploying the frontend to:
-
-- `https://aradhyanextgenlabs.online`
+Use these settings when deploying this repository as a **Node.js web app** so Express serves both API and built frontend.
 
 ## Recommended values
 
 | Setting | Value |
 |---|---|
-| Framework preset | `Vite` |
+| Framework preset | `Node.js / Express` (not Vite static hosting) |
 | Branch | `main` |
-| Node version | `22.x` (frontend build). `20.x` is also safe if available. |
+| Node version | `20.x` |
 | Root directory | `./` |
-| Build command | `npm run build:ci` |
+| Install command | `npm ci --include=dev --legacy-peer-deps` |
+| Build command | `npm run build` |
 | Output directory | `dist` |
-| Install command | `npm ci --include=dev` |
+| Entry file | `server.js` |
+| Start command | `npm start` |
 
-## Environment variables to add
+> `server.js` boots the backend (`server/index.js`) so Hostinger can use `server.js` as Node entry file.
 
-Also set:
-
-```env
-NPM_CONFIG_PRODUCTION=false
-```
-
-
-Add this in the Hostinger dashboard (Project → Environment Variables):
+## Required environment variables
 
 ```env
 VITE_API_BASE_URL=https://aradhyanextgenlabs.online/api
+
+NODE_ENV=production
+PORT=5000
+TRUST_PROXY=1
+JWT_SECRET=<LONG_RANDOM_SECRET>
+CORS_ORIGIN=https://aradhyanextgenlabs.online,https://www.aradhyanextgenlabs.online
+
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=<YOUR_DB_NAME>
+DB_USER=<YOUR_DB_USER>
+DB_PASSWORD=<YOUR_DB_PASSWORD>
+DB_CONNECTION_LIMIT=10
+
+SMTP_HOST=smtp.hostinger.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=<YOUR_SMTP_USER>
+SMTP_PASS=<YOUR_SMTP_PASSWORD>
+SMTP_FROM="SmileCare Portal <admin@aradhyanextgenlabs.online>"
 ```
 
-Without this variable, frontend requests may go to localhost in production.
+## Why this mode
 
-Build note: `vite.config.ts` imports `@vitejs/plugin-react-swc`, so build environments must install build-time packages (do not omit dev/build deps).
+- Vite preset deploys static files only.
+- Your `/api/*` routes need Express running continuously.
+- This project's start script runs backend from `server/` where Express dependencies are installed.
 
-## Important architecture note
+## Quick verification after deploy
 
-This GitHub/Vite deploy setting publishes only the **frontend**.
-Your **Express backend** (`server/index.js`) must run separately (VPS + PM2 + Nginx reverse proxy), as described in `HOSTINGER_DEPLOYMENT.md`.
+1. `https://aradhyanextgenlabs.online/api/health` should return JSON.
+2. `https://aradhyanextgenlabs.online/api/doctors` should return doctor data.
+3. `https://aradhyanextgenlabs.online/appointment` should load React route.
 
-## Quick post-deploy checks
-
-1. Open `https://aradhyanextgenlabs.online` and verify pages load.
-2. Open browser devtools Network tab and confirm API calls go to `https://aradhyanextgenlabs.online/api/...`.
-3. Verify backend health from server side:
-   ```bash
-   curl -I http://127.0.0.1:5000/
-   pm2 status
-   ```
-
-
-## If Vite is set up, how does Express run?
-
-Vite build/deploy runs only the frontend static files (`dist/`).
-The Express API runs as a separate process on the VPS.
-
-Flow:
-1. Browser loads frontend from Hostinger/Nginx (`/`).
-2. Frontend calls `https://aradhyanextgenlabs.online/api/...` using `VITE_API_BASE_URL`.
-3. Nginx forwards `/api/*` to Express at `http://127.0.0.1:5000`.
-4. PM2 keeps Express alive and restarts it on reboot/crash.
-
-Commands on VPS:
-```bash
-cd /var/www/smilecare-portal/server
-npm ci
-pm2 start index.js --name smilecare-api
-pm2 save
-pm2 startup
-```
-
-Nginx route needed:
-```nginx
-location /api/ {
-  proxy_pass http://127.0.0.1:5000/api/;
-}
-```
-
-So: **Vite != backend runtime**. Vite serves frontend; PM2+Node runs Express.
+If API routes still return 404, check Hostinger runtime logs for startup errors.

@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const mysql = require('mysql2/promise');
 
 const toInt = (value, fallback) => {
@@ -87,6 +88,44 @@ const initializeDatabase = async () => {
         phone VARCHAR(30) NULL,
         createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
+    `);
+
+    const defaultAdminPasswordHash = bcrypt.hashSync('admin123', 10);
+
+    await pool.query(
+      `INSERT IGNORE INTO admins (name, email, password) VALUES (?, ?, ?)`,
+      ['Gouravi Admin', 'admin@smilecare.in', defaultAdminPasswordHash]
+    );
+
+    await pool.query(`
+      INSERT INTO patients (name, email, phone)
+      SELECT * FROM (
+        SELECT 'Rahul Mehta' AS name, 'rahul@example.com' AS email, '+91 9876511111' AS phone
+        UNION ALL SELECT 'Sneha Patel', 'sneha@example.com', '+91 9876522222'
+      ) AS seed
+      WHERE NOT EXISTS (SELECT 1 FROM patients LIMIT 1)
+    `);
+
+    await pool.query(`
+      INSERT INTO appointments (id, patientName, patientPhone, patientEmail, doctorId, doctorName, date, time, timeSlot, treatmentType, status, notes, reminderSent)
+      SELECT * FROM (
+        SELECT
+          'A-DEMO001' AS id,
+          'Rahul Mehta' AS patientName,
+          '+91 9876511111' AS patientPhone,
+          'rahul@example.com' AS patientEmail,
+          'anita' AS doctorId,
+          'Dr. Anita Sharma' AS doctorName,
+          DATE_FORMAT(CURDATE() + INTERVAL 1 DAY, '%Y-%m-%d') AS date,
+          '10:00' AS time,
+          '10:00 AM' AS timeSlot,
+          'General Checkup' AS treatmentType,
+          'Scheduled' AS status,
+          'Demo seed appointment' AS notes,
+          0 AS reminderSent
+      ) AS seed_appt
+      WHERE EXISTS (SELECT 1 FROM doctors WHERE id = 'anita')
+        AND NOT EXISTS (SELECT 1 FROM appointments WHERE id = 'A-DEMO001')
     `);
 
     console.log('db.status: Required tables are ready (admins, doctors, appointments, patients)');

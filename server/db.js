@@ -86,6 +86,33 @@ db.exec(`
   );
 `);
 
+// Seed minimal baseline data (idempotent)
+try {
+  const bcrypt = require('bcryptjs');
+  const adminHash = bcrypt.hashSync('admin123', 10);
+
+  db.prepare(`
+    INSERT OR IGNORE INTO doctors (id, name, specialization, qualification, experience, image, workingHoursStart, workingHoursEnd, slotDuration)
+    VALUES
+      ('priya', 'Dr. Priya Sharma', 'General Dentistry', 'BDS', '8 years', '', '09:00', '17:00', 30),
+      ('rajesh', 'Dr. Rajesh Kumar', 'Orthodontics', 'MDS', '10 years', '', '09:00', '17:00', 30)
+  `).run();
+
+  db.prepare(`
+    INSERT OR IGNORE INTO admins (email, name, password)
+    VALUES ('admin@smilecare.in', 'Gouravi Admin', ?)
+  `).run(adminHash);
+
+  db.prepare(`
+    INSERT OR IGNORE INTO patients (id, name, email, phone, status, registeredDate)
+    VALUES
+      ('P-1001', 'Rahul Mehta', 'rahul@example.com', '+91 9876511111', 'Active', date('now')),
+      ('P-1002', 'Sneha Patel', 'sneha@example.com', '+91 9876522222', 'Active', date('now'))
+  `).run();
+} catch (error) {
+  console.error('Seed baseline data failed:', error.message);
+}
+
 // Migration: Check and add missing columns to appointments table
 try {
   const tableInfo = db.prepare("PRAGMA table_info(appointments)").all();
