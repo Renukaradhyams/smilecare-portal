@@ -16,7 +16,7 @@ Use these settings when deploying this repository as a **Node.js web app** so Ex
 | Entry file | `server.js` |
 | Start command | `npm start` |
 
-> `server.js` boots the backend (`server/server.js`) so Hostinger can use `server.js` as Node entry file.
+> `server.js` boots the backend (`server/index.js`) so Hostinger can use `server.js` as Node entry file.
 
 ## Required environment variables
 
