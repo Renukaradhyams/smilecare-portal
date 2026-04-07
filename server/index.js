@@ -39,11 +39,11 @@ const buildRootSearchList = () => {
 
 const collectIndexCandidates = (rootDir) => {
   const directCandidates = [
-    path.resolve(rootDir, 'index.html'),
-    path.resolve(rootDir, 'index.htm'),
     path.resolve(rootDir, 'dist/index.html'),
     path.resolve(rootDir, 'dist/index.htm'),
     path.resolve(rootDir, 'build/index.html'),
+    path.resolve(rootDir, 'index.html'),
+    path.resolve(rootDir, 'index.htm'),
     path.resolve(rootDir, 'public_html/index.html'),
     path.resolve(rootDir, 'public_html/index.htm'),
     path.resolve(rootDir, 'public_html/dist/index.html'),
@@ -73,11 +73,22 @@ const collectIndexCandidates = (rootDir) => {
   return [...directCandidates, ...scanCandidates];
 };
 
+const isSourceViteIndex = (indexPath) => {
+  try {
+    const indexContent = fs.readFileSync(indexPath, 'utf8');
+    return /<script[^>]+type=["']module["'][^>]+src=["']\/src\/main\.(tsx?|jsx?)["']/i.test(indexContent);
+  } catch {
+    return false;
+  }
+};
+
 const resolveSpaAssets = () => {
   const roots = buildRootSearchList();
   const spaIndexCandidates = roots.flatMap((rootDir) => collectIndexCandidates(rootDir));
   const dedupedCandidates = [...new Set(spaIndexCandidates)];
-  const spaIndexPath = dedupedCandidates.find((candidate) => fs.existsSync(candidate));
+  const existingCandidates = dedupedCandidates.filter((candidate) => fs.existsSync(candidate));
+  const builtCandidates = existingCandidates.filter((candidate) => !isSourceViteIndex(candidate));
+  const spaIndexPath = builtCandidates[0] || null;
 
   return {
     spaIndexCandidates: dedupedCandidates,
