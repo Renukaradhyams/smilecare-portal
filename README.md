@@ -1,73 +1,63 @@
-# Welcome to your Lovable project
+# SmileCare Portal
 
-## Project info
+## Deployment entry/root files
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+For Hostinger deployment, use these as the main entry points:
 
-## How can I edit this code?
+- Frontend app root: `index.html` (Vite build output generated to `dist/`).
+- Frontend runtime entry: `src/main.tsx`.
+- Frontend route/app entry: `src/App.tsx`.
+- Backend runtime entry: `server/index.js`.
+- Backend DB/bootstrap entry: `server/db.js`.
+- Deployment configuration guide: `HOSTINGER_DEPLOYMENT.md`.
+- Environment templates:
+  - Frontend: `.env.example`
+  - Backend: `server/.env.example`
 
-There are several ways of editing your application.
+## Features included in this project
 
-**Use Lovable**
+### Public website
+- Home, About, Services, Doctors, Appointment, Contact, Gallery, Testimonials, FAQ, Blog pages.
+- Appointment booking flow with doctor/date/time-slot selection.
+- Appointment tracking endpoint support.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+### Multi-role portals
+- **Admin portal**: login, dashboard stats, appointments management, patient list/profile, doctor management, reports, settings.
+- **Doctor portal**: login, dashboard, schedule view, patient list, treatment notes, dental chart, patient timeline.
+- **Staff portal**: login, dashboard, appointment scheduler, visit status, patient list/add patient.
+- **Patient portal**: login and dashboard.
+- **Pharmacist portal**: login, dashboard, medicines, prescriptions, stock.
 
-Changes made via Lovable will be committed automatically to this repo.
+### Backend (Express + SQLite)
+- JWT-based admin authentication.
+- CRUD for patients, appointments, medical history, dental chart.
+- Available-slot lookup and booking conflict check.
+- Automated reminder email cron job.
+- Nodemailer SMTP integration (Hostinger SMTP ready).
+- CORS allow-list via `CORS_ORIGIN` environment variable.
 
-**Use your preferred IDE**
+### UI/UX and platform
+- React + TypeScript + Vite + Tailwind + shadcn/ui.
+- Route/page transitions and route progress bar.
+- Toast notifications.
+- Theme toggle support.
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Local development
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+# Frontend
+npm install
 npm run dev
+
+# Backend (new terminal)
+cd server
+npm install
+npm start
 ```
 
-**Edit a file directly in GitHub**
+## Production deployment (Hostinger)
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Follow the complete step-by-step guide here:
 
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+- `HOSTINGER_DEPLOYMENT.md`
+- `HOSTINGER_BUILD_SETTINGS.md` (exact GitHub import build settings to use in Hostinger panel)
