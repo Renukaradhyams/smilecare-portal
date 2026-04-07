@@ -38,7 +38,7 @@ Inside your project server folder:
 
 ```bash
 cd /var/www/smilecare-portal/server
-cp .env.example .env
+cp .env.hostinger.template .env
 ```
 
 Update `.env` for MySQL backend (`server.js`):
@@ -52,6 +52,26 @@ DB_PASSWORD=YOUR_STRONG_PASSWORD
 DB_NAME=u510366842_smilecare
 DB_CONNECTION_LIMIT=10
 ```
+
+
+### Your assigned Hostinger values (mapping)
+
+Based on your provided details:
+- DB prefix: `u510366842_`
+- Database suffix: `smilecare`
+- Username suffix: `smilecare_user`
+
+Use these full values in `.env`:
+
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=u510366842_smilecare
+DB_USER=u510366842_smilecare_user
+DB_PASSWORD=YOUR_DATABASE_PASSWORD
+```
+
+> Keep the actual password only on the server `.env` file. Do not commit secrets to Git.
 
 ## 4) Create `patients` table (first time only)
 
@@ -162,3 +182,36 @@ If `/api/test-db` fails:
 - `GET /test-db` - shortcut redirect to `/api/test-db`
 - `GET /api/patients` - fetches all rows from `patients` table
 - `POST /api/admin/login` - admin auth endpoint (returns JWT + admin profile)
+
+
+## Quick checklist after creating `.env`
+
+Run these in order on VPS:
+
+```bash
+cd /var/www/smilecare-portal/server
+npm install
+npm run start:mysql
+```
+
+Then verify:
+
+```bash
+curl -sS http://127.0.0.1:5000/api/test-db
+curl -sS http://127.0.0.1:5000/api/patients
+```
+
+If OK, run with PM2:
+
+```bash
+pm2 start server.js --name smilecare-api
+pm2 save
+pm2 startup
+pm2 status
+```
+
+Then test via domain:
+- `https://aradhyanextgenlabs.online/api/test-db`
+- `https://aradhyanextgenlabs.online/api/patients`
+- `https://aradhyanextgenlabs.online/admin/login`
+

@@ -12,11 +12,18 @@ Use these settings for repository **smilecare-portal** when deploying the fronte
 | Branch | `main` |
 | Node version | `22.x` (frontend build). `20.x` is also safe if available. |
 | Root directory | `./` |
-| Build command | `npm ci && npm run build` |
+| Build command | `npm run build:ci` |
 | Output directory | `dist` |
-| Install command | `npm ci` |
+| Install command | `npm ci --include=dev` |
 
 ## Environment variables to add
+
+Also set:
+
+```env
+NPM_CONFIG_PRODUCTION=false
+```
+
 
 Add this in the Hostinger dashboard (Project → Environment Variables):
 
