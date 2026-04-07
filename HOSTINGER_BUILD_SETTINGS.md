@@ -33,6 +33,8 @@ VITE_API_BASE_URL=https://aradhyanextgenlabs.online/api
 
 Without this variable, frontend requests may go to localhost in production.
 
+Build note: `vite.config.ts` imports `@vitejs/plugin-react-swc`, so build environments must install build-time packages (do not omit dev/build deps).
+
 ## Important architecture note
 
 This GitHub/Vite deploy setting publishes only the **frontend**.
