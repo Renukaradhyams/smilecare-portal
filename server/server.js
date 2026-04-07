@@ -1,5 +1,6 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const cors = require('cors');
 const dotenv = require('dotenv');
 dotenv.config();
@@ -9,6 +10,13 @@ const authRoutes = require('./routes/authRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 const { initializeDatabase, testDatabaseConnection, pool } = require('./config/db');
 
+const SPA_INDEX_CANDIDATES = [
+  path.resolve(__dirname, '../dist/index.html'),
+  path.resolve(process.cwd(), 'dist/index.html'),
+];
+const SPA_INDEX_PATH = SPA_INDEX_CANDIDATES.find((candidate) => fs.existsSync(candidate));
+const SPA_STATIC_DIR = SPA_INDEX_PATH ? path.dirname(SPA_INDEX_PATH) : null;
+
 const app = express();
 const PORT = parseInt(process.env.PORT || '5000', 10);
 
@@ -16,7 +24,9 @@ app.use(cors());
 app.use(express.json());
 
 // Serve static files from the Vite build directory
-app.use(express.static(path.join(__dirname, '../dist')));
+if (SPA_STATIC_DIR) {
+  app.use(express.static(SPA_STATIC_DIR));
+}
 
 app.get('/api', (req, res) => {
   res.json({ message: 'SmileCare API (MySQL) is running', version: '1.0.0' });
@@ -68,10 +78,14 @@ app.use((err, _req, res, _next) => {
 // All other GET requests not handled before will return the React app
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
-    res.sendFile(path.resolve(__dirname, '../dist/index.html'));
-  } else {
-    next();
+    if (!SPA_INDEX_PATH) {
+      return res.status(503).send('Frontend build not found. Run npm run build and redeploy.');
+    }
+
+    return res.sendFile(SPA_INDEX_PATH);
   }
+
+  return next();
 });
 
 const startServer = async () => {
