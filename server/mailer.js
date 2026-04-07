@@ -3,23 +3,49 @@ const dotenv = require('dotenv');
 
 dotenv.config();
 
+const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
+const smtpSecure = process.env.SMTP_SECURE
+  ? process.env.SMTP_SECURE === 'true'
+  : smtpPort === 465;
+
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST || 'smtp.hostinger.com',
-  port: parseInt(process.env.SMTP_PORT || '465'),
-  secure: true, // Use SSL/TLS
+  port: smtpPort,
+  secure: smtpSecure,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
   },
+  tls: {
+    minVersion: 'TLSv1.2',
+  },
 });
+
+if (process.env.SMTP_USER && process.env.SMTP_PASS) {
+  transporter.verify((error) => {
+    if (error) {
+      console.error('smtp.error: transport verification failed:', error.message);
+    } else {
+      console.log(`smtp.status: ready (${process.env.SMTP_HOST}:${smtpPort}, secure=${smtpSecure})`);
+    }
+  });
+}
 
 const sendConfirmationEmail = async (appointment) => {
   if (!process.env.SMTP_USER) {
     console.warn('SMTP_USER not configured. Skipping email.');
     return;
   }
+  if (!process.env.SMTP_PASS) {
+    console.warn('SMTP_PASS not configured. Skipping email.');
+    return;
+  }
 
   const { patientName, patientEmail, doctorName, date, timeSlot, treatmentType } = appointment;
+  if (!patientEmail) {
+    console.warn('Confirmation email skipped: patientEmail is missing.');
+    return;
+  }
 
   const mailOptions = {
     from: process.env.SMTP_FROM || `"SmileCare Portal" <${process.env.SMTP_USER}>`,
@@ -66,7 +92,7 @@ const sendConfirmationEmail = async (appointment) => {
     console.log('Message sent: %s', info.messageId);
     return info;
   } catch (error) {
-    console.error('Error sending email:', error);
+    console.error('smtp.error: failed to send confirmation email:', error.message);
     throw error;
   }
 };
