@@ -46,7 +46,7 @@ const requestJson = async (path: string, options?: RequestInit) => {
       const data = await parseResponseBody(res);
 
       if (!res.ok) {
-        if (apiBases.length > 1 && res.status === 404 && data === null) {
+        if (apiBases.length > 1 && res.status === 404 && baseUrl !== apiBases[apiBases.length - 1]) {
           lastError = new Error(`API route not found at ${url}`);
           continue;
         }
