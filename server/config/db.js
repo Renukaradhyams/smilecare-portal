@@ -26,6 +26,21 @@ const pool = mysql.createPool({
   keepAliveInitialDelay: 0,
 });
 
+
+const ensureColumn = async (tableName, columnName, definition) => {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS count
+     FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+    [tableName, columnName]
+  );
+
+  if (!rows[0]?.count) {
+    await pool.query(`ALTER TABLE ${tableName} ADD COLUMN ${columnName} ${definition}`);
+    console.log(`db.migration: Added missing column ${tableName}.${columnName}`);
+  }
+};
+
 const initializeDatabase = async () => {
   try {
     await pool.query(`
@@ -72,6 +87,14 @@ const initializeDatabase = async () => {
         createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+
+    await ensureColumn('appointments', 'time', "VARCHAR(20) NOT NULL DEFAULT ''");
+    await ensureColumn('appointments', 'timeSlot', "VARCHAR(20) NOT NULL DEFAULT ''");
+    await ensureColumn('appointments', 'status', "VARCHAR(40) DEFAULT 'Scheduled'");
+    await ensureColumn('appointments', 'notes', 'TEXT NULL');
+    await ensureColumn('appointments', 'reminderSent', 'TINYINT DEFAULT 0');
+    await ensureColumn('appointments', 'createdAt', 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP');
 
     await pool.query(`
       INSERT IGNORE INTO doctors (id, name, specialization, qualification, experience, workingHoursStart, workingHoursEnd, slotDuration)
