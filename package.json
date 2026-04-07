@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "start": "npm --prefix server run start:mysql",
+    "start": "node server.js",
     "server": "npm --prefix server run start:sqlite",
     "server:mysql": "npm --prefix server run start:mysql",
     "seed": "node server/seed.js",

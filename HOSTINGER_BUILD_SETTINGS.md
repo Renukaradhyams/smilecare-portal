@@ -12,9 +12,11 @@ Use these settings when deploying this repository as a **Node.js web app** so Ex
 | Root directory | `./` |
 | Install command | `npm ci --include=dev --legacy-peer-deps` |
 | Build command | `npm run build` |
+| Output directory | `dist` |
+| Entry file | `server.js` |
 | Start command | `npm start` |
 
-> `npm start` is configured to run the backend from `server/` with MySQL mode.
+> `server.js` boots the backend (`server/server.js`) so Hostinger can use `server.js` as Node entry file.
 
 ## Required environment variables
 
