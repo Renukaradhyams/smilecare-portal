@@ -89,8 +89,15 @@ const initializeDatabase = async () => {
     `);
 
 
+    await ensureColumn('appointments', 'patientName', "VARCHAR(120) NOT NULL DEFAULT ''");
+    await ensureColumn('appointments', 'patientPhone', 'VARCHAR(30) NULL');
+    await ensureColumn('appointments', 'patientEmail', 'VARCHAR(190) NULL');
+    await ensureColumn('appointments', 'doctorId', "VARCHAR(50) NOT NULL DEFAULT ''");
+    await ensureColumn('appointments', 'doctorName', "VARCHAR(120) NOT NULL DEFAULT ''");
+    await ensureColumn('appointments', 'date', "VARCHAR(20) NOT NULL DEFAULT ''");
     await ensureColumn('appointments', 'time', "VARCHAR(20) NOT NULL DEFAULT ''");
     await ensureColumn('appointments', 'timeSlot', "VARCHAR(20) NOT NULL DEFAULT ''");
+    await ensureColumn('appointments', 'treatmentType', "VARCHAR(190) NOT NULL DEFAULT ''");
     await ensureColumn('appointments', 'status', "VARCHAR(40) DEFAULT 'Scheduled'");
     await ensureColumn('appointments', 'notes', 'TEXT NULL');
     await ensureColumn('appointments', 'reminderSent', 'TINYINT DEFAULT 0');

@@ -142,7 +142,10 @@ const createAppointment = async (req, res) => {
     });
   } catch (error) {
     console.error('public.error: failed to create appointment:', error.message, '| code:', error.code);
-    return res.status(500).json({ message: 'Failed to create appointment' });
+    return res.status(500).json({
+      message: 'Failed to create appointment',
+      errorCode: error.code || 'UNKNOWN_DB_ERROR',
+    });
   }
 };
 
