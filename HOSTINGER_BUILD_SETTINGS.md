@@ -14,7 +14,7 @@ Use these settings for repository **smilecare-portal** when deploying the fronte
 | Root directory | `./` |
 | Build command | `npm run build:ci` |
 | Output directory | `dist` |
-| Install command | `npm ci --include=dev` |
+| Install command | `npm ci --include=dev --legacy-peer-deps` |
 
 ## Environment variables to add
 
@@ -22,6 +22,7 @@ Also set:
 
 ```env
 NPM_CONFIG_PRODUCTION=false
+NPM_CONFIG_LEGACY_PEER_DEPS=true
 ```
 
 
