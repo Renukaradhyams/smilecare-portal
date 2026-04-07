@@ -10,22 +10,23 @@ const authRoutes = require('./routes/authRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 const { initializeDatabase, testDatabaseConnection, pool } = require('./config/db');
 
-const APP_ROOT = path.resolve(process.cwd());
+const APP_ROOT = path.resolve();
+const FRONTEND_PATH = process.env.FRONTEND_DIST_DIR
+  ? path.resolve(process.env.FRONTEND_DIST_DIR)
+  : path.join(APP_ROOT, 'dist');
+
 const FRONTEND_DIST_CANDIDATES = [...new Set([
-  path.join(APP_ROOT, 'dist'),
+  FRONTEND_PATH,
   path.join(__dirname, '../dist'),
   path.join(__dirname, 'dist'),
 ])];
 
-const ENV_FRONTEND_DIST_DIR = process.env.FRONTEND_DIST_DIR
-  ? path.resolve(process.cwd(), process.env.FRONTEND_DIST_DIR)
-  : null;
-
-const FRONTEND_DIST_DIR = [ENV_FRONTEND_DIST_DIR, ...FRONTEND_DIST_CANDIDATES].filter(Boolean).find((dirPath) =>
+const FRONTEND_DIST_DIR = FRONTEND_DIST_CANDIDATES.find((dirPath) =>
   fs.existsSync(path.join(dirPath, 'index.html'))
 );
 const FRONTEND_INDEX_PATH = FRONTEND_DIST_DIR ? path.join(FRONTEND_DIST_DIR, 'index.html') : null;
-console.log('Looking for frontend at:', path.join(APP_ROOT, 'dist'));
+console.log('Checking frontend path:', FRONTEND_PATH);
+console.log('Frontend exists:', fs.existsSync(FRONTEND_PATH));
 console.log('Frontend candidates:', FRONTEND_DIST_CANDIDATES.join(', '));
 
 const app = express();
@@ -88,16 +89,20 @@ app.use((err, _req, res, _next) => {
 if (FRONTEND_DIST_DIR) {
   app.use(express.static(FRONTEND_DIST_DIR));
 } else {
-  console.error(`spa.error: Frontend build not found. Expected index.html in one of: ${FRONTEND_DIST_CANDIDATES.join(', ')}`);
+  console.error('Frontend build missing. Please run npm run build and upload dist folder');
+  console.error(`spa.error: Frontend index.html not found in: ${FRONTEND_DIST_CANDIDATES.join(', ')}`);
 }
 
-app.get(/^(?!\/api).*/, (_req, res) => {
+app.get(/^(?!\/api).*/, (req, res) => {
   if (!FRONTEND_INDEX_PATH) {
-    return res.status(503).json({
-      error: 'Frontend build not found',
-      message: 'Frontend build missing. Please run npm run build and upload dist folder.',
-      expected: FRONTEND_DIST_CANDIDATES,
-    });
+    if (req.accepts('json')) {
+      return res.status(503).json({
+        error: 'Frontend build not found',
+        message: 'Frontend build missing. Please run npm run build and upload dist folder.',
+        expected: FRONTEND_DIST_CANDIDATES,
+      });
+    }
+    return res.status(503).send('Frontend build missing. Run npm run build and upload dist folder');
   }
   return res.sendFile(FRONTEND_INDEX_PATH);
 });
