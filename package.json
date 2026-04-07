@@ -11,11 +11,12 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "start": "node server.js",
-    "server": "node server/index.js",
-    "server:mysql": "node server/server.js",
+    "start": "npm --prefix server run start:mysql",
+    "server": "npm --prefix server run start:sqlite",
+    "server:mysql": "npm --prefix server run start:mysql",
     "seed": "node server/seed.js",
-    "build:ci": "npm ci --include=dev --legacy-peer-deps && npm run build"
+    "build:ci": "npm ci --include=dev --legacy-peer-deps && npm run build",
+    "postinstall": "npm --prefix server ci --omit=dev"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
