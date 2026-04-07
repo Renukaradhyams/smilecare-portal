@@ -164,6 +164,7 @@ sudo systemctl reload nginx
   - `https://aradhyanextgenlabs.online/test-db` (shortcut redirect)
 - Patients endpoint:
   - `https://aradhyanextgenlabs.online/api/patients`
+- `https://aradhyanextgenlabs.online/api/db-status` (shows current DB/user + tables)
 
 If `/api/test-db` fails:
 1. Re-check `DB_HOST`, `DB_USER`, `DB_NAME`, `DB_PASSWORD`.
@@ -184,7 +185,11 @@ If `/api/test-db` fails:
 
 - `GET /api/test-db` - verifies DB connection
 - `GET /test-db` - shortcut redirect to `/api/test-db`
+- `GET /api/doctors` - returns doctors list
+- `GET /api/available-slots?date=YYYY-MM-DD&doctorId=<id>` - slot availability
+- `POST /api/appointments` - book an appointment
 - `GET /api/patients` - fetches all rows from `patients` table
+- `GET /api/db-status` - shows MySQL current database and tables visible to this user
 - `POST /api/admin/login` - admin auth endpoint (returns JWT + admin profile)
 
 
@@ -217,6 +222,7 @@ pm2 status
 Then test via domain:
 - `https://aradhyanextgenlabs.online/api/test-db`
 - `https://aradhyanextgenlabs.online/api/patients`
+- `https://aradhyanextgenlabs.online/api/db-status` (shows current DB/user + tables)
 - `https://aradhyanextgenlabs.online/admin/login`
 
 
@@ -241,3 +247,9 @@ You must see log:
 
 If log shows SQLite or no mysql runtime line, wrong script is still running.
 
+
+
+If `/api/db-status` shows `tableCount: 0` after startup, then one of these is true:
+1. wrong `DB_NAME` in `.env`,
+2. wrong MySQL user connected,
+3. MySQL user lacks `CREATE` privilege on that database.

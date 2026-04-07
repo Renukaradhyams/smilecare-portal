@@ -5,6 +5,7 @@ dotenv.config();
 
 const patientRoutes = require('./routes/patientRoutes');
 const authRoutes = require('./routes/authRoutes');
+const publicRoutes = require('./routes/publicRoutes');
 const { initializeDatabase, testDatabaseConnection, pool } = require('./config/db');
 
 const app = express();
@@ -25,6 +26,25 @@ app.get('/api/test-db', async (_req, res) => {
 
 app.get('/test-db', (_req, res) => res.redirect('/api/test-db'));
 
+
+app.get('/api/db-status', async (_req, res) => {
+  try {
+    const [[dbInfo]] = await pool.query('SELECT DATABASE() AS currentDatabase, USER() AS currentUser');
+    const [tables] = await pool.query('SHOW TABLES');
+
+    res.json({
+      success: true,
+      dbInfo,
+      tableCount: tables.length,
+      tables,
+    });
+  } catch (error) {
+    console.error('api.error: /api/db-status failed:', error.message);
+    res.status(500).json({ success: false, message: 'Failed to fetch DB status', error: error.message });
+  }
+});
+
+app.use('/api', publicRoutes);
 app.use('/api', authRoutes);
 app.use('/api', patientRoutes);
 
