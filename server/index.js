@@ -92,6 +92,19 @@ const refreshSpaAssets = () => {
   ({ spaIndexCandidates: SPA_INDEX_CANDIDATES, spaIndexPath: SPA_INDEX_PATH, spaStaticDir: SPA_STATIC_DIR } = resolveSpaAssets());
 };
 
+const getStaticDirCandidates = () => {
+  if (!SPA_STATIC_DIR) return [];
+
+  const candidates = [
+    SPA_STATIC_DIR,
+    path.resolve(SPA_STATIC_DIR, 'dist'),
+    path.resolve(SPA_STATIC_DIR, '../dist'),
+  ];
+
+  return [...new Set(candidates)].filter((dirPath) => fs.existsSync(dirPath));
+};
+
+
 if (!SPA_INDEX_PATH && process.env.AUTO_BUILD_FRONTEND === '1') {
   try {
     console.warn('spa.warn: index.html not found. Attempting to build frontend automatically...');
@@ -118,9 +131,10 @@ const corsOrigin = process.env.CORS_ORIGIN || '*';
 app.use(cors({ origin: corsOrigin === '*' ? '*' : corsOrigin.split(',').map((origin) => origin.trim()) }));
 app.use(bodyParser.json());
 
-// Serve static files from the detected frontend build directory (if available at startup)
-if (SPA_STATIC_DIR) {
-  app.use(express.static(SPA_STATIC_DIR));
+// Serve static files from detected frontend directories (if available at startup)
+for (const staticDir of getStaticDirCandidates()) {
+  app.use(express.static(staticDir));
+  app.use('/assets', express.static(path.resolve(staticDir, 'assets')));
 }
 
 app.get('/api', (req, res) => {
@@ -367,6 +381,10 @@ app.use('/api', (_req, res) => {
 // All other GET requests not handled before will return the React app
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    if (path.extname(req.path)) {
+      return next();
+    }
+
     if (!SPA_INDEX_PATH) {
       refreshSpaAssets();
     }
