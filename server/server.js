@@ -10,30 +10,14 @@ const authRoutes = require('./routes/authRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 const { initializeDatabase, testDatabaseConnection, pool } = require('./config/db');
 
-const FRONTEND_DIST_CANDIDATES = [...new Set([
-  path.resolve(process.cwd(), 'dist'),
-  path.resolve(process.cwd(), 'build'),
-  path.resolve(process.cwd(), 'public_html/dist'),
-  path.resolve(process.cwd(), '../public_html/dist'),
-  path.resolve(process.cwd(), '../public_html'),
-  path.resolve(__dirname, '../dist'),
-  path.resolve(__dirname, '../build'),
-  path.resolve(__dirname, '../public_html/dist'),
-  path.resolve(__dirname, '../../public_html/dist'),
-  path.resolve(__dirname, '../../public_html'),
-  path.resolve(__dirname, 'dist'),
-])];
+const APP_ROOT = path.resolve();
+const FRONTEND_PATH = path.join(APP_ROOT, 'dist');
+const FRONTEND_INDEX_PATH = path.join(FRONTEND_PATH, 'index.html');
+const FRONTEND_INDEX_EXISTS = fs.existsSync(FRONTEND_INDEX_PATH);
 
-const ENV_FRONTEND_DIST_DIR = process.env.FRONTEND_DIST_DIR
-  ? path.resolve(process.cwd(), process.env.FRONTEND_DIST_DIR)
-  : null;
-
-const FRONTEND_DIST_DIR = [ENV_FRONTEND_DIST_DIR, ...FRONTEND_DIST_CANDIDATES].filter(Boolean).find((dirPath) =>
-  fs.existsSync(path.join(dirPath, 'index.html'))
-);
-const FRONTEND_INDEX_PATH = FRONTEND_DIST_DIR ? path.join(FRONTEND_DIST_DIR, 'index.html') : null;
-console.log('Looking for dist at:', __dirname);
-console.log('Frontend candidates:', FRONTEND_DIST_CANDIDATES.join(', '));
+console.log('App root:', APP_ROOT);
+console.log('Frontend path:', FRONTEND_PATH);
+console.log('Index exists:', FRONTEND_INDEX_EXISTS);
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '5000', 10);
@@ -58,7 +42,7 @@ app.get('/api/test-db', async (_req, res) => {
 app.get('/test-db', (_req, res) => res.redirect('/api/test-db'));
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'OK', message: 'Backend is running' });
+  res.json({ status: 'OK', message: 'Backend running' });
 });
 
 
@@ -92,15 +76,22 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ success: false, message: 'Internal server error' });
 });
 
-if (FRONTEND_DIST_DIR) {
-  app.use(express.static(FRONTEND_DIST_DIR));
+if (FRONTEND_INDEX_EXISTS) {
+  app.use(express.static(FRONTEND_PATH));
 } else {
-  console.error(`spa.error: Frontend build not found. Expected index.html in one of: ${FRONTEND_DIST_CANDIDATES.join(', ')}`);
+  console.error('Frontend build missing. Please run npm run build and upload dist folder');
+  console.error(`spa.error: Frontend index.html not found at: ${FRONTEND_INDEX_PATH}`);
 }
 
-app.get(/^(?!\/api).*/, (_req, res) => {
-  if (!FRONTEND_INDEX_PATH) {
-    return res.status(503).send('Frontend build missing - please run npm run build');
+app.get(/^(?!\/api).*/, (req, res) => {
+  if (!FRONTEND_INDEX_EXISTS) {
+    if (req.accepts('json')) {
+      return res.status(503).json({
+        error: 'Frontend build not found',
+        expected: [FRONTEND_PATH],
+      });
+    }
+    return res.status(503).send('Frontend missing at /nodejs/dist');
   }
   return res.sendFile(FRONTEND_INDEX_PATH);
 });
