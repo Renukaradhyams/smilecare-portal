@@ -1,5 +1,7 @@
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
+const { execSync } = require('child_process');
 const cors = require('cors');
 const dotenv = require('dotenv');
 dotenv.config();
@@ -9,14 +11,103 @@ const authRoutes = require('./routes/authRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 const { initializeDatabase, testDatabaseConnection, pool } = require('./config/db');
 
+const buildRootSearchList = () => {
+  const rootsToSearch = [];
+
+  let currentDir = process.cwd();
+  for (let i = 0; i < 8; i += 1) {
+    rootsToSearch.push(currentDir);
+    const parent = path.dirname(currentDir);
+    if (parent === currentDir) break;
+    currentDir = parent;
+  }
+
+  currentDir = __dirname;
+  for (let i = 0; i < 8; i += 1) {
+    rootsToSearch.push(currentDir);
+    const parent = path.dirname(currentDir);
+    if (parent === currentDir) break;
+    currentDir = parent;
+  }
+
+  return [...new Set(rootsToSearch)];
+};
+
+const collectIndexCandidates = (rootDir) => {
+  const directCandidates = [
+    path.resolve(rootDir, 'index.html'),
+    path.resolve(rootDir, 'index.htm'),
+    path.resolve(rootDir, 'dist/index.html'),
+    path.resolve(rootDir, 'dist/index.htm'),
+    path.resolve(rootDir, 'build/index.html'),
+    path.resolve(rootDir, 'public_html/index.html'),
+    path.resolve(rootDir, 'public_html/index.htm'),
+    path.resolve(rootDir, 'public_html/dist/index.html'),
+    path.resolve(rootDir, 'public_html/build/index.html'),
+  ];
+
+  const scanCandidates = [];
+  try {
+    const topEntries = fs.readdirSync(rootDir, { withFileTypes: true });
+    for (const entry of topEntries) {
+      if (!entry.isDirectory()) continue;
+      const dirName = entry.name.toLowerCase();
+      if (!['dist', 'build', 'public_html', 'public', 'www', 'htdocs', 'domains', 'nodejs'].includes(dirName)) continue;
+
+      const subDir = path.join(rootDir, entry.name);
+      scanCandidates.push(
+        path.join(subDir, 'index.html'),
+        path.join(subDir, 'index.htm'),
+        path.join(subDir, 'dist/index.html'),
+        path.join(subDir, 'build/index.html')
+      );
+    }
+  } catch {
+    // Ignore directories we cannot read.
+  }
+
+  return [...directCandidates, ...scanCandidates];
+};
+
+const resolveSpaAssets = () => {
+  const roots = buildRootSearchList();
+  const spaIndexCandidates = roots.flatMap((rootDir) => collectIndexCandidates(rootDir));
+  const dedupedCandidates = [...new Set(spaIndexCandidates)];
+  const spaIndexPath = dedupedCandidates.find((candidate) => fs.existsSync(candidate));
+
+  return {
+    spaIndexCandidates: dedupedCandidates,
+    spaIndexPath,
+    spaStaticDir: spaIndexPath ? path.dirname(spaIndexPath) : null,
+  };
+};
+
+let { spaIndexCandidates: SPA_INDEX_CANDIDATES, spaIndexPath: SPA_INDEX_PATH, spaStaticDir: SPA_STATIC_DIR } = resolveSpaAssets();
+
+const refreshSpaAssets = () => {
+  ({ spaIndexCandidates: SPA_INDEX_CANDIDATES, spaIndexPath: SPA_INDEX_PATH, spaStaticDir: SPA_STATIC_DIR } = resolveSpaAssets());
+};
+
+if (!SPA_INDEX_PATH && process.env.AUTO_BUILD_FRONTEND === '1') {
+  try {
+    console.warn('spa.warn: index.html not found. Attempting to build frontend automatically...');
+    execSync('npm run build', { cwd: path.resolve(__dirname, '..'), stdio: 'inherit' });
+    refreshSpaAssets();
+  } catch (error) {
+    console.error('spa.error: automatic frontend build failed:', error.message);
+  }
+}
+
 const app = express();
 const PORT = parseInt(process.env.PORT || '5000', 10);
 
 app.use(cors());
 app.use(express.json());
 
-// Serve static files from the Vite build directory
-app.use(express.static(path.join(__dirname, '../dist')));
+// Serve static files from the detected frontend build directory (if available at startup)
+if (SPA_STATIC_DIR) {
+  app.use(express.static(SPA_STATIC_DIR));
+}
 
 app.get('/api', (req, res) => {
   res.json({ message: 'SmileCare API (MySQL) is running', version: '1.0.0' });
@@ -68,10 +159,18 @@ app.use((err, _req, res, _next) => {
 // All other GET requests not handled before will return the React app
 app.use((req, res, next) => {
   if (req.method === 'GET' && !req.path.startsWith('/api')) {
-    res.sendFile(path.resolve(__dirname, '../dist/index.html'));
-  } else {
-    next();
+    if (!SPA_INDEX_PATH) {
+      refreshSpaAssets();
+    }
+
+    if (!SPA_INDEX_PATH) {
+      return res.status(503).send(`Frontend build not found. Attempted: ${SPA_INDEX_CANDIDATES.join(', ')}`);
+    }
+
+    return res.sendFile(SPA_INDEX_PATH);
   }
+
+  return next();
 });
 
 const startServer = async () => {

@@ -3,15 +3,16 @@ const dotenv = require('dotenv');
 
 dotenv.config();
 
+const smtpHost = process.env.SMTP_HOST || 'smtp.hostinger.com';
 const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
 const smtpSecure = process.env.SMTP_SECURE
   ? process.env.SMTP_SECURE === 'true'
   : smtpPort === 465;
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST || 'smtp.hostinger.com',
-  port: smtpPort,
-  secure: smtpSecure,
+const getTransportConfig = (port, secure) => ({
+  host: smtpHost,
+  port,
+  secure,
   auth: {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
@@ -19,17 +20,52 @@ const transporter = nodemailer.createTransport({
   tls: {
     minVersion: 'TLSv1.2',
   },
+  connectionTimeout: parseInt(process.env.SMTP_CONNECTION_TIMEOUT || '15000', 10),
+  greetingTimeout: parseInt(process.env.SMTP_GREETING_TIMEOUT || '15000', 10),
+  socketTimeout: parseInt(process.env.SMTP_SOCKET_TIMEOUT || '20000', 10),
 });
 
-if (process.env.SMTP_USER && process.env.SMTP_PASS) {
-  transporter.verify((error) => {
+const transportConfigs = [getTransportConfig(smtpPort, smtpSecure)];
+
+if (smtpPort === 465 && smtpSecure) {
+  transportConfigs.push(getTransportConfig(587, false));
+} else if (smtpPort === 587 && !smtpSecure) {
+  transportConfigs.push(getTransportConfig(465, true));
+}
+
+const transporters = transportConfigs.map((config) => nodemailer.createTransport(config));
+
+const verifyOnStartup = process.env.SMTP_VERIFY_ON_STARTUP === 'true';
+if (verifyOnStartup && process.env.SMTP_USER && process.env.SMTP_PASS) {
+  transporters[0].verify((error) => {
     if (error) {
       console.error('smtp.error: transport verification failed:', error.message);
     } else {
-      console.log(`smtp.status: ready (${process.env.SMTP_HOST}:${smtpPort}, secure=${smtpSecure})`);
+      console.log(`smtp.status: ready (${smtpHost}:${smtpPort}, secure=${smtpSecure})`);
     }
   });
 }
+
+const sendWithFallback = async (mailOptions) => {
+  let lastError = null;
+
+  for (let i = 0; i < transporters.length; i += 1) {
+    try {
+      const info = await transporters[i].sendMail(mailOptions);
+      if (i > 0) {
+        const fallbackCfg = transportConfigs[i];
+        console.warn(`smtp.warn: mail sent using fallback transporter ${fallbackCfg.host}:${fallbackCfg.port} secure=${fallbackCfg.secure}`);
+      }
+      return info;
+    } catch (error) {
+      lastError = error;
+      const cfg = transportConfigs[i];
+      console.error(`smtp.error: send failed via ${cfg.host}:${cfg.port} secure=${cfg.secure}:`, error.message);
+    }
+  }
+
+  throw lastError || new Error('SMTP send failed');
+};
 
 const formatDisplayDate = (dateValue) => {
   try {
@@ -107,7 +143,7 @@ const sendConfirmationEmail = async (appointment) => {
   };
 
   try {
-    const info = await transporter.sendMail(mailOptions);
+    const info = await sendWithFallback(mailOptions);
     console.log('Message sent: %s', info.messageId);
     return info;
   } catch (error) {
@@ -124,7 +160,7 @@ const sendClinicNotificationEmail = async (appointment) => {
   const niceDate = formatDisplayDate(date);
 
   try {
-    await transporter.sendMail({
+    await sendWithFallback({
       from: process.env.SMTP_FROM || `"SmileCare Portal" <${process.env.SMTP_USER}>`,
       to: toEmail,
       subject: `📌 New Appointment Booked (${id})`,
@@ -136,7 +172,7 @@ const sendClinicNotificationEmail = async (appointment) => {
 };
 
 const sendReminderEmail = async (appointment) => {
-  if (!process.env.SMTP_USER) return;
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
 
   const { patientName, patientEmail, doctorName, date, timeSlot } = appointment;
 
@@ -168,11 +204,11 @@ const sendReminderEmail = async (appointment) => {
   };
 
   try {
-    const info = await transporter.sendMail(mailOptions);
+    const info = await sendWithFallback(mailOptions);
     console.log('Reminder sent: %s', info.messageId);
     return info;
   } catch (error) {
-    console.error('Error sending reminder email:', error);
+    console.error('Error sending reminder email:', error.message);
   }
 };
 
