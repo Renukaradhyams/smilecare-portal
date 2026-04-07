@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const bcrypt = require('bcryptjs');
@@ -37,11 +38,12 @@ app.use(cors({
 }));
 app.use(bodyParser.json());
 
-app.get('/', (req, res) => {
+// Serve static files from the Vite build directory
+app.use(express.static(path.join(__dirname, '../dist')));
+
+app.get('/api', (req, res) => {
   res.json({ message: 'SmileCare API is running', version: '1.0.0' });
 });
-
-
 app.get('/api/test-db', (req, res) => {
   try {
     const row = db.prepare('SELECT 1 AS db_ok').get();
@@ -348,6 +350,15 @@ app.get('/api/patients/:id/full-history', verifyToken, (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// All other GET requests not handled before will return the React app
+app.use((req, res, next) => {
+  if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    res.sendFile(path.resolve(__dirname, '../dist/index.html'));
+  } else {
+    next();
   }
 });
 

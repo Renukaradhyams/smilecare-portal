@@ -80,6 +80,20 @@ pm2 status
 pm2 logs smilecare-api
 ```
 
+## 6) Seed the database (Optional)
+
+If you want to populate the database with initial doctors, patients, and an admin user:
+
+```bash
+cd /var/www/smilecare-portal
+npm run seed
+```
+
+Default Admin Credentials:
+- Email: `admin@smilecare.in`
+- Password: `admin123`
+
+
 ## 6) Nginx reverse proxy and static hosting
 
 Create `/etc/nginx/sites-available/aradhyanextgenlabs.online`:
