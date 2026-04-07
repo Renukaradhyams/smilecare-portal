@@ -1,18 +1,30 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'https://aradhyanextgenlabs.online/api';
+const configuredApiBaseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').trim();
+
+const normalizeBaseUrl = (url: string) => url.replace(/\/$/, '');
 
 const getCandidateApiBaseUrls = () => {
-  if (API_BASE_URL) return [API_BASE_URL.replace(/\/$/, '')];
+  const urls: string[] = [];
 
-  if (typeof window === 'undefined') return ['http://localhost:5000/api'];
-
-  const urls = [`${window.location.origin}/api`];
-
-  if (window.location.hostname.startsWith('www.')) {
-    const apexHost = window.location.hostname.replace(/^www\./, '');
-    urls.push(`${window.location.protocol}//${apexHost}/api`);
+  if (configuredApiBaseUrl) {
+    urls.push(configuredApiBaseUrl);
   }
 
-  return [...new Set(urls.map((url) => url.replace(/\/$/, '')))];
+  if (typeof window !== 'undefined') {
+    urls.push(`${window.location.origin}/api`);
+
+    if (window.location.hostname.startsWith('www.')) {
+      const apexHost = window.location.hostname.replace(/^www\./, '');
+      urls.push(`${window.location.protocol}//${apexHost}/api`);
+    }
+  } else {
+    urls.push('http://127.0.0.1:5000/api');
+  }
+
+  if (!configuredApiBaseUrl) {
+    urls.push('http://127.0.0.1:5000/api', 'http://localhost:5000/api');
+  }
+
+  return [...new Set(urls.map(normalizeBaseUrl))];
 };
 
 const getAuthHeaders = () => {
