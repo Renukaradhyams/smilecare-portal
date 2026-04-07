@@ -75,6 +75,10 @@ DB_PASSWORD=YOUR_DATABASE_PASSWORD
 
 ## 4) Create `patients` table (first time only)
 
+
+> Automatic setup: when you start `server.js`, it now auto-creates `admins` and `patients` tables if they do not exist.
+> You only need manual SQL if you want custom schema changes.
+
 Open **phpMyAdmin** from Hostinger and run:
 
 ```sql

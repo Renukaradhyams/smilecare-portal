@@ -25,6 +25,35 @@ const pool = mysql.createPool({
   keepAliveInitialDelay: 0,
 });
 
+const initializeDatabase = async () => {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS admins (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(120) NOT NULL,
+        email VARCHAR(190) UNIQUE NOT NULL,
+        password VARCHAR(255) NOT NULL,
+        createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS patients (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(120) NOT NULL,
+        email VARCHAR(190) NULL,
+        phone VARCHAR(30) NULL,
+        createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    console.log('db.status: Required tables are ready (admins, patients)');
+  } catch (error) {
+    console.error('db.error: Failed to initialize tables:', error.message);
+    throw error;
+  }
+};
+
 const testDatabaseConnection = async () => {
   let connection;
   try {
@@ -39,4 +68,4 @@ const testDatabaseConnection = async () => {
   }
 };
 
-module.exports = { pool, testDatabaseConnection };
+module.exports = { pool, initializeDatabase, testDatabaseConnection };

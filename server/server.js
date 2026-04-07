@@ -5,7 +5,7 @@ dotenv.config();
 
 const patientRoutes = require('./routes/patientRoutes');
 const authRoutes = require('./routes/authRoutes');
-const { testDatabaseConnection, pool } = require('./config/db');
+const { initializeDatabase, testDatabaseConnection, pool } = require('./config/db');
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '5000', 10);
@@ -40,6 +40,7 @@ app.use((err, _req, res, _next) => {
 const startServer = async () => {
   try {
     await testDatabaseConnection();
+    await initializeDatabase();
     app.listen(PORT, () => {
       console.log(`server.status: API server running on port ${PORT}`);
     });
