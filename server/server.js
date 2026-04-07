@@ -15,12 +15,16 @@ const resolveSpaAssets = () => {
   const spaIndexCandidates = [
     path.resolve(__dirname, '../dist/index.html'),
     path.resolve(process.cwd(), 'dist/index.html'),
+    path.resolve(process.cwd(), 'public_html/index.html'),
     path.resolve(process.cwd(), 'public_html/dist/index.html'),
+    path.resolve(__dirname, '../public_html/index.html'),
+    path.resolve(__dirname, '../../public_html/index.html'),
   ];
 
-  const spaIndexPath = spaIndexCandidates.find((candidate) => fs.existsSync(candidate));
+  const dedupedCandidates = [...new Set(spaIndexCandidates)];
+  const spaIndexPath = dedupedCandidates.find((candidate) => fs.existsSync(candidate));
   return {
-    spaIndexCandidates,
+    spaIndexCandidates: dedupedCandidates,
     spaIndexPath,
     spaStaticDir: spaIndexPath ? path.dirname(spaIndexPath) : null,
   };
