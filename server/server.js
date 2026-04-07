@@ -10,17 +10,38 @@ const authRoutes = require('./routes/authRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 const { initializeDatabase, testDatabaseConnection, pool } = require('./config/db');
 
-const FRONTEND_DIST_CANDIDATES = [
-  path.resolve(process.cwd(), 'dist'),
-  path.resolve(process.cwd(), 'build'),
-  path.resolve(process.cwd(), 'public_html/dist'),
-  path.resolve(__dirname, '../dist'),
-  path.resolve(__dirname, '../build'),
-  path.resolve(__dirname, '../public_html/dist'),
-  path.resolve(__dirname, 'dist'),
-];
+const buildFrontendCandidates = () => {
+  const roots = new Set([process.cwd(), __dirname]);
+  for (const baseRoot of [process.cwd(), __dirname]) {
+    let current = baseRoot;
+    for (let i = 0; i < 4; i += 1) {
+      const parent = path.dirname(current);
+      if (parent === current) break;
+      roots.add(parent);
+      current = parent;
+    }
+  }
 
-const FRONTEND_DIST_DIR = FRONTEND_DIST_CANDIDATES.find((dirPath) =>
+  const candidates = [];
+  for (const rootPath of roots) {
+    candidates.push(
+      path.resolve(rootPath, 'dist'),
+      path.resolve(rootPath, 'build'),
+      path.resolve(rootPath, 'public_html'),
+      path.resolve(rootPath, 'public_html/dist'),
+    );
+  }
+
+  return [...new Set(candidates)];
+};
+
+const FRONTEND_DIST_CANDIDATES = buildFrontendCandidates();
+
+const ENV_FRONTEND_DIST_DIR = process.env.FRONTEND_DIST_DIR
+  ? path.resolve(process.cwd(), process.env.FRONTEND_DIST_DIR)
+  : null;
+
+const FRONTEND_DIST_DIR = [ENV_FRONTEND_DIST_DIR, ...FRONTEND_DIST_CANDIDATES].filter(Boolean).find((dirPath) =>
   fs.existsSync(path.join(dirPath, 'index.html'))
 );
 const FRONTEND_INDEX_PATH = FRONTEND_DIST_DIR ? path.join(FRONTEND_DIST_DIR, 'index.html') : null;
