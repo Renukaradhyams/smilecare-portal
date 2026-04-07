@@ -15,7 +15,7 @@
     "server": "node server/index.js",
     "server:mysql": "node server/server.js",
     "seed": "node server/seed.js",
-    "build:ci": "npm ci --include=dev && npm run build"
+    "build:ci": "npm ci --include=dev --legacy-peer-deps && npm run build"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
