@@ -16,7 +16,7 @@
     "server:mysql": "npm --prefix server run start:mysql",
     "seed": "node server/seed.js",
     "build:ci": "npm ci --include=dev --legacy-peer-deps && npm run build",
-    "postinstall": "npm --prefix server ci --omit=dev"
+    "postinstall": "npm --prefix server install --omit=dev --legacy-peer-deps"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -48,7 +48,7 @@
     "@radix-ui/react-toggle-group": "^1.1.10",
     "@radix-ui/react-tooltip": "^1.2.7",
     "@tanstack/react-query": "^5.83.0",
-    "@vitejs/plugin-react-swc": "^3.11.0",
+    "@vitejs/plugin-react-swc": "^4.0.0",
     "autoprefixer": "^10.4.21",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
