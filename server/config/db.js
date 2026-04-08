@@ -8,24 +8,35 @@ const toInt = (value, fallback) => {
 
 const requiredEnvVars = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
 const missing = requiredEnvVars.filter((key) => !process.env[key]);
+const hasRequiredDbConfig = missing.length === 0;
 
-if (missing.length > 0) {
-  throw new Error(`Missing required DB environment variables: ${missing.join(', ')}`);
-}
+const dbConfigError = hasRequiredDbConfig
+  ? null
+  : new Error(`Missing required DB environment variables: ${missing.join(', ')}`);
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: toInt(process.env.DB_PORT, 3306),
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  waitForConnections: true,
-  connectionLimit: toInt(process.env.DB_CONNECTION_LIMIT, 10),
-  queueLimit: 0,
-  enableKeepAlive: true,
-  keepAliveInitialDelay: 0,
+const createUnavailablePool = () => ({
+  query: async () => {
+    throw dbConfigError;
+  },
+  getConnection: async () => {
+    throw dbConfigError;
+  },
 });
 
+const pool = hasRequiredDbConfig
+  ? mysql.createPool({
+      host: process.env.DB_HOST,
+      port: toInt(process.env.DB_PORT, 3306),
+      user: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME,
+      waitForConnections: true,
+      connectionLimit: toInt(process.env.DB_CONNECTION_LIMIT, 10),
+      queueLimit: 0,
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 0,
+    })
+  : createUnavailablePool();
 
 const ensureColumn = async (tableName, columnName, definition) => {
   const [rows] = await pool.query(
@@ -42,6 +53,10 @@ const ensureColumn = async (tableName, columnName, definition) => {
 };
 
 const initializeDatabase = async () => {
+  if (!hasRequiredDbConfig) {
+    throw dbConfigError;
+  }
+
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS admins (
@@ -52,7 +67,6 @@ const initializeDatabase = async () => {
         createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
-
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS doctors (
@@ -87,7 +101,6 @@ const initializeDatabase = async () => {
         createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
-
 
     await ensureColumn('appointments', 'patientName', "VARCHAR(120) NOT NULL DEFAULT ''");
     await ensureColumn('appointments', 'patientPhone', 'VARCHAR(30) NULL');
@@ -166,6 +179,10 @@ const initializeDatabase = async () => {
 };
 
 const testDatabaseConnection = async () => {
+  if (!hasRequiredDbConfig) {
+    throw dbConfigError;
+  }
+
   let connection;
   try {
     connection = await pool.getConnection();
@@ -179,4 +196,4 @@ const testDatabaseConnection = async () => {
   }
 };
 
-module.exports = { pool, initializeDatabase, testDatabaseConnection };
+module.exports = { pool, initializeDatabase, testDatabaseConnection, hasRequiredDbConfig, dbConfigError };

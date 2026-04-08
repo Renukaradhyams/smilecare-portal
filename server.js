@@ -1,147 +1,87 @@
-import express from 'express';
-import path from 'path';
-import fs from 'fs';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import { createRequire } from 'module';
+const path = require('path');
+const fs = require('fs');
+const express = require('express');
+const cors = require('cors');
 
-dotenv.config();
+require('dotenv').config();
 
-const require = createRequire(import.meta.url);
-const doctorsRoutes = require('./server/routes/doctors');
-const appointmentsRoutes = require('./server/routes/appointments');
-const authRoutes = require('./server/routes/authRoutes');
-const patientRoutes = require('./server/routes/patientRoutes');
-const { initializeDatabase, testDatabaseConnection, pool } = require('./server/config/db');
-
-const detectFrontendBuild = () => {
-  const appRoot = process.cwd();
-  const rootPackagePath = path.join(appRoot, 'package.json');
-  const fallbackBuildFolder = 'dist';
-
-  if (!fs.existsSync(rootPackagePath)) {
-    return fallbackBuildFolder;
-  }
-
-  try {
-    const rootPackage = JSON.parse(fs.readFileSync(rootPackagePath, 'utf-8'));
-    const buildScript = rootPackage?.scripts?.build ?? '';
-
-    if (buildScript.includes('vite')) {
-      return 'dist';
-    }
-
-    if (buildScript.includes('react-scripts')) {
-      return 'build';
-    }
-  } catch (error) {
-    console.error('build.detect.warn: Failed to parse package.json:', error.message);
-  }
-
-  if (fs.existsSync(path.join(appRoot, 'dist', 'index.html'))) {
-    return 'dist';
-  }
-
-  if (fs.existsSync(path.join(appRoot, 'build', 'index.html'))) {
-    return 'build';
-  }
-
-  return fallbackBuildFolder;
-};
+const {
+  testDatabaseConnection,
+  initializeDatabase,
+  hasRequiredDbConfig,
+  dbConfigError,
+} = require('./server/config/db');
+const apiRouter = require('./server/routes');
 
 const app = express();
-const PORT = Number.parseInt(process.env.PORT ?? '5000', 10);
+const PORT = Number.parseInt(process.env.PORT || '3000', 10);
+const distPath = path.join(__dirname, 'dist');
+const indexPath = path.join(distPath, 'index.html');
 
-const appRoot = process.cwd();
-const detectedBuildFolder = detectFrontendBuild();
-const frontendPath = path.join(appRoot, detectedBuildFolder);
-const frontendIndexPath = path.join(frontendPath, 'index.html');
-const frontendIndexExists = fs.existsSync(frontendIndexPath);
+if (process.env.TRUST_PROXY === '1') {
+  app.set('trust proxy', 1);
+}
 
-console.log('App root:', appRoot);
-console.log('Frontend path:', frontendPath);
-console.log('Index exists:', fs.existsSync(path.join(frontendPath, 'index.html')));
+const corsOrigin = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
+  : '*';
 
-app.use(cors());
-app.use(express.json());
+app.use(cors({ origin: corsOrigin, credentials: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
 
-// API routes first
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'OK', message: 'Backend running' });
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'smilecare-server' });
 });
 
-app.get('/api', (_req, res) => {
-  res.json({ message: 'SmileCare API (MySQL) is running', version: '1.0.0' });
-});
+app.use('/api', apiRouter);
 
-app.get('/api/test-db', async (_req, res) => {
-  try {
-    const [rows] = await pool.query('SELECT NOW() AS currentTime');
-    res.json({ success: true, message: 'Database connection successful', dbTime: rows[0].currentTime });
-  } catch (error) {
-    console.error('api.error: /api/test-db failed:', error.message);
-    res.status(500).json({ success: false, message: 'Database connection failed' });
-  }
-});
+if (fs.existsSync(indexPath)) {
+  app.use(express.static(distPath));
 
-app.get('/api/db-status', async (_req, res) => {
-  try {
-    const [[dbInfo]] = await pool.query('SELECT DATABASE() AS currentDatabase, USER() AS currentUser');
-    const [tables] = await pool.query('SHOW TABLES');
-
-    res.json({
-      success: true,
-      dbInfo,
-      tableCount: tables.length,
-      tables,
-    });
-  } catch (error) {
-    console.error('api.error: /api/db-status failed:', error.message);
-    res.status(500).json({ success: false, message: 'Failed to fetch DB status', error: error.message });
-  }
-});
-
-app.use('/api', doctorsRoutes);
-app.use('/api', appointmentsRoutes);
-app.use('/api', authRoutes);
-app.use('/api', patientRoutes);
-
-app.use('/api/*', (_req, res) => {
-  res.status(404).json({ success: false, message: 'API route not found' });
-});
-
-if (frontendIndexExists) {
-  app.use(express.static(frontendPath));
-
-  app.get('*', (_req, res) => {
-    res.sendFile(frontendIndexPath);
+  app.get(/^\/(?!api).*/, (_req, res) => {
+    res.sendFile(indexPath);
   });
 } else {
-  app.use('*', (_req, res) => {
-    res.status(503).json({
-      error: 'Frontend build missing at expected path',
-      expectedPath: frontendPath,
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      message: 'Backend is running. Frontend build not found yet; run "npm run build" and restart.',
+      expectedPath: indexPath,
     });
   });
 }
 
 app.use((err, _req, res, _next) => {
-  console.error('server.error:', err.message);
-  res.status(500).json({ success: false, message: 'Internal server error' });
+  console.error('server.error:', err);
+  res.status(500).json({ success: false, message: 'Internal Server Error' });
 });
 
 const startServer = async () => {
-  try {
-    await testDatabaseConnection();
-    await initializeDatabase();
-    app.listen(PORT, () => {
-      console.log(`server.status: API server running on port ${PORT}`);
-      console.log(`runtime.mode: mysql | db=${process.env.DB_NAME} | host=${process.env.DB_HOST}:${process.env.DB_PORT || '3306'}`);
-    });
-  } catch (error) {
-    console.error('server.fatal: Startup failed due to database error');
-    process.exit(1);
+  if (!hasRequiredDbConfig) {
+    console.error('db.warn:', dbConfigError.message);
+    console.error('db.warn: server will still start, but API endpoints requiring DB will fail until env is fixed.');
+  } else {
+    try {
+      await testDatabaseConnection();
+      await initializeDatabase();
+    } catch (error) {
+      console.error('db.warn: startup DB initialization failed:', error.message);
+      console.error('db.warn: server will still start to avoid Hostinger 503 while DB settings are corrected.');
+    }
   }
+
+  app.listen(PORT, () => {
+    console.log(`server.status: running on port ${PORT}`);
+  });
 };
 
 startServer();
+
+process.on('unhandledRejection', (reason) => {
+  console.error('process.unhandledRejection:', reason);
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('process.uncaughtException:', error);
+});
