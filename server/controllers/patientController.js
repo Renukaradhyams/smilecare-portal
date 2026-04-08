@@ -1,8 +1,8 @@
-const db = require('../db');
+const { pool } = require('../config/db');
 
-const getAllPatients = (_req, res) => {
+const getAllPatients = async (_req, res) => {
   try {
-    const rows = db.prepare('SELECT * FROM patients ORDER BY rowid DESC').all();
+    const [rows] = await pool.query('SELECT * FROM patients ORDER BY createdAt DESC');
     return res.json({ success: true, count: rows.length, data: rows });
   } catch (error) {
     console.error('patients.error: Failed to fetch patients:', error.message);

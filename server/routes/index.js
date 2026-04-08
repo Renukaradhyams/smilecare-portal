@@ -1,6 +1,5 @@
 const express = require('express');
-const doctorsRoutes = require('./doctors');
-const appointmentsRoutes = require('./appointments');
+const publicRoutes = require('./publicRoutes');
 const authRoutes = require('./authRoutes');
 const patientRoutes = require('./patientRoutes');
 
@@ -10,8 +9,7 @@ apiRouter.get('/health', (_req, res) => {
   res.json({ status: 'ok', message: 'SmileCare API is running' });
 });
 
-apiRouter.use(doctorsRoutes);
-apiRouter.use(appointmentsRoutes);
+apiRouter.use(publicRoutes);
 apiRouter.use(authRoutes);
 apiRouter.use('/admin', patientRoutes);
 
