@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { ArrowRight, HelpCircle, Phone, MessageCircle, Search, ChevronDown, Shield, Clock, Stethoscope, CreditCard } from "lucide-react";
+import { ArrowRight, HelpCircle, Phone, MessageCircle, Search, ChevronDown, Shield, Clock, CreditCard } from "lucide-react";
+import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,

@@ -3,9 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   CalendarDays, Clock, User, LogOut, FileText, History, X, 
-  Calendar, Stethoscope, CheckCircle, XCircle, RefreshCw, 
+  Calendar, CheckCircle, XCircle, RefreshCw, 
   Activity, Shield, HeartPulse, ChevronRight, LayoutDashboard, Search
 } from "lucide-react";
+import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SEOHead } from "@/components/SEOHead";

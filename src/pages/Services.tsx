@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { 
   ArrowRight,
-  Stethoscope,
   HeartPulse,
   Smile,
   Syringe,
@@ -18,6 +17,7 @@ import {
   Layers,
   Crown
 } from "lucide-react";
+import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";

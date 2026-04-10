@@ -3,8 +3,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { 
   User, Phone, Mail, MapPin, Calendar, Clock, 
   ChevronLeft, Edit2, Save, X, Activity, FileText, 
-  Stethoscope, History, AlertCircle, Plus
+  History, AlertCircle, Plus
 } from "lucide-react";
+import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { motion, AnimatePresence } from "framer-motion";
 import { StaffLayout } from "@/components/staff/StaffLayout";
 import { Button } from "@/components/ui/button";

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { 
   Calendar, Clock, FileText, Activity, Shield, 
   ChevronLeft, ArrowRight, User, Phone, MapPin, 
-  Droplets, Stethoscope, AlertCircle, TrendingUp,
+  Droplets, AlertCircle, TrendingUp,
   Pill, Eye, X
 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
