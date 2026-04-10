@@ -103,9 +103,9 @@ export default function PharmacistDashboard() {
             </div>
 
             <div className="space-y-4">
-              {prescriptions.length > 0 ? (
+              {(Array.isArray(prescriptions) ? prescriptions : []).length > 0 ? (
                 <AnimatedList
-                  items={prescriptions.slice(0, 5)}
+                  items={(Array.isArray(prescriptions) ? prescriptions : []).slice(0, 5)}
                   getKey={(rx: any) => rx.id}
                   renderItem={(rx: any) => (
                     <div className="p-4 rounded-2xl border border-border/50 hover:bg-muted/40 transition-all group flex items-center justify-between">

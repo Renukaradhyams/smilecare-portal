@@ -232,7 +232,7 @@ export default function AdminReports() {
                         }`}>{p.status}</Badge>
                       </TableCell>
                       <TableCell>{(p.treatments || []).length}</TableCell>
-                      <TableCell className="font-medium">₹{(p.billingHistory?.reduce((s: any, b: any) => s + b.amount, 0) || 0).toLocaleString()}</TableCell>
+                      <TableCell className="font-medium">₹{( (Array.isArray(p.billingHistory) ? p.billingHistory : []).reduce((s: any, b: any) => s + (b.amount || 0), 0) || 0).toLocaleString()}</TableCell>
                     </TableRow>
                   );
                 })}

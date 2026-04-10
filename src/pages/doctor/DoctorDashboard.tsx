@@ -104,7 +104,7 @@ export default function DoctorDashboard() {
                 <h3 className="text-xl font-bold text-foreground">
                   {view === "today" ? "Today's Schedule" : "Upcoming (7 Days)"}
                 </h3>
-                <p className="text-sm text-muted-foreground">{activeAppts.length} appointments scheduled</p>
+                <p className="text-sm text-muted-foreground">{(Array.isArray(activeAppts) ? activeAppts : []).length} appointments scheduled</p>
               </div>
               <div className="flex bg-muted rounded-xl p-1">
                 <button 
@@ -123,9 +123,9 @@ export default function DoctorDashboard() {
             </div>
 
             <div className="space-y-4">
-              {activeAppts.length > 0 ? (
+              {(Array.isArray(activeAppts) ? activeAppts : []).length > 0 ? (
                 <AnimatedList
-                  items={activeAppts.slice(0, 4)}
+                  items={(Array.isArray(activeAppts) ? activeAppts : []).slice(0, 4)}
                   getKey={(apt: any) => apt.id}
                   renderItem={(apt: any) => {
                     const treatColor = getColorForTreatment(apt.treatmentType);

@@ -196,9 +196,9 @@ export default function AdminDashboard() {
               </div>
 
               <div className="space-y-4">
-                {activeAppts.length > 0 ? (
+                {(Array.isArray(activeAppts) ? activeAppts : []).length > 0 ? (
                   <AnimatedList
-                    items={activeAppts.slice(0, 4)}
+                    items={(Array.isArray(activeAppts) ? activeAppts : []).slice(0, 4)}
                     getKey={(apt: any) => apt.id}
                     renderItem={(apt: any) => {
                       const treatColor = getColorForTreatment(apt.treatmentType);
