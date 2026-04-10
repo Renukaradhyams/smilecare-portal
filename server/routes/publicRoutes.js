@@ -1,9 +1,11 @@
 const express = require('express');
 const {
-  getDoctors,
-  getAvailableSlots,
   createAppointment,
   trackAppointment,
+} = require('../controllers/appointmentsController');
+const {
+  getDoctors,
+  getAvailableSlots,
 } = require('../controllers/publicController');
 
 const router = express.Router();

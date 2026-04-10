@@ -3,9 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Users, Calendar, DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight,
-  Activity, Clock, ChevronRight, Bell, Search, Settings, Eye
+  Activity, Clock, ChevronRight, Bell, Search, Settings, Eye, Stethoscope
 } from "lucide-react";
-import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { mockDoctors } from "@/data/mockData";
 import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";

@@ -30,13 +30,48 @@ const createAppointment = async (req, res) => {
       return res.status(409).json({ message: 'This slot is already booked' });
     }
 
+    // Patient Persistence logic
+    let patientId = req.body.patientId;
+    
+    if (!patientId) {
+      const [existingPatient] = await pool.query(
+        "SELECT id FROM patients WHERE phone = ? OR (email IS NOT NULL AND email = ?) LIMIT 1", 
+        [patientPhone, patientEmail]
+      );
+      
+      if (existingPatient && existingPatient.length > 0) {
+        patientId = existingPatient[0].id;
+        await pool.query(
+          "UPDATE patients SET name = ?, lastVisit = CURDATE() WHERE id = ?",
+          [patientName, patientId]
+        );
+      } else {
+        const [[{ maxId }]] = await pool.query(
+          "SELECT MAX(CAST(SUBSTRING(id, 3) AS UNSIGNED)) as maxId FROM patients WHERE id LIKE 'GC%'"
+        );
+        const nextNum = (maxId || 0) + 1;
+        patientId = `GC${nextNum.toString().padStart(2, '0')}`;
+        await pool.query(
+          `INSERT INTO patients (id, name, email, phone, registeredDate, status) 
+           VALUES (?, ?, ?, ?, CURDATE(), 'Active')`,
+          [patientId, patientName, patientEmail || null, patientPhone || null]
+        );
+      }
+    } else {
+      await pool.query(
+        "UPDATE patients SET name = ?, lastVisit = CURDATE() WHERE id = ?",
+        [patientName, patientId]
+      );
+    }
+
     const id = await getNextId('appointment_id', 'SMC');
 
     await pool.query(`
-      INSERT INTO appointments (id, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, time, treatmentType, notes)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO appointments (id, patientId, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, time, treatmentType, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `, [
       id,
+      patientId,
       patientName,
       patientEmail || null,
       patientPhone || null,
