@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { mockPatients, mockAppointments, mockDoctors } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 type Tab = "analytics" | "patients" | "appointments" | "billing";
@@ -64,8 +65,8 @@ export default function AdminReports() {
     fetchData();
   }, [navigate]);
 
-  const totalRevenue = patients.reduce((sum, p) => sum + (p.billingHistory?.reduce((s: any, b: any) => s + b.amount, 0) || 0), 0);
-  const paidAmount = patients.reduce((sum, p) => sum + (p.billingHistory?.filter((b: any) => b.status === "Paid").reduce((s: any, b: any) => s + b.amount, 0) || 0), 0);
+  const totalRevenue = Array.isArray(patients) ? patients.reduce((sum, p) => sum + (Array.isArray(p.billingHistory) ? p.billingHistory.reduce((s: any, b: any) => s + (b.amount || 0), 0) : 0), 0) : 0;
+  const paidAmount = Array.isArray(patients) ? patients.reduce((sum, p) => sum + (Array.isArray(p.billingHistory) ? p.billingHistory.filter((b: any) => b.status === "Paid").reduce((s: any, b: any) => s + (b.amount || 0), 0) : 0), 0) : 0;
   const pendingAmount = totalRevenue - paidAmount;
 
   const handleExport = () => {
@@ -81,7 +82,7 @@ export default function AdminReports() {
         appointments.map((a) => `${a.id},${a.patientName},${a.doctorName},${a.date},${a.timeSlot},${a.treatmentType},${a.status}`).join("\n");
     } else if (tab === "billing") {
       csv = "Patient,Description,Date,Amount,Status\n" +
-        patients.flatMap((p) => (p.billingHistory || []).map((b: any) => `${p.name},${b.description},${b.date},${b.amount},${b.status}`)).join("\n");
+        (Array.isArray(patients) ? patients : []).flatMap((p) => (Array.isArray(p.billingHistory) ? p.billingHistory : []).map((b: any) => `${p.name},${b.description},${b.date},${b.amount},${b.status}`)).join("\n");
     }
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -247,7 +248,7 @@ export default function AdminReports() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 border-b">
             {["Scheduled", "Waiting", "In Progress", "Completed"].map((status) => (
               <div key={status} className="p-4 rounded-xl bg-muted/50 text-center">
-                <p className="text-2xl font-bold text-foreground">{appointments.filter((a) => a.status === status || a.status === status.toLowerCase()).length}</p>
+                <p className="text-2xl font-bold text-foreground">{(Array.isArray(appointments) ? appointments : []).filter((a) => a.status === status || a.status === status?.toLowerCase()).length}</p>
                 <p className="text-sm text-muted-foreground">{status}</p>
               </div>
             ))}

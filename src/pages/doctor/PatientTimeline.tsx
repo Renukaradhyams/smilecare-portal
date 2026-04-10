@@ -4,8 +4,10 @@ import { motion } from "framer-motion";
 import { 
   Calendar, Clock, FileText, Activity, Shield, 
   ChevronLeft, ArrowRight, User, Phone, MapPin, 
-  Droplets, Stethoscope, AlertCircle, TrendingUp
+  Droplets, Stethoscope, AlertCircle, TrendingUp,
+  Pill, Eye, X
 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DoctorLayout } from "@/components/doctor/DoctorLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +22,7 @@ export default function PatientTimeline() {
   const [data, setData] = useState<any>(null);
   const [patient, setPatient] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [viewRx, setViewRx] = useState<any | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -54,7 +57,8 @@ export default function PatientTimeline() {
   // Combine appointments and medical history into one sorted timeline
   const timelineEvents = [
     ...(data?.appointments || []).map((a: any) => ({ ...a, type: 'appointment', sortDate: new Date(a.date) })),
-    ...(data?.medicalHistory || []).map((m: any) => ({ ...m, type: 'medical', sortDate: new Date(m.date) }))
+    ...(data?.medicalHistory || []).map((m: any) => ({ ...m, type: 'medical', sortDate: new Date(m.date) })),
+    ...(data?.prescriptions || []).map((p: any) => ({ ...p, type: 'prescription', sortDate: new Date(p.date) }))
   ].sort((a, b) => b.sortDate.getTime() - a.sortDate.getTime());
 
   return (
@@ -136,20 +140,25 @@ export default function PatientTimeline() {
                         className="relative"
                      >
                         <div className={`absolute -left-8 top-1.5 w-7 h-7 rounded-full border-4 border-background flex items-center justify-center shadow-lg transition-transform hover:scale-125 z-10 ${
-                          event.type === 'appointment' ? 'bg-primary text-white' : 'bg-rose-500 text-white'
+                          event.type === 'appointment' ? 'bg-primary text-white' : 
+                          event.type === 'prescription' ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white'
                         }`}>
-                           {event.type === 'appointment' ? <Clock className="w-3 h-3" /> : <Shield className="w-3 h-3" />}
+                           {event.type === 'appointment' ? <Clock className="w-3 h-3" /> : 
+                            event.type === 'prescription' ? <Pill className="w-3 h-3" /> : <Shield className="w-3 h-3" />}
                         </div>
                         <GlassCard className="p-6 hover-lift border-primary/5 hover:border-primary/20">
                            <div className="flex flex-col md:flex-row justify-between mb-4 gap-4">
                               <div className="flex items-center gap-3">
                                  <Badge className={`rounded-xl border-0 font-black uppercase tracking-widest text-[9px] px-3 py-1 ${
-                                   event.type === 'appointment' ? 'bg-primary/10 text-primary' : 'bg-rose-500/10 text-rose-500'
+                                   event.type === 'appointment' ? 'bg-primary/10 text-primary' : 
+                                   event.type === 'prescription' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500'
                                  }`}>
-                                    {event.type === 'appointment' ? 'Visit' : 'Record'}
+                                    {event.type === 'appointment' ? 'Visit' : 
+                                     event.type === 'prescription' ? 'Prescription' : 'Record'}
                                  </Badge>
                                  <h4 className="text-lg font-black text-foreground tracking-tight leading-none">
-                                    {event.type === 'appointment' ? event.treatmentType : event.condition}
+                                    {event.type === 'appointment' ? event.treatmentType : 
+                                     event.type === 'prescription' ? 'Medicine Prescription' : event.condition}
                                  </h4>
                               </div>
                               <span className="text-[10px] font-black text-muted-foreground bg-muted p-2 rounded-xl flex items-center gap-1.5">
@@ -159,8 +168,14 @@ export default function PatientTimeline() {
                            
                            <div className="bg-muted/30 rounded-2xl p-4 border border-border/40">
                               <p className="text-sm font-medium text-foreground/80 leading-relaxed italic">
-                                 &ldquo;{event.notes || 'No clinical remarks documented for this event.'}&rdquo;
+                                 &ldquo;{event.type === 'prescription' ? `Issued medicines for ${event.doctorName || 'patient'}` : (event.notes || 'No clinical remarks documented for this event.')}&rdquo;
                               </p>
+                              {event.type === 'prescription' && (
+                                <Button size="sm" variant="outline" className="mt-3 rounded-xl border-emerald-500/20 text-emerald-600 bg-emerald-500/5 hover:bg-emerald-500/10 h-8 gap-2"
+                                  onClick={() => setViewRx(event)}>
+                                  <Eye className="w-3.5 h-3.5" /> View Prescription
+                                </Button>
+                              )}
                               {event.doctorName && (
                                 <div className="mt-4 flex items-center gap-2 pt-4 border-t border-border/40">
                                    <div className="w-6 h-6 rounded-lg bg-primary/20 flex items-center justify-center font-black text-[9px] text-primary">DR</div>
@@ -176,6 +191,72 @@ export default function PatientTimeline() {
            </div>
         </div>
       </div>
+      <Dialog open={!!viewRx} onOpenChange={() => setViewRx(null)}>
+        <DialogContent className="rounded-3xl max-w-lg p-0 overflow-hidden border-none shadow-3d">
+          <div className="bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white text-center relative">
+            <div className="absolute top-4 right-4">
+              <button onClick={() => setViewRx(null)} className="p-2 hover:bg-white/20 rounded-xl transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="w-16 h-16 rounded-3xl bg-white/20 backdrop-blur-md mx-auto mb-3 flex items-center justify-center text-2xl shadow-lg">💊</div>
+            <h2 className="text-xl font-bold tracking-tight">Prescription Details</h2>
+            <p className="text-white/80 text-[10px] font-black uppercase tracking-widest mt-1">Gouravi Dental Care</p>
+          </div>
+          
+          <div className="p-6 space-y-6 bg-card">
+            <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-muted/50 border border-border/50">
+              <div>
+                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-0.5">Patient</p>
+                <p className="text-sm font-bold text-foreground">{patient?.name}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-0.5">Doctor</p>
+                <p className="text-sm font-bold text-foreground">{viewRx?.doctorName || 'Doctor'}</p>
+                <p className="text-[10px] text-muted-foreground font-medium">{viewRx?.date}</p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-[10px] font-black uppercase text-emerald-600 tracking-[0.2em] px-1">Rx Medications</h3>
+              <div className="space-y-2">
+                {viewRx?.medicines && (typeof viewRx.medicines === 'string' ? JSON.parse(viewRx.medicines) : viewRx.medicines).map((med: any, i: number) => (
+                  <div key={i} className="flex items-center justify-between p-3.5 rounded-2xl border border-border/40 bg-white/40 dark:bg-black/10">
+                    <div>
+                      <p className="text-xs font-bold text-foreground">{med.name}</p>
+                      <p className="text-[10px] font-semibold text-emerald-600 mt-0.5 uppercase tracking-tighter">{med.dosage} • {med.duration}</p>
+                    </div>
+                    <div className="px-2.5 py-1 rounded-lg bg-muted text-[10px] font-black">
+                      QTY: {med.quantity}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {viewRx?.totalAmount > 0 && (
+              <div className="flex justify-between items-center p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
+                <span className="text-xs font-black text-foreground uppercase tracking-wider">Total Amount</span>
+                <span className="text-lg font-black text-emerald-600 tracking-tighter">₹{parseFloat(viewRx.totalAmount).toLocaleString()}</span>
+              </div>
+            )}
+
+            <div className="pt-4 border-t border-dashed flex items-center justify-between">
+              <div className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-tighter leading-tight">
+                <p>Digital RX ID: {viewRx?.id}</p>
+                <p>System Verified • SmileCare</p>
+              </div>
+              <div className="h-10 w-24 border-b-2 border-emerald-500/20 flex items-center justify-center italic text-muted-foreground text-[9px] font-black opacity-30 uppercase">
+                Signed
+              </div>
+            </div>
+
+            <Button onClick={() => setViewRx(null)} className="w-full rounded-2xl bg-emerald-600 text-white border-0 h-11 font-black uppercase tracking-widest text-xs">
+              Close Record
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DoctorLayout>
   );
 }

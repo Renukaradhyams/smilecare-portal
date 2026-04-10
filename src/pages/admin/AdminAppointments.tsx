@@ -79,7 +79,7 @@ export default function AdminAppointments() {
       </div>
 
       {viewMode === "calendar" ? (
-        <InteractiveCalendar canBook canUpdateStatus canDragDrop defaultView="week" />
+        <InteractiveCalendar canBook canUpdateStatus canDragDrop defaultView="day" />
       ) : (
         <>
           {/* Status filter tabs */}

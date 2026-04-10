@@ -65,6 +65,7 @@ export default function DoctorTreatmentNotes() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedMeds, setSelectedMeds] = useState<SelectedMedicine[]>([]);
   const [showBill, setShowBill] = useState(false);
+  const [showPrescription, setShowPrescription] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
   const suggestions = medSearch.length > 0
@@ -187,9 +188,14 @@ export default function DoctorTreatmentNotes() {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-bold text-foreground">💊 Smart Prescription</h3>
                   {selectedMeds.length > 0 && (
-                    <Button variant="outline" size="sm" onClick={() => setShowBill(true)} className="rounded-xl">
-                      <Receipt className="w-4 h-4 mr-1" /> Generate Bill
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button variant="outline" size="sm" onClick={() => setShowPrescription(true)} className="rounded-xl">
+                        <Eye className="w-4 h-4 mr-1" /> View Prescription
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => setShowBill(true)} className="rounded-xl">
+                        <Receipt className="w-4 h-4 mr-1" /> Generate Bill
+                      </Button>
+                    </div>
                   )}
                 </div>
 
@@ -298,6 +304,75 @@ export default function DoctorTreatmentNotes() {
           )}
         </div>
       </div>
+
+      {/* Prescription Modal */}
+      <Dialog open={showPrescription} onOpenChange={setShowPrescription}>
+        <DialogContent className="rounded-3xl max-w-lg p-0 overflow-hidden border-none shadow-3d">
+          <div className="bg-gradient-to-br from-primary to-accent p-6 text-white text-center relative">
+            <div className="absolute top-4 right-4">
+              <button onClick={() => setShowPrescription(false)} className="p-2 hover:bg-white/20 rounded-xl transition-colors">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md mx-auto mb-4 flex items-center justify-center text-3xl shadow-lg">💊</div>
+            <h2 className="text-2xl font-bold tracking-tight">Medical Prescription</h2>
+            <p className="text-white/80 text-sm font-medium uppercase tracking-widest mt-1">SmileCare Dental Clinic</p>
+          </div>
+          
+          <div className="p-8 space-y-6 bg-card">
+            <div className="grid grid-cols-2 gap-6 p-4 rounded-2xl bg-muted/50 border border-border/50">
+              <div>
+                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-1">Patient</p>
+                <p className="text-sm font-bold text-foreground">{selectedPatient?.name}</p>
+                <p className="text-xs text-muted-foreground">{selectedPatient?.age}Y • {selectedPatient?.gender}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-1">Doctor</p>
+                <p className="text-sm font-bold text-foreground">{auth.name || "Doctor"}</p>
+                <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()}</p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <h3 className="text-xs font-black uppercase text-primary tracking-[0.2em]">Rx Medications</h3>
+              <div className="space-y-3">
+                {selectedMeds.map((sel, i) => (
+                  <div key={i} className="flex items-center justify-between p-4 rounded-2xl border border-border/50 bg-white/50 dark:bg-black/10">
+                    <div>
+                      <p className="text-sm font-bold text-foreground">{sel.medicine.name}</p>
+                      <p className="text-xs font-medium text-primary mt-0.5">{sel.dosage} • {sel.duration}</p>
+                    </div>
+                    <div className="px-3 py-1 rounded-full bg-muted text-[10px] font-bold">
+                      Qty: {sel.quantity}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 space-y-1">
+              <p className="text-[10px] font-black uppercase text-primary tracking-wider">Clinical Notes</p>
+              <p className="text-sm font-medium text-foreground italic">
+                {diagnosis ? `Diagnosis: ${diagnosis}` : "Normal checkup and preventive care."}
+              </p>
+            </div>
+
+            <div className="pt-4 border-t border-dashed flex items-center justify-between">
+              <div className="text-[10px] text-muted-foreground leading-tight">
+                <p>Digital Prescription ID: RX-{Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
+                <p>© SmileCare Dental Clinic</p>
+              </div>
+              <div className="h-12 w-24 border-b-2 border-primary/30 flex items-center justify-center italic text-muted-foreground text-xs opacity-50">
+                Doctor Signature
+              </div>
+            </div>
+
+            <Button onClick={() => setShowPrescription(false)} className="w-full rounded-2xl bg-gradient-to-r from-primary to-accent border-0 h-12">
+              Done & Close
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Bill Modal */}
       <Dialog open={showBill} onOpenChange={setShowBill}>

@@ -190,6 +190,7 @@ export default function DoctorMyPatients() {
                   {[
                     { value: "overview", label: "Overview", icon: User },
                     { value: "history", label: "History", icon: Clock },
+                    { value: "prescriptions", label: "Prescriptions", icon: Activity },
                     { value: "notes", label: "Treatment Notes", icon: FileText },
                   ].map((tab) => (
                     <TabsTrigger key={tab.value} value={tab.value} className="rounded-t-xl rounded-b-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-primary/5 data-[state=active]:shadow-none px-4 py-2.5 gap-2 text-sm">
@@ -254,6 +255,31 @@ export default function DoctorMyPatients() {
                         </div>
                       </div>
                     ))}
+                  </TabsContent>
+
+                  <TabsContent value="prescriptions" className="mt-0 space-y-3">
+                    <h3 className="font-semibold text-foreground mb-3 font-bold">Issued Prescriptions</h3>
+                    <div className="space-y-3">
+                      {patientDetail?.prescriptions?.map((rx: any) => (
+                        <div key={rx.id} className="p-4 rounded-xl border bg-card flex items-center justify-between group hover:border-primary/30 transition-all">
+                          <div>
+                            <p className="font-bold text-foreground">Prescription #{rx.id.toString().substring(0, 8)}</p>
+                            <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mt-1 opacity-70">
+                              {rx.date} • {Array.isArray(JSON.parse(rx.medicines)) ? JSON.parse(rx.medicines).length : 0} Medications
+                            </p>
+                          </div>
+                          <Button size="sm" variant="ghost" className="rounded-xl h-9 px-4 gap-2 text-primary hover:bg-primary/10 font-bold"
+                            onClick={() => navigate(`/doctor/patient/${selectedPatientId}/timeline`)}>
+                            See in Timeline <ChevronRight className="w-4 h-4 ml-1" />
+                          </Button>
+                        </div>
+                      ))}
+                      {(!patientDetail?.prescriptions || patientDetail.prescriptions.length === 0) && (
+                        <div className="py-8 text-center bg-muted/20 rounded-2xl border-2 border-dashed">
+                          <p className="text-sm text-muted-foreground">No prescriptions found for this patient</p>
+                        </div>
+                      )}
+                    </div>
                   </TabsContent>
 
                   <TabsContent value="notes" className="mt-0">

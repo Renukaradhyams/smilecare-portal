@@ -63,7 +63,7 @@ export default function InteractiveCalendar({
   defaultView = "week",
 }: InteractiveCalendarProps) {
   const { toast } = useToast();
-  const [currentDate, setCurrentDate] = useState(new Date(2026, 2, 12));
+  const [currentDate, setCurrentDate] = useState(new Date());
   const [view, setView] = useState<"week" | "day">(defaultView);
   const [selectedSlot, setSelectedSlot] = useState<{ date: string; time: string } | null>(null);
   const [showModal, setShowModal] = useState(false);
@@ -108,7 +108,7 @@ export default function InteractiveCalendar({
   }, [fetchInitialData, fetchAppointments]);
 
   const formatDate = (d: Date) => d.toISOString().split("T")[0];
-  const isToday = (d: Date) => formatDate(d) === "2026-03-12";
+  const isToday = (d: Date) => formatDate(d) === formatDate(new Date());
 
   const getViewDates = (): Date[] => {
     if (view === "day") return [new Date(currentDate)];

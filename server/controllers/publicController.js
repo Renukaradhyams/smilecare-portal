@@ -119,23 +119,32 @@ const createAppointment = async (req, res) => {
     }
 
     // Persistence logic: Ensure patient is in the patients table
-    let patientId;
-    const [existingPatient] = await pool.query("SELECT id FROM patients WHERE phone = ? OR email = ? LIMIT 1", [patientPhone, patientEmail]);
+    let patientId = req.body.patientId;
     
-    if (existingPatient && existingPatient.length > 0) {
-      patientId = existingPatient[0].id;
+    if (!patientId) {
+      const [existingPatient] = await pool.query("SELECT id FROM patients WHERE phone = ? OR email = ? LIMIT 1", [patientPhone, patientEmail]);
+      
+      if (existingPatient && existingPatient.length > 0) {
+        patientId = existingPatient[0].id;
+        await pool.query(
+          "UPDATE patients SET name = ?, lastVisit = CURDATE() WHERE id = ?",
+          [patientName, patientId]
+        );
+      } else {
+        const [[{ maxId }]] = await pool.query("SELECT MAX(CAST(SUBSTRING(id, 3) AS UNSIGNED)) as maxId FROM patients WHERE id LIKE 'GC%'");
+        const nextNum = (maxId || 0) + 1;
+        patientId = `GC${nextNum.toString().padStart(2, '0')}`;
+        await pool.query(
+          `INSERT INTO patients (id, name, email, phone, registeredDate, status) 
+           VALUES (?, ?, ?, ?, CURDATE(), 'Active')`,
+          [patientId, patientName, patientEmail, patientPhone]
+        );
+      }
+    } else {
+      // If patientId is provided, just update their last visit and name
       await pool.query(
         "UPDATE patients SET name = ?, lastVisit = CURDATE() WHERE id = ?",
         [patientName, patientId]
-      );
-    } else {
-      const [[{ maxId }]] = await pool.query("SELECT MAX(CAST(SUBSTRING(id, 3) AS UNSIGNED)) as maxId FROM patients WHERE id LIKE 'GC%'");
-      const nextNum = (maxId || 0) + 1;
-      patientId = `GC${nextNum.toString().padStart(2, '0')}`;
-      await pool.query(
-        `INSERT INTO patients (id, name, email, phone, registeredDate, status) 
-         VALUES (?, ?, ?, ?, CURDATE(), 'Active')`,
-        [patientId, patientName, patientEmail, patientPhone]
       );
     }
 
