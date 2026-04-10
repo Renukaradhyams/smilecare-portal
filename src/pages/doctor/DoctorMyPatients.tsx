@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Search, Calendar, FileText, User, Activity, Clock, ChevronRight } from "lucide-react";
 import { DoctorLayout } from "@/components/doctor/DoctorLayout";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";

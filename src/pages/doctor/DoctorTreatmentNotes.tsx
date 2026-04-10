@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 
@@ -331,8 +331,10 @@ export default function DoctorTreatmentNotes() {
               </button>
             </div>
             <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md mx-auto mb-4 flex items-center justify-center text-3xl shadow-lg">💊</div>
-            <h2 className="text-2xl font-bold tracking-tight">Medical Prescription</h2>
-            <p className="text-white/80 text-sm font-medium uppercase tracking-widest mt-1">SmileCare Dental Clinic</p>
+            <DialogHeader className="space-y-1">
+              <DialogTitle className="text-2xl font-bold tracking-tight">Medical Prescription</DialogTitle>
+              <DialogDescription className="text-white/80 text-sm font-medium uppercase tracking-widest mt-1">SmileCare Dental Clinic — Patient Rx Details</DialogDescription>
+            </DialogHeader>
           </div>
           
           <div className="p-8 space-y-6 bg-card">
@@ -393,7 +395,10 @@ export default function DoctorTreatmentNotes() {
       {/* Bill Modal */}
       <Dialog open={showBill} onOpenChange={setShowBill}>
         <DialogContent className="rounded-2xl max-w-lg">
-          <DialogHeader><DialogTitle>🧾 Auto-Generated Bill</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>🧾 Auto-Generated Bill</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">Detailed breakdown of treatments and total amount due.</DialogDescription>
+          </DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-muted/50">
               <div><p className="text-xs text-muted-foreground">Patient</p><p className="text-sm font-medium text-foreground">{selectedPatient?.name}</p></div>
