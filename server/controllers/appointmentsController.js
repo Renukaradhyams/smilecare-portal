@@ -1,6 +1,7 @@
 const { pool } = require('../config/db');
 const { sendConfirmationEmail, sendClinicNotificationEmail } = require('../mailer');
 const { getNextId } = require('../services/sequenceService');
+const notificationService = require('../services/notificationService');
 
 const createAppointment = async (req, res) => {
   const {
