@@ -41,7 +41,6 @@ const requestJson = async (path: string, options?: RequestInit) => {
       const res = await fetch(url, options);
       const data = await parseResponseBody(res);
       if (!res.ok) {
-        console.error(`[API DEBUG] Status: ${res.status} | URL: ${url} | Payload:`, options?.body);
         if (apiBases.length > 1 && res.status === 404 && baseUrl !== apiBases[apiBases.length - 1]) continue;
         
         let message = `Request failed with status ${res.status}`;
