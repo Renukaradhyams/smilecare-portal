@@ -43,9 +43,9 @@ export default function PharmacistDashboard() {
   const medicines = stats?.medicines || [];
   const prescriptions = stats?.prescriptions || [];
 
-  const lowStock = medicines.filter((m: any) => m.stock < 100).length;
-  const pendingRx = prescriptions.filter((p: any) => p.status === "Pending").length;
-  const preparedRx = prescriptions.filter((p: any) => p.status === "Prepared").length;
+  const lowStock = (Array.isArray(medicines) ? medicines : []).filter((m: any) => m.stock < 100).length;
+  const pendingRx = (Array.isArray(prescriptions) ? prescriptions : []).filter((p: any) => p.status === "Pending").length;
+  const preparedRx = (Array.isArray(prescriptions) ? prescriptions : []).filter((p: any) => p.status === "Prepared").length;
 
   const statCards = [
     { title: "Medicines", value: medicines.length, icon: Package, color: "text-blue-500", bg: "bg-blue-500/15" },
@@ -154,9 +154,9 @@ export default function PharmacistDashboard() {
             </div>
 
             <div className="space-y-3">
-              {medicines.filter((m: any) => m.stock < 200).length > 0 ? (
+              {(Array.isArray(medicines) ? medicines : []).filter((m: any) => m.stock < 200).length > 0 ? (
                 <AnimatedList
-                  items={medicines.filter((m: any) => m.stock < 200).slice(0, 5)}
+                  items={(Array.isArray(medicines) ? medicines : []).filter((m: any) => m.stock < 200).slice(0, 5)}
                   getKey={(med: any) => med.id}
                   renderItem={(med: any) => (
                     <div className="flex items-center justify-between p-4 rounded-2xl border border-rose-500/20 bg-white/40 dark:bg-black/20 hover:bg-white/60 transition-all group h-full">

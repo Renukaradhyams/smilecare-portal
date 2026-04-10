@@ -260,7 +260,7 @@ export default function DoctorMyPatients() {
                   <TabsContent value="prescriptions" className="mt-0 space-y-3">
                     <h3 className="font-semibold text-foreground mb-3 font-bold">Issued Prescriptions</h3>
                     <div className="space-y-3">
-                      {patientDetail?.prescriptions?.map((rx: any) => (
+                      {(Array.isArray(patientDetail?.prescriptions) ? patientDetail.prescriptions : []).map((rx: any) => (
                         <div key={rx.id} className="p-4 rounded-xl border bg-card flex items-center justify-between group hover:border-primary/30 transition-all">
                           <div>
                             <p className="font-bold text-foreground">Prescription #{rx.id.toString().substring(0, 8)}</p>

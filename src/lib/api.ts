@@ -214,9 +214,18 @@ export const api = {
   getUsersForCredentials: () => requestJson("/admin/credentials/users", { headers: getAuthHeaders() }),
 
   // Dashboard Stats
-  getDashboardStats: () => requestJson('/admin/dashboard-stats', { headers: getAuthHeaders() }),
-  getAppointmentTrends: () => requestJson('/admin/appointment-trends', { headers: getAuthHeaders() }),
-  getLowStockMedicines: () => requestJson('/admin/low-stock', { headers: getAuthHeaders() }),
+  getDashboardStats: async () => {
+    const res = await requestJson('/admin/dashboard-stats', { headers: getAuthHeaders() });
+    return res.data || res || {};
+  },
+  getAppointmentTrends: async () => {
+    const res = await requestJson('/admin/appointment-trends', { headers: getAuthHeaders() });
+    return { success: res.success, data: Array.isArray(res.data) ? res.data : [] };
+  },
+  getLowStockMedicines: async () => {
+    const res = await requestJson('/admin/low-stock', { headers: getAuthHeaders() });
+    return { success: res.success, data: Array.isArray(res.data) ? res.data : [] };
+  },
 
   getStaffStats: () => requestJson('/staff/dashboard-stats', { headers: getAuthHeaders() }),
 
@@ -231,7 +240,10 @@ export const api = {
   getLiveQueue: () => requestJson('/staff/live-queue', { headers: getAuthHeaders() }),
 
   // Pharmacist
-  getMedicines: () => requestJson('/pharmacist/medicines', { headers: getAuthHeaders() }),
+  getMedicines: async () => {
+    const res = await requestJson('/pharmacist/medicines', { headers: getAuthHeaders() });
+    return { ...res, data: Array.isArray(res?.data) ? res.data : [] };
+  },
 
   addMedicine: (data: any) => requestJson('/pharmacist/medicines', {
     method: 'POST',
@@ -250,7 +262,10 @@ export const api = {
     headers: getAuthHeaders(),
   }),
 
-  getAllPrescriptions: () => requestJson('/pharmacist/prescriptions', { headers: getAuthHeaders() }),
+  getAllPrescriptions: async () => {
+    const res = await requestJson('/pharmacist/prescriptions', { headers: getAuthHeaders() });
+    return { ...res, data: Array.isArray(res?.data) ? res.data : [] };
+  },
 
   updatePrescriptionStatus: (id: string, status: string) => requestJson(`/pharmacist/prescriptions/${id}/status`, {
     method: 'PATCH',

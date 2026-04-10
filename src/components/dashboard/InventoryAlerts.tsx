@@ -14,7 +14,7 @@ export function InventoryAlerts() {
     const fetchAlerts = async () => {
       try {
         const res = await api.getLowStockMedicines();
-        if (res.success) {
+        if (res.success && Array.isArray(res.data)) {
           setAlerts(res.data);
         }
       } catch (err) {
@@ -45,7 +45,7 @@ export function InventoryAlerts() {
 
       <div className="space-y-2">
         <AnimatePresence mode="popLayout">
-          {alerts.slice(0, 3).map((item, i) => (
+          {(Array.isArray(alerts) ? alerts : []).slice(0, 3).map((item, i) => (
             <motion.div
               key={item.id}
               initial={{ opacity: 0, x: -10 }}

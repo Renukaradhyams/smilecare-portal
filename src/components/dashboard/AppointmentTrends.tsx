@@ -12,7 +12,7 @@ export function AppointmentTrends() {
     const fetchTrends = async () => {
       try {
         const res = await api.getAppointmentTrends();
-        if (res.success) {
+        if (res.success && Array.isArray(res.data)) {
           // Fill in missing days for 7-day view
           const data = res.data;
           const labels = [];
@@ -36,7 +36,7 @@ export function AppointmentTrends() {
     fetchTrends();
   }, []);
 
-  const maxValue = Math.max(...trends.map(t => t.value), 1);
+  const maxValue = Math.max(...(Array.isArray(trends) ? trends : []).map(t => t.value), 1);
 
   return (
     <GlassCard className="min-h-[300px]">
@@ -59,7 +59,7 @@ export function AppointmentTrends() {
             Updating analytics...
           </div>
         ) : (
-          trends.map((item, i) => (
+          (Array.isArray(trends) ? trends : []).map((item, i) => (
             <div key={i} className="flex-1 flex flex-col items-center gap-3 h-full justify-end group">
               <div className="relative w-full flex justify-center group">
                  <AnimatePresence>
@@ -95,14 +95,14 @@ export function AppointmentTrends() {
            <div>
              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Avg / Day</p>
              <p className="text-sm font-bold text-foreground">
-               {trends.length > 0 ? (trends.reduce((a, b) => a + b.value, 0) / 7).toFixed(1) : "0.0"}
+               {(Array.isArray(trends) ? trends : []).length > 0 ? ((Array.isArray(trends) ? trends : []).reduce((a, b) => a + b.value, 0) / 7).toFixed(1) : "0.0"}
              </p>
            </div>
            <div className="w-px h-8 bg-border/40" />
            <div>
              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60">Peak Day</p>
              <p className="text-sm font-bold text-foreground">
-               {trends.find(t => t.value === maxValue)?.label || "-"}
+               {(Array.isArray(trends) ? trends : []).find(t => t.value === maxValue)?.label || "-"}
              </p>
            </div>
         </div>

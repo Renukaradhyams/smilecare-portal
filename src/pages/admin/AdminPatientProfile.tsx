@@ -169,9 +169,9 @@ export default function AdminPatientProfile() {
               <div className="bg-card rounded-2xl border p-6">
                 <h3 className="text-lg font-bold text-foreground mb-4">Quick Stats</h3>
                 <div className="grid grid-cols-3 gap-4">
-                  <div className="text-center p-4 rounded-xl bg-muted/50"><p className="text-2xl font-bold text-primary">{patient.treatments.length}</p><p className="text-sm text-muted-foreground">Treatments</p></div>
-                  <div className="text-center p-4 rounded-xl bg-muted/50"><p className="text-2xl font-bold text-success">{patient.treatments.filter((t) => t.status === "Completed").length}</p><p className="text-sm text-muted-foreground">Completed</p></div>
-                  <div className="text-center p-4 rounded-xl bg-muted/50"><p className="text-2xl font-bold text-warning">₹{patient.billingHistory.reduce((a, b) => a + b.amount, 0).toLocaleString()}</p><p className="text-sm text-muted-foreground">Total Billed</p></div>
+                  <div className="text-center p-4 rounded-xl bg-muted/50"><p className="text-2xl font-bold text-primary">{(Array.isArray(patient.treatments) ? patient.treatments : []).length}</p><p className="text-sm text-muted-foreground">Treatments</p></div>
+                  <div className="text-center p-4 rounded-xl bg-muted/50"><p className="text-2xl font-bold text-success">{(Array.isArray(patient.treatments) ? patient.treatments : []).filter((t: any) => t.status === "Completed").length}</p><p className="text-sm text-muted-foreground">Completed</p></div>
+                  <div className="text-center p-4 rounded-xl bg-muted/50"><p className="text-2xl font-bold text-warning">₹{(Array.isArray(patient.billingHistory) ? patient.billingHistory : []).reduce((a: number, b: any) => a + (b.amount || 0), 0).toLocaleString()}</p><p className="text-sm text-muted-foreground">Total Billed</p></div>
                 </div>
               </div>
               <div className="bg-card rounded-2xl border p-6">
@@ -179,7 +179,7 @@ export default function AdminPatientProfile() {
                 <div className="relative">
                   <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-border" />
                   <div className="space-y-6">
-                    {[...patient.treatments].reverse().map((treatment) => (
+                    {[...(Array.isArray(patient.treatments) ? patient.treatments : [])].reverse().map((treatment: any) => (
                       <div key={treatment.id} className="relative pl-10">
                         <div className={`absolute left-2.5 w-3 h-3 rounded-full border-2 border-card ${
                           treatment.status === "Completed" ? "bg-success" : treatment.status === "Ongoing" ? "bg-primary" : "bg-warning"
@@ -206,7 +206,7 @@ export default function AdminPatientProfile() {
             <div className="bg-card rounded-2xl border p-6">
               <h3 className="text-lg font-bold text-foreground mb-4">Treatment History</h3>
               <div className="space-y-4">
-                {patient.treatments.map((t) => (
+                {(Array.isArray(patient.treatments) ? patient.treatments : []).map((t: any) => (
                   <div key={t.id} className="p-4 rounded-xl border hover:border-primary/30 transition-colors">
                     <div className="flex items-center justify-between mb-2">
                       <h4 className="font-medium text-foreground">{t.procedure}</h4>
@@ -230,7 +230,7 @@ export default function AdminPatientProfile() {
             <div className="bg-card rounded-2xl border p-6">
               <h3 className="text-lg font-bold text-foreground mb-4">Billing History</h3>
               <div className="space-y-4">
-                {patient.billingHistory.map((bill) => (
+                {(Array.isArray(patient.billingHistory) ? patient.billingHistory : []).map((bill: any) => (
                   <div key={bill.id} className="flex items-center justify-between p-4 rounded-xl border hover:border-primary/30 transition-colors">
                     <div><p className="font-medium text-foreground">{bill.description}</p><p className="text-sm text-muted-foreground">{bill.date}</p></div>
                     <div className="text-right">
