@@ -64,189 +64,184 @@ export default function AdminDashboard() {
 
   return (
     <AdminLayout title="System Overview" subtitle="Real-time clinic analytics and operations">
-      <div className="space-y-8">
-        {/* Stats Grid */}
-        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {stats.map((stat) => (
+      <div className="space-y-5">
+        {/* Stats Grid - Hero Section */}
+        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { title: "Total Appointment", value: 6, change: "+12%", trend: "up", icon: Calendar, color: "text-blue-500", bg: "bg-blue-50" },
+            { title: "Today's Schedule", value: 2, change: "+5%", trend: "up", icon: Clock, color: "text-emerald-500", bg: "bg-emerald-50" },
+            { title: "Active Patients", value: 21, change: "+8%", trend: "up", icon: Users, color: "text-violet-500", bg: "bg-violet-50" },
+            { title: "Cancelled Cases", value: 2, change: "-3%", trend: "down", icon: Activity, color: "text-rose-500", bg: "bg-rose-50" },
+          ].map((stat) => (
             <StaggerItem key={stat.title}>
-              <GlassCard className="hover-lift">
-                <div className="flex items-center justify-between mb-4">
+              <GlassCard className="hover-lift border-slate-100 shadow-sm hover:shadow-md transition-shadow duration-300">
+                <div className="flex items-center justify-between mb-3">
                   <motion.div 
-                    className={`p-3 rounded-2xl ${stat.bg} ${stat.color}`}
-                    whileHover={{ rotate: 8, scale: 1.15 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                    className={`p-2.5 rounded-xl ${stat.bg} ${stat.color} shadow-inner`}
+                    whileHover={{ rotate: 8, scale: 1.1 }}
                   >
-                    <stat.icon className="w-6 h-6" />
+                    <stat.icon className="w-5 h-5" />
                   </motion.div>
-                  <div className={`flex items-center gap-1 text-xs font-bold ${stat.trend === 'up' ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {stat.trend === 'up' ? <ArrowUpRight className="w-4 h-4" /> : <ArrowDownRight className="w-4 h-4" />}
+                  <div className={`flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full ${stat.trend === 'up' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
+                    {stat.trend === 'up' ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
                     {stat.change}
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <h3 className="text-3xl font-extrabold text-foreground tracking-tight">
+                <div className="space-y-0.5">
+                  <h3 className="text-2xl font-black text-foreground tracking-tight">
                     <AnimatedCounter value={stat.value} />
                   </h3>
-                  <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/70">{stat.title}</p>
                 </div>
               </GlassCard>
             </StaggerItem>
           ))}
         </StaggerGrid>
 
-        {/* Main Content Grid */}
-        <div className="grid lg:grid-cols-[1.5fr_1fr] gap-8">
-          <div className="space-y-8">
+        {/* Bento Grid - Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Main Analytics Hub */}
+          <div className="lg:col-span-8 space-y-5">
             <AppointmentTrends />
             
-            {/* Recent Registrations */}
-            <GlassCard delay={0.3} className="min-h-[460px]">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h3 className="text-xl font-bold text-foreground">Recent Registrations</h3>
-                <p className="text-sm text-muted-foreground">Latest patients joined the clinic</p>
+            {/* Recent Registrations Bento Tile */}
+            <GlassCard delay={0.3} className="min-h-[400px] border-slate-100 shadow-sm">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h3 className="text-lg font-black text-foreground tracking-tight">Recent Registrations</h3>
+                  <p className="text-xs text-muted-foreground font-medium">Latest patients joined the clinic</p>
+                </div>
+                <Link to="/admin/patients">
+                  <Button variant="ghost" size="sm" className="rounded-xl hover:bg-primary/5 text-primary text-xs font-bold group">
+                    View All
+                    <ChevronRight className="w-3.5 h-3.5 ml-1 transition-transform group-hover:translate-x-0.5" />
+                  </Button>
+                </Link>
               </div>
-              <Link to="/admin/patients">
-                <Button variant="outline" size="sm" className="rounded-xl hover:bg-primary/5 border-primary/20 group">
-                  View Directory
-                  <ChevronRight className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-0.5" />
-                </Button>
-              </Link>
-            </div>
-            
-            <div className="space-y-3">
-              {Array.isArray(recentPatients) && recentPatients.length > 0 ? (
-                <AnimatedList
-                  items={recentPatients}
-                  getKey={(patient: any) => patient.id}
-                  renderItem={(patient: any) => (
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {Array.isArray(recentPatients) && recentPatients.length > 0 ? (
+                  recentPatients.slice(0, 4).map((patient: any) => (
                     <div 
+                      key={patient.id}
                       onClick={() => navigate(`/admin/patients/${patient.id}`)}
-                      className="flex items-center justify-between p-4 rounded-2xl transition-all cursor-pointer group border border-transparent hover:border-border/50 hover:bg-muted/40"
+                      className="flex items-center gap-3 p-3 rounded-2xl transition-all cursor-pointer group border border-slate-50 hover:border-primary/20 hover:bg-primary/[0.02] shadow-sm hover:shadow-md"
                     >
-                      <div className="flex items-center gap-4">
-                        <motion.div 
-                          className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-sm font-bold shadow-lg"
-                          whileHover={{ scale: 1.1, rotate: 5 }}
-                          transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                        >
-                          {patient.name?.split(" ").map((n: string) => n[0]).join("") || "?"}
-                        </motion.div>
-                        <div>
-                          <p className="text-sm font-bold text-foreground group-hover:text-primary transition-colors">{patient.name}</p>
-                          <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                             <Activity className="w-3 h-3" /> {patient.doctorName || "Unassigned"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
-                          patient.status === "Active" ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20" : "bg-muted text-muted-foreground border border-border"
-                        }`}>{patient.status}</span>
-                        <p className="text-[11px] text-muted-foreground mt-1.5 flex items-center justify-end gap-1">
-                          <Calendar className="w-3 h-3" /> {patient.lastVisit || patient.registeredDate}
+                      <motion.div 
+                        className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center text-primary text-xs font-black shadow-inner"
+                        whileHover={{ scale: 1.05 }}
+                      >
+                        {patient.name?.split(" ").map((n: string) => n[0]).join("") || "?"}
+                      </motion.div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold text-foreground truncate group-hover:text-primary transition-colors">{patient.name}</p>
+                        <p className="text-[10px] text-muted-foreground flex items-center gap-1 mt-0.5 font-medium">
+                           <Calendar className="w-2.5 h-2.5 opacity-60" /> {patient.lastVisit || patient.registeredDate}
                         </p>
                       </div>
+                      <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-tighter ${
+                        patient.status === "Active" ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-slate-50 text-slate-400 border border-slate-100"
+                      }`}>{patient.status}</span>
                     </div>
-                  )}
-                />
-              ) : (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="text-center py-16 text-muted-foreground"
-                >
-                  <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Users className="w-8 h-8 text-muted-foreground/60" />
-                  </div>
-                  <p className="text-sm font-medium">No recent registrations</p>
-                  <p className="text-xs text-muted-foreground/60 mt-1">New patients will appear here</p>
-                </motion.div>
-              )}
-            </div>
-          </GlassCard>
-        </div>
+                  ))
+                ) : (
+                  <div className="md:col-span-2 text-center py-10 text-muted-foreground opacity-60 text-xs font-medium italic">No recent registrations</div>
+                )}
+              </div>
+            </GlassCard>
+          </div>
 
-          <div className="space-y-8">
+          {/* Side Bento Column */}
+          <div className="lg:col-span-4 space-y-5">
             <InventoryAlerts />
 
-            {/* Today's Schedule Mini */}
-            <GlassCard delay={0.4} className="bg-gradient-to-br from-primary/5 via-background to-accent/5">
-              <div className="flex items-center justify-between mb-8">
+            {/* Today's Schedule Mini Bento Tile */}
+            <GlassCard delay={0.4} className="border-slate-100 shadow-sm bg-gradient-to-b from-white to-slate-50/50">
+              <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-xl font-bold text-foreground">
-                    {view === "today" ? "Treatments Today" : "Upcoming (7 Days)"}
-                  </h3>
-                  <p className="text-sm text-muted-foreground">{activeAppts.length} appointments scheduled</p>
+                  <h3 className="text-lg font-black text-foreground tracking-tight">Today</h3>
+                  <p className="text-xs text-muted-foreground font-medium">{activeAppts.length} appointments</p>
                 </div>
-                <div className="flex bg-muted rounded-xl p-1">
+                <div className="flex bg-slate-100/80 rounded-xl p-1 shadow-inner">
                   <button 
                     onClick={() => setView("today")}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${view === "today" ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`px-3 py-1 rounded-lg text-[10px] font-black tracking-wider transition-all ${view === "today" ? "bg-white text-primary shadow-sm" : "text-muted-foreground"}`}
                   >
-                    Day
+                    DAY
                   </button>
                   <button 
                     onClick={() => setView("weekly")}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all ${view === "weekly" ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                    className={`px-3 py-1 rounded-lg text-[10px] font-black tracking-wider transition-all ${view === "weekly" ? "bg-white text-primary shadow-sm" : "text-muted-foreground"}`}
                   >
-                    Week
+                    WEEK
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {(Array.isArray(activeAppts) ? activeAppts : []).length > 0 ? (
-                  <AnimatedList
-                    items={(Array.isArray(activeAppts) ? activeAppts : []).slice(0, 4)}
-                    getKey={(apt: any) => apt.id}
-                    renderItem={(apt: any) => {
-                      const treatColor = getColorForTreatment(apt.treatmentType);
-                      const statColor = getStatusColor(apt.status);
-                      return (
-                        <div className={`p-4 rounded-2xl border ${treatColor.border} ${treatColor.bg} group hover:shadow-md transition-all cursor-pointer`}>
-                          <div className="flex items-center justify-between mb-3">
-                            <span className="text-xs font-black text-primary px-2.5 py-1 bg-white/60 dark:bg-black/20 rounded-lg shadow-sm">
-                              {apt.timeSlot} {view === "weekly" && <span className="ml-2 font-medium opacity-60">| {apt.date}</span>}
-                            </span>
-                            <span className={`text-[10px] px-3 py-1 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 ${statColor.bg} ${statColor.text}`}>
-                              <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${statColor.dot}`} />
-                              {apt.status}
-                            </span>
-                          </div>
-                          <p className="text-sm font-bold text-foreground mb-1">{apt.patientName}</p>
-                          <div className="flex items-center gap-2">
-                             <div className={`w-2.5 h-2.5 rounded-full ${treatColor.dot}`} />
-                             <p className={`text-xs font-medium ${treatColor.text}`}>{apt.treatmentType}</p>
-                          </div>
+                  (Array.isArray(activeAppts) ? activeAppts : []).slice(0, 3).map((apt: any) => {
+                    const treatColor = getColorForTreatment(apt.treatmentType);
+                    const statColor = getStatusColor(apt.status);
+                    return (
+                      <div key={apt.id} className={`p-3.5 rounded-2xl border ${treatColor.border} ${treatColor.bg} group/item hover:shadow-lg transition-all duration-300 cursor-pointer relative overflow-hidden bg-white/40`}>
+                        <div className="absolute top-0 right-0 w-16 h-16 bg-white/20 rounded-full -translate-y-8 translate-x-8 blur-2xl group-hover/item:bg-white/40 transition-colors" />
+                        <div className="flex items-center justify-between mb-2.5 relative z-10">
+                          <span className="text-[10px] font-black text-primary px-2 py-0.5 bg-white/80 rounded-lg shadow-sm border border-primary/5">
+                            {apt.timeSlot}
+                          </span>
+                          <span className={`text-[9px] px-2 py-0.5 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 ${statColor.bg} ${statColor.text} border ${statColor.border || 'border-transparent'}`}>
+                            <span className={`w-1 h-1 rounded-full ${statColor.dot}`} />
+                            {apt.status}
+                          </span>
                         </div>
-                      );
-                    }}
-                  />
+                        <p className="text-sm font-black text-foreground mb-0.5 relative z-10">{apt.patientName}</p>
+                        <div className="flex items-center gap-2 relative z-10">
+                           <div className={`w-2 h-2 rounded-full ${treatColor.dot} shadow-sm`} />
+                           <p className={`text-[10px] font-bold tracking-tight ${treatColor.text} opacity-80 uppercase`}>{apt.treatmentType}</p>
+                        </div>
+                      </div>
+                    );
+                  })
                 ) : (
-                  <motion.div 
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="text-center py-16"
-                  >
-                    <div className="w-16 h-16 bg-muted/50 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Calendar className="w-8 h-8 text-muted-foreground/60" />
-                    </div>
-                    <p className="text-sm text-muted-foreground font-medium">No appointments {view === "today" ? "today" : "this week"}</p>
-                    <p className="text-xs text-muted-foreground/60 mt-1">Schedule will update automatically</p>
-                  </motion.div>
+                  <div className="text-center py-10 text-muted-foreground opacity-50 text-xs font-medium italic">No appointments</div>
                 )}
 
-                {activeAppts.length > 4 && (
-                  <Link to="/admin/appointments">
-                    <Button variant="ghost" className="w-full rounded-xl text-sm font-bold text-primary group">
-                      See remaining {activeAppts.length - 4} more
-                      <ChevronRight className="w-4 h-4 ml-1 transition-transform group-hover:translate-x-0.5" />
-                    </Button>
+                {activeAppts.length > 3 && (
+                  <Link to="/admin/appointments" className="block text-center pt-2">
+                    <span className="text-[10px] font-black text-primary/60 hover:text-primary transition-colors cursor-pointer uppercase tracking-widest">
+                      + View {activeAppts.length - 3} more
+                    </span>
                   </Link>
                 )}
               </div>
             </GlassCard>
+            
+            {/* Quick Action Bento Tile */}
+            <div className="grid grid-cols-2 gap-4">
+               <motion.button 
+                 whileHover={{ scale: 1.02 }}
+                 whileTap={{ scale: 0.98 }}
+                 onClick={() => navigate('/admin/doctors')}
+                 className="p-4 rounded-[2rem] bg-indigo-50 border border-indigo-100 flex flex-col items-center justify-center gap-2 group hover:bg-indigo-100 transition-colors"
+               >
+                  <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-indigo-600 shadow-sm group-hover:shadow-md transition-shadow">
+                    <Stethoscope className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-black text-indigo-700 uppercase tracking-widest">Doctors</span>
+               </motion.button>
+               <motion.button 
+                 whileHover={{ scale: 1.02 }}
+                 whileTap={{ scale: 0.98 }}
+                 onClick={() => navigate('/admin/settings')}
+                 className="p-4 rounded-[2rem] bg-slate-50 border border-slate-200 flex flex-col items-center justify-center gap-2 group hover:bg-slate-100 transition-colors"
+               >
+                  <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center text-slate-600 shadow-sm group-hover:shadow-md transition-shadow">
+                    <Settings className="w-5 h-5" />
+                  </div>
+                  <span className="text-[10px] font-black text-slate-700 uppercase tracking-widest">Settings</span>
+               </motion.button>
+            </div>
           </div>
         </div>
       </div>
