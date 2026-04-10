@@ -4,6 +4,7 @@ const { getNextId } = require('../services/sequenceService');
 const notificationService = require('../services/notificationService');
 
 const createAppointment = async (req, res) => {
+  console.log('appointments.debug: Incoming request body:', JSON.stringify(req.body, null, 2));
   const {
     patientName,
     patientEmail,
