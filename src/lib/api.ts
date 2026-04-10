@@ -177,6 +177,17 @@ export const api = {
     body: JSON.stringify(data),
   }),
 
+  updateMedicalHistory: (id: string, data: any) => requestJson(`/admin/medical-history/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  deleteMedicalHistory: (id: string) => requestJson(`/admin/medical-history/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  }),
+
   getDentalChart: (patientId: string) => requestJson(`/admin/patients/${patientId}/dental-chart`, { headers: getAuthHeaders() }),
 
   updateDentalChart: (patientId: string, chartData: any) => requestJson(`/admin/patients/${patientId}/dental-chart`, {

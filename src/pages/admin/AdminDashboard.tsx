@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Users, Calendar, DollarSign, TrendingUp, ArrowUpRight, ArrowDownRight,
-  Activity, Clock, ChevronRight, Bell, Search, Settings,
+  Activity, Clock, ChevronRight, Bell, Search, Settings, Eye
 } from "lucide-react";
 import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -190,7 +190,7 @@ export default function AdminDashboard() {
                         <div className="absolute top-0 right-0 w-16 h-16 bg-white/20 rounded-full -translate-y-8 translate-x-8 blur-2xl group-hover/item:bg-white/40 transition-colors" />
                         <div className="flex items-center justify-between mb-2.5 relative z-10">
                           <span className="text-[10px] font-black text-primary px-2 py-0.5 bg-white/80 rounded-lg shadow-sm border border-primary/5">
-                            {apt.timeSlot}
+                            {apt.id} • {apt.timeSlot}
                           </span>
                           <span className={`text-[9px] px-2 py-0.5 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 ${statColor.bg} ${statColor.text} border ${statColor.border || 'border-transparent'}`}>
                             <span className={`w-1 h-1 rounded-full ${statColor.dot}`} />
@@ -201,6 +201,20 @@ export default function AdminDashboard() {
                         <div className="flex items-center gap-2 relative z-10">
                            <div className={`w-2 h-2 rounded-full ${treatColor.dot} shadow-sm`} />
                            <p className={`text-[10px] font-bold tracking-tight ${treatColor.text} opacity-80 uppercase`}>{apt.treatmentType}</p>
+                        </div>
+                        <div className="mt-3 pt-3 border-t border-primary/10 flex items-center justify-between opacity-0 group-hover/item:opacity-100 transition-opacity">
+                           <Button 
+                             size="sm" 
+                             variant="ghost" 
+                             className="h-7 text-[9px] font-black uppercase tracking-widest gap-1 rounded-lg text-primary hover:bg-primary/5"
+                             onClick={(e) => {
+                               e.stopPropagation();
+                               navigate(`/admin/patients/${apt.patientId || apt.id}`);
+                             }}
+                           >
+                              <Eye className="w-3 h-3" /> View Overview
+                           </Button>
+                           <span className="text-[9px] font-bold text-muted-foreground opacity-60 uppercase">{apt.patientPhone}</span>
                         </div>
                         <MedicalAlertSentinel isSentinel={apt.isSentinel} compact />
                       </div>

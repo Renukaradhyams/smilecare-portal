@@ -113,6 +113,7 @@ export default function AdminAppointments() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30">
+                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">ID</TableHead>
                     <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Patient</TableHead>
                     <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Doctor</TableHead>
                     <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Date</TableHead>
@@ -129,6 +130,7 @@ export default function AdminAppointments() {
                     return (
                       <motion.tr key={apt.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.03 }}
                         className="hover:bg-muted/30 transition-colors border-b">
+                        <TableCell className="font-mono text-[10px] text-muted-foreground">{apt.id}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-[10px] font-bold">

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { Users, Calendar, ClipboardCheck, Clock, ArrowRight, Activity, Bell, Settings, ChevronRight } from "lucide-react";
+import { Users, Calendar, ClipboardCheck, Clock, ArrowRight, Activity, Bell, Settings, ChevronRight, Eye } from "lucide-react";
 import { DoctorLayout } from "@/components/doctor/DoctorLayout";
 import { Badge } from "@/components/ui/badge";
 import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
@@ -144,12 +144,30 @@ export default function DoctorDashboard() {
                         </div>
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="text-sm font-bold text-foreground mb-1">{apt.patientName}</p>
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-[9px] font-black text-primary px-1.5 py-0.5 bg-primary/5 rounded border border-primary/10 tracking-widest uppercase">
+                                {apt.id}
+                              </span>
+                              <p className="text-sm font-bold text-foreground">{apt.patientName}</p>
+                            </div>
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
                               <p className={`text-[10px] font-bold tracking-tight ${treatColor.text} opacity-80 uppercase`}>{apt.treatmentType}</p>
                             </div>
                             <MedicalAlertSentinel isSentinel={apt.isSentinel} compact />
+                            <div className="mt-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                               <Button 
+                                 size="sm" 
+                                 variant="ghost" 
+                                 className="h-6 text-[8px] font-black uppercase tracking-[0.1em] gap-1 rounded-md p-1"
+                                 onClick={(e) => {
+                                   e.stopPropagation();
+                                   navigate(`/doctor/patients/${apt.patientId || apt.id}`);
+                                 }}
+                               >
+                                  <Eye className="w-3 h-3" /> Journey Overview
+                               </Button>
+                            </div>
                           </div>
                           <motion.div 
                             className="w-8 h-8 rounded-full bg-white/50 flex items-center justify-center text-primary opacity-0 group-hover:opacity-100 transition-opacity"

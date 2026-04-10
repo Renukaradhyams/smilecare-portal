@@ -44,6 +44,12 @@ export default function StaffPatientDetail() {
   const [toothTreatment, setToothTreatment] = useState("");
   const [toothNotes, setToothNotes] = useState("");
   const [isSavingTooth, setIsSavingTooth] = useState(false);
+  
+  // Medical History State
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [selectedHistory, setSelectedHistory] = useState<any>(null);
+  const [historyForm, setHistoryForm] = useState({ condition: "", notes: "", date: "" });
+  const [isSavingHistory, setIsSavingHistory] = useState(false);
 
   const fetchData = async () => {
     if (!patientId) return;
@@ -129,6 +135,52 @@ export default function StaffPatientDetail() {
       case "treated": return "fill-emerald-400 stroke-emerald-600";
       case "pending": return "fill-amber-400 stroke-amber-600";
       default: return "fill-muted stroke-muted-foreground/30";
+    }
+  };
+
+  const handleOpenHistoryModal = (item: any = null) => {
+    if (item) {
+      setSelectedHistory(item);
+      setHistoryForm({ 
+        condition: item.condition_name || item.condition, 
+        notes: item.notes || "", 
+        date: item.date 
+      });
+    } else {
+      setSelectedHistory(null);
+      setHistoryForm({ condition: "", notes: "", date: new Date().toISOString().split('T')[0] });
+    }
+    setShowHistoryModal(true);
+  };
+
+  const handleSaveHistory = async () => {
+    if (!patientId) return;
+    setIsSavingHistory(true);
+    try {
+      if (selectedHistory) {
+        await api.updateMedicalHistory(selectedHistory.id, historyForm);
+        toast({ title: "Updated", description: "Medical record updated" });
+      } else {
+        await api.addMedicalHistory(patientId, historyForm);
+        toast({ title: "Added", description: "New medical record added" });
+      }
+      setShowHistoryModal(false);
+      fetchData(); // Refresh history
+    } catch (err) {
+      toast({ title: "Error", description: "Failed to save record", variant: "destructive" });
+    } finally {
+      setIsSavingHistory(false);
+    }
+  };
+
+  const handleDeleteHistory = async (id: string) => {
+    if (!window.confirm("Are you sure you want to delete this record?")) return;
+    try {
+      await api.deleteMedicalHistory(id);
+      toast({ title: "Deleted", description: "Medical record removed" });
+      fetchData();
+    } catch (err) {
+      toast({ title: "Error", description: "Failed to delete record", variant: "destructive" });
     }
   };
 
@@ -340,7 +392,7 @@ export default function StaffPatientDetail() {
               <div className="bg-card rounded-2xl border overflow-hidden">
                 <div className="p-4 border-b bg-muted/30 flex items-center justify-between">
                   <h3 className="font-bold flex items-center gap-2 text-sm"><AlertCircle className="h-4 w-4 text-primary" /> Medical Profile / Conditions</h3>
-                  <Button variant="ghost" size="sm" className="h-7 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-primary/20 text-primary">
+                  <Button variant="ghost" size="sm" onClick={() => handleOpenHistoryModal()} className="h-7 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-primary/20 text-primary">
                     <Plus className="h-3 w-3 mr-1" /> Add Record
                   </Button>
                 </div>
@@ -353,7 +405,19 @@ export default function StaffPatientDetail() {
                             <p className="text-sm font-bold text-foreground">{item.condition_name || item.condition}</p>
                             <p className="text-xs text-muted-foreground">{item.notes || "No additional notes"}</p>
                           </div>
-                          <p className="text-[10px] font-mono text-muted-foreground">{item.date}</p>
+                          <div className="flex items-center gap-4">
+                            <p className="text-[10px] font-mono text-muted-foreground">{item.date}</p>
+                            <div className="flex items-center gap-1">
+                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/5"
+                                onClick={() => handleOpenHistoryModal(item)}>
+                                <Edit2 className="h-3.5 w-3.5" />
+                              </Button>
+                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                                onClick={() => handleDeleteHistory(item.id)}>
+                                <X className="h-3.5 w-3.5" />
+                              </Button>
+                            </div>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -592,6 +656,52 @@ export default function StaffPatientDetail() {
             <Button variant="ghost" onClick={() => setShowToothModal(false)} className="rounded-xl font-bold">Cancel</Button>
             <Button disabled={isSavingTooth} onClick={handleSaveTooth} className="rounded-xl flex-1 bg-primary text-primary-foreground font-bold uppercase tracking-widest">
               {isSavingTooth ? "Saving..." : "Update Chart"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showHistoryModal} onOpenChange={setShowHistoryModal}>
+        <DialogContent className="rounded-3xl border-primary/20 shadow-2xl max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">
+              {selectedHistory ? "Edit Medical Record" : "Add Medical Record"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Medical Condition</label>
+              <Input 
+                value={historyForm.condition} 
+                onChange={(e) => setHistoryForm({...historyForm, condition: e.target.value})}
+                placeholder="e.g. Hypertension, Diabetes, Penicillin Allergy"
+                className="rounded-xl bg-background/50 h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Date Reported</label>
+              <Input 
+                type="date"
+                value={historyForm.date} 
+                onChange={(e) => setHistoryForm({...historyForm, date: e.target.value})}
+                className="rounded-xl bg-background/50 h-11"
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Clinical Notes</label>
+              <Textarea 
+                value={historyForm.notes} 
+                onChange={(e) => setHistoryForm({...historyForm, notes: e.target.value})}
+                placeholder="Details of the condition or related observations..."
+                className="rounded-xl bg-background/50 resize-none"
+                rows={4}
+              />
+            </div>
+          </div>
+          <DialogFooter className="gap-2">
+            <Button variant="ghost" onClick={() => setShowHistoryModal(false)} className="rounded-xl font-bold">Cancel</Button>
+            <Button disabled={isSavingHistory} onClick={handleSaveHistory} className="rounded-xl flex-1 bg-primary text-primary-foreground font-bold uppercase tracking-widest">
+              {isSavingHistory ? "Saving..." : (selectedHistory ? "Update Record" : "Add Record")}
             </Button>
           </DialogFooter>
         </DialogContent>

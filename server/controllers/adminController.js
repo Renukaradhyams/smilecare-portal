@@ -236,6 +236,32 @@ const addMedicalHistory = async (req, res) => {
   }
 };
 
+const updateMedicalHistory = async (req, res) => {
+  const { id } = req.params;
+  const { condition, notes, date } = req.body;
+  try {
+    await pool.query(
+      'UPDATE medical_history SET condition_name = ?, notes = ?, date = ? WHERE id = ?',
+      [condition, notes || null, date, id]
+    );
+    return res.json({ success: true, message: 'Medical history updated' });
+  } catch (error) {
+    console.error('admin.error: Failed to update medical history:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to update medical history' });
+  }
+};
+
+const deleteMedicalHistory = async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.query('DELETE FROM medical_history WHERE id = ?', [id]);
+    return res.json({ success: true, message: 'Medical history deleted' });
+  } catch (error) {
+    console.error('admin.error: Failed to delete medical history:', error.message);
+    return res.status(500).json({ success: false, message: 'Failed to delete medical history' });
+  }
+};
+
 // Receptionists
 const getAllReceptionists = async (_req, res) => {
   try {
@@ -500,6 +526,8 @@ module.exports = {
   registerPatient,
   getMedicalHistory,
   addMedicalHistory,
+  updateMedicalHistory,
+  deleteMedicalHistory,
   getAllReceptionists,
   getAllAppointments,
   updateAppointmentStatus,

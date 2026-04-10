@@ -61,6 +61,8 @@ router.post('/patients/:patientId/dental-chart', updateDentalChart);
 router.get('/patients/:id/full-history', getPatientFullHistory);
 router.get('/patients/:patientId/medical-history', getMedicalHistory);
 router.post('/patients/:patientId/medical-history', addMedicalHistory);
+router.patch('/medical-history/:id', updateMedicalHistory);
+router.delete('/medical-history/:id', deleteMedicalHistory);
 
 // Credentials Management
 router.get('/credentials', getAllCredentials);

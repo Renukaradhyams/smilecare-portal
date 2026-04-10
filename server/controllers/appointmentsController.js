@@ -1,6 +1,6 @@
 const { pool } = require('../config/db');
 const { sendConfirmationEmail, sendClinicNotificationEmail } = require('../mailer');
-const notificationService = require('../services/notificationService');
+const { getNextId } = require('../services/sequenceService');
 
 const createAppointment = async (req, res) => {
   const {
@@ -29,7 +29,7 @@ const createAppointment = async (req, res) => {
       return res.status(409).json({ message: 'This slot is already booked' });
     }
 
-    const id = `A-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const id = await getNextId('appointment_id', 'SMC');
 
     await pool.query(`
       INSERT INTO appointments (id, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, time, treatmentType, notes)

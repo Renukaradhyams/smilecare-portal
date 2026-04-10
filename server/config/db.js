@@ -253,6 +253,18 @@ const initializeDatabase = async () => {
     `);
 
     await pool.query(`
+      CREATE TABLE IF NOT EXISTS sequences (
+        name VARCHAR(50) PRIMARY KEY,
+        current_value INT DEFAULT 0
+      )
+    `);
+
+    await pool.query(`
+      INSERT IGNORE INTO sequences (name, current_value) 
+      VALUES ('appointment_id', 1100)
+    `);
+
+    await pool.query(`
       CREATE TABLE IF NOT EXISTS medical_history (
         id INT AUTO_INCREMENT PRIMARY KEY,
         patientId VARCHAR(50) NOT NULL,
