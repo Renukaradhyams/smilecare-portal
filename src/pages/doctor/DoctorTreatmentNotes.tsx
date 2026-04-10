@@ -69,7 +69,7 @@ export default function DoctorTreatmentNotes() {
   const searchRef = useRef<HTMLDivElement>(null);
 
   const suggestions = medSearch.length > 0
-    ? medicines.filter((m) => m.name.toLowerCase().includes(medSearch.toLowerCase()))
+    ? (Array.isArray(medicines) ? medicines : []).filter((m) => m.name.toLowerCase().includes(medSearch.toLowerCase()))
     : [];
 
   const addMedicine = (med: Medicine) => {
@@ -79,13 +79,13 @@ export default function DoctorTreatmentNotes() {
     setShowSuggestions(false);
   };
 
-  const removeMedicine = (id: string) => setSelectedMeds(selectedMeds.filter((s) => s.medicine.id !== id));
+  const removeMedicine = (id: string) => setSelectedMeds((Array.isArray(selectedMeds) ? selectedMeds : []).filter((s) => s.medicine.id !== id));
 
   const updateMed = (id: string, field: string, value: string | number) => {
-    setSelectedMeds(selectedMeds.map((s) => s.medicine.id === id ? { ...s, [field]: value } : s));
+    setSelectedMeds((Array.isArray(selectedMeds) ? selectedMeds : []).map((s) => s.medicine.id === id ? { ...s, [field]: value } : s));
   };
 
-  const totalAmount = selectedMeds.reduce((sum, s) => sum + s.medicine.price * s.quantity, 0);
+  const totalAmount = (Array.isArray(selectedMeds) ? selectedMeds : []).reduce((sum, s) => sum + s.medicine.price * s.quantity, 0);
 
   const handleSave = async () => {
     if (!selectedPatient || selectedMeds.length === 0) return;
@@ -130,7 +130,7 @@ export default function DoctorTreatmentNotes() {
         <div className="bg-card rounded-2xl border p-6">
           <h3 className="text-lg font-bold text-foreground mb-4">Select Patient</h3>
           <div className="space-y-2">
-            {patients.map((patient) => (
+            {(Array.isArray(patients) ? patients : []).map((patient) => (
               <button key={patient.id} onClick={() => { setSelectedPatient(patient); setSelectedMeds([]); setDiagnosis(""); setTreatmentPlan(""); }}
                 className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left ${
                   selectedPatient?.id === patient.id ? "bg-primary/10 border-l-4 border-primary" : "hover:bg-muted"
@@ -144,7 +144,7 @@ export default function DoctorTreatmentNotes() {
                 </div>
               </button>
             ))}
-            {patients.length === 0 && <p className="text-center text-sm text-muted-foreground py-8">No patients available</p>}
+            {(Array.isArray(patients) ? patients : []).length === 0 && <p className="text-center text-sm text-muted-foreground py-8">No patients available</p>}
           </div>
         </div>
 
@@ -336,7 +336,7 @@ export default function DoctorTreatmentNotes() {
             <div className="space-y-4">
               <h3 className="text-xs font-black uppercase text-primary tracking-[0.2em]">Rx Medications</h3>
               <div className="space-y-3">
-                {selectedMeds.map((sel, i) => (
+                {(Array.isArray(selectedMeds) ? selectedMeds : []).map((sel, i) => (
                   <div key={i} className="flex items-center justify-between p-4 rounded-2xl border border-border/50 bg-white/50 dark:bg-black/10">
                     <div>
                       <p className="text-sm font-bold text-foreground">{sel.medicine.name}</p>

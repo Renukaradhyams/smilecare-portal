@@ -94,7 +94,7 @@ export default function InteractiveCalendar({
     setIsLoading(true);
     try {
       const data = await api.getAdminAppointments(); 
-      setAppointments(data);
+      setAppointments(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Calendar fetch error:", err);
     } finally {
@@ -127,10 +127,10 @@ export default function InteractiveCalendar({
 
   const getAptsForSlot = (date: Date, timeSlot: string) => {
     const dateStr = formatDate(date);
-    const fromMock = appointments.filter(
+    const fromMock = (Array.isArray(appointments) ? appointments : []).filter(
       (a) => a.date === dateStr && (a.timeSlot === timeSlot || a.time === timeSlot) && a.status !== "cancelled" && (!doctorId || a.doctorId === doctorId)
     );
-    const fromBooked = bookedSlots.filter(
+    const fromBooked = (Array.isArray(bookedSlots) ? bookedSlots : []).filter(
       (b) => b.date === dateStr && b.time === timeSlot && (!doctorId || b.doctorId === doctorId)
     );
     return { mock: fromMock, booked: fromBooked, isBooked: fromMock.length > 0 || fromBooked.length > 0 };
@@ -206,7 +206,7 @@ export default function InteractiveCalendar({
     const targetKey = `${targetDate}-${targetTime}`;
     if (dragItem.source === targetKey) return;
 
-    const targetApts = appointments.filter((a) => a.date === targetDate && a.timeSlot === targetTime && a.status !== "Cancelled");
+    const targetApts = (Array.isArray(appointments) ? appointments : []).filter((a) => a.date === targetDate && a.timeSlot === targetTime && a.status !== "Cancelled");
     if (targetApts.length > 0) {
       toast({ title: "🔒 Cannot Reschedule", description: "Target slot is already booked.", variant: "destructive" });
       setDragItem(null);
@@ -445,7 +445,7 @@ export default function InteractiveCalendar({
                     <select value={selectedPatient} onChange={(e) => setSelectedPatient(e.target.value)}
                       className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                       <option value="">Choose a patient...</option>
-                      {patients.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                      {(Array.isArray(patients) ? patients : []).map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
                     </select>
                   </div>
                   <div>
@@ -453,7 +453,7 @@ export default function InteractiveCalendar({
                     <select value={selectedDoctor} onChange={(e) => setSelectedDoctor(e.target.value)} disabled={!!doctorId}
                       className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60">
                       <option value="">Choose a doctor...</option>
-                      {doctorsList.map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
+                      {(Array.isArray(doctorsList) ? doctorsList : []).map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
                     </select>
                   </div>
                   <div>

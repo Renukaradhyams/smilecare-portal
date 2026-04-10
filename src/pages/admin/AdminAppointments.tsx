@@ -40,7 +40,7 @@ export default function AdminAppointments() {
   }, [navigate, toast]);
 
   const filtered = (Array.isArray(appointments) && filterStatus)
-    ? appointments.filter((a) => a.status?.toLowerCase() === filterStatus.toLowerCase())
+    ? (appointments as any[]).filter((a) => a.status?.toLowerCase() === filterStatus.toLowerCase())
     : (Array.isArray(appointments) ? appointments : []);
 
   const updateStatus = async (id: string, newStatus: string) => {

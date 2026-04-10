@@ -40,7 +40,7 @@ export default function PharmacistMedicines() {
     fetchMedicines();
   }, [navigate]);
 
-  const filtered = medicines.filter((m) => m.name.toLowerCase().includes(search.toLowerCase()));
+  const filtered = (Array.isArray(medicines) ? medicines : []).filter((m) => m.name.toLowerCase().includes(search.toLowerCase()));
 
   const openAdd = () => { setEditMed(null); setForm({ name: "", type: "Tablet", price: "", stock: "", expiry: "" }); setShowModal(true); };
   const openEdit = (med: Medicine) => { setEditMed(med); setForm({ name: med.name, type: med.type, price: String(med.price), stock: String(med.stock), expiry: med.expiry }); setShowModal(true); };

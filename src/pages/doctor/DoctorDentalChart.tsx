@@ -115,10 +115,10 @@ export default function DoctorDentalChart() {
     }
   };
 
-  const upperRight = teeth.filter((t) => t.id.startsWith("1"));
-  const upperLeft = teeth.filter((t) => t.id.startsWith("2"));
-  const lowerLeft = teeth.filter((t) => t.id.startsWith("3"));
-  const lowerRight = teeth.filter((t) => t.id.startsWith("4"));
+  const upperRight = (Array.isArray(teeth) ? teeth : []).filter((t) => t.id.startsWith("1"));
+  const upperLeft = (Array.isArray(teeth) ? teeth : []).filter((t) => t.id.startsWith("2"));
+  const lowerLeft = (Array.isArray(teeth) ? teeth : []).filter((t) => t.id.startsWith("3"));
+  const lowerRight = (Array.isArray(teeth) ? teeth : []).filter((t) => t.id.startsWith("4"));
 
   const ToothSVG = ({ tooth, isUpper }: { tooth: ToothInfo; isUpper: boolean }) => {
     const isSelected = selectedTooth?.id === tooth.id;
@@ -166,9 +166,9 @@ export default function DoctorDentalChart() {
                </h3>
                <div className="space-y-4">
                   {[
-                    { label: "Healthy / Normal", color: "bg-muted border-muted-foreground/30", count: teeth.filter(t => t.status === 'normal' || !t.status).length },
-                    { label: "Completed Treatment", color: "bg-emerald-400 border-emerald-600", count: teeth.filter(t => t.status === 'treated').length },
-                    { label: "Action Required", color: "bg-amber-400 border-amber-600", count: teeth.filter(t => t.status === 'pending').length },
+                    { label: "Healthy / Normal", color: "bg-muted border-muted-foreground/30", count: (Array.isArray(teeth) ? teeth : []).filter((t: any) => t.status === 'normal' || !t.status).length },
+                    { label: "Completed Treatment", color: "bg-emerald-400 border-emerald-600", count: (Array.isArray(teeth) ? teeth : []).filter((t: any) => t.status === 'treated').length },
+                    { label: "Action Required", color: "bg-amber-400 border-amber-600", count: (Array.isArray(teeth) ? teeth : []).filter((t: any) => t.status === 'pending').length },
                   ].map((item) => (
                     <div key={item.label} className="flex items-center justify-between group">
                       <div className="flex items-center gap-3">

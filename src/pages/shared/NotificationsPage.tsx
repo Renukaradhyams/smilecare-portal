@@ -29,7 +29,7 @@ export default function NotificationsPage({ layout: Layout }: { layout: any }) {
   const [filter, setFilter] = useState<"all" | "unread" | "urgent">("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filtered = notifications.filter(n => {
+  const filtered = (Array.isArray(notifications) ? notifications : []).filter(n => {
     const matchesSearch = n.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
                          n.message.toLowerCase().includes(searchQuery.toLowerCase());
     if (filter === "unread") return !n.isRead && matchesSearch;

@@ -11,7 +11,7 @@ export default function LiveQueueTV() {
   const fetchQueue = async () => {
     try {
       const data = await api.getLiveQueue();
-      setAppointments(data.data);
+      setAppointments(Array.isArray(data?.data) ? data.data : []);
     } catch (err) {
       console.error("TV Queue: failed to fetch:", err);
     }
@@ -27,8 +27,8 @@ export default function LiveQueueTV() {
     };
   }, []);
 
-  const inProgress = appointments.filter((a) => ["In Progress", "In Treatment"].includes(a.status));
-  const waiting = appointments.filter((a) => ["Waiting", "Scheduled", "scheduled"].includes(a.status)).slice(0, 5);
+  const inProgress = (Array.isArray(appointments) ? appointments : []).filter((a) => ["In Progress", "In Treatment"].includes(a.status));
+  const waiting = (Array.isArray(appointments) ? appointments : []).filter((a) => ["Waiting", "Scheduled", "scheduled"].includes(a.status)).slice(0, 5);
 
   return (
     <div className="min-h-screen bg-[#050510] text-white p-8 font-sans overflow-hidden relative">

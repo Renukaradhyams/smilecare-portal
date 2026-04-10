@@ -408,28 +408,15 @@ export default function StaffPatientDetail() {
                   <h3 className="font-bold text-sm uppercase tracking-widest text-muted-foreground flex items-center gap-2">
                     <Activity className="h-4 w-4 text-primary" /> Visual Legend
                   </h3>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 rounded-full bg-muted border" />
-                        <span className="text-xs font-medium">Healthy / Normal</span>
-                      </div>
-                      <span className="text-xs font-bold">{teeth.filter(t => t.status === "normal").length}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 rounded-full bg-emerald-400 border border-emerald-600" />
-                        <span className="text-xs font-medium">Completed Treatment</span>
-                      </div>
-                      <span className="text-xs font-bold">{teeth.filter(t => t.status === "treated").length}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <div className="w-4 h-4 rounded-full bg-amber-400 border border-amber-600" />
-                        <span className="text-xs font-medium">Action Required</span>
-                      </div>
-                      <span className="text-xs font-bold">{teeth.filter(t => t.status === "pending").length}</span>
-                    </div>
+                  <div className="flex items-center justify-between py-2">
+                    <div className="text-center"><p className="text-[10px] text-muted-foreground uppercase mb-1 font-bold">Healthy</p>
+                      <span className="text-xs font-bold">{(Array.isArray(teeth) ? teeth : []).filter(t => t.status === "normal").length}</span></div>
+                    <div className="w-px h-8 bg-border/40" />
+                    <div className="text-center"><p className="text-[10px] text-muted-foreground uppercase mb-1 font-bold">Treated</p>
+                      <span className="text-xs font-bold">{(Array.isArray(teeth) ? teeth : []).filter(t => t.status === "treated").length}</span></div>
+                    <div className="w-px h-8 bg-border/40" />
+                    <div className="text-center"><p className="text-[10px] text-muted-foreground uppercase mb-1 font-bold">Pending</p>
+                      <span className="text-xs font-bold">{(Array.isArray(teeth) ? teeth : []).filter(t => t.status === "pending").length}</span></div>
                   </div>
                 </div>
 
@@ -444,17 +431,17 @@ export default function StaffPatientDetail() {
               <div className="lg:col-span-2 bg-card rounded-2xl border p-8 flex flex-col items-center justify-center">
                 <div className="space-y-12">
                   <div className="flex gap-4 justify-center items-end">
-                    <div className="flex gap-1.5 items-end">{teeth.filter(t => t.id.startsWith("1")).map(t => <ToothSVG key={t.id} tooth={t} isUpper />)}</div>
+                    <div className="flex gap-1.5 items-end">{(Array.isArray(teeth) ? teeth : []).filter(t => t.id.startsWith("1")).map(t => <ToothSVG key={t.id} tooth={t} isUpper />)}</div>
                     <div className="w-px h-12 bg-border mx-1" />
-                    <div className="flex gap-1.5 items-end">{teeth.filter(t => t.id.startsWith("2")).map(t => <ToothSVG key={t.id} tooth={t} isUpper />)}</div>
+                    <div className="flex gap-1.5 items-end">{(Array.isArray(teeth) ? teeth : []).filter(t => t.id.startsWith("2")).map(t => <ToothSVG key={t.id} tooth={t} isUpper />)}</div>
                   </div>
                   <div className="w-full h-px border-t border-dashed border-border relative">
                     <span className="absolute left-1/2 -top-2.5 -translate-x-1/2 bg-card px-3 text-[9px] font-black uppercase text-muted-foreground tracking-widest">Occlusal Plan</span>
                   </div>
                   <div className="flex gap-4 justify-center items-start">
-                    <div className="flex gap-1.5 items-start">{teeth.filter(t => t.id.startsWith("4")).map(t => <ToothSVG key={t.id} tooth={t} isUpper={false} />)}</div>
+                    <div className="flex gap-1.5 items-start">{(Array.isArray(teeth) ? teeth : []).filter(t => t.id.startsWith("4")).map(t => <ToothSVG key={t.id} tooth={t} isUpper={false} />)}</div>
                     <div className="w-px h-12 bg-border mx-1" />
-                    <div className="flex gap-1.5 items-start">{teeth.filter(t => t.id.startsWith("3")).map(t => <ToothSVG key={t.id} tooth={t} isUpper={false} />)}</div>
+                    <div className="flex gap-1.5 items-start">{(Array.isArray(teeth) ? teeth : []).filter(t => t.id.startsWith("3")).map(t => <ToothSVG key={t.id} tooth={t} isUpper={false} />)}</div>
                   </div>
                 </div>
               </div>

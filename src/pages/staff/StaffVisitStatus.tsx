@@ -20,7 +20,7 @@ export default function StaffVisitStatus() {
   const fetchQueue = async () => {
     try {
       const data = await api.getLiveQueue();
-      setAppointments(data.data);
+      setAppointments(Array.isArray(data.data) ? data.data : []);
     } catch (err) {
       console.error("Staff Queue: failed to fetch:", err);
     } finally {
@@ -43,9 +43,9 @@ export default function StaffVisitStatus() {
     }
   };
 
-  const waiting = appointments.filter((a) => ["Waiting", "Scheduled", "scheduled"].includes(a.status));
-  const inProgress = appointments.filter((a) => ["In Progress", "In Treatment"].includes(a.status));
-  const completed = appointments.filter((a) => ["Completed", "completed"].includes(a.status));
+  const waiting = (Array.isArray(appointments) ? appointments : []).filter((a) => ["Waiting", "Scheduled", "scheduled"].includes(a.status));
+  const inProgress = (Array.isArray(appointments) ? appointments : []).filter((a) => ["In Progress", "In Treatment"].includes(a.status));
+  const completed = (Array.isArray(appointments) ? appointments : []).filter((a) => ["Completed", "completed"].includes(a.status));
 
   const StatusCard = ({ apt }: { apt: typeof appointments[0] }) => {
     const treatColor = getColorForTreatment(apt.treatmentType);

@@ -73,13 +73,13 @@ export default function AdminReports() {
     let csv = "";
     if (tab === "patients") {
       csv = "ID,Name,Age,Phone,Email,Doctor,Status,Registered Date\n" +
-        patients.map((p) => {
-          const doc = doctors.find((d) => d.id === p.assignedDoctor);
+        (Array.isArray(patients) ? patients : []).map((p) => {
+          const doc = (Array.isArray(doctors) ? doctors : []).find((d) => d.id === p.assignedDoctor);
           return `${p.id},${p.name},${p.age || "N/A"},${p.phone || "N/A"},${p.email || "N/A"},${doc?.name || "N/A"},${p.status},${p.registeredDate}`;
         }).join("\n");
     } else if (tab === "appointments") {
       csv = "ID,Patient,Doctor,Date,Time,Type,Status\n" +
-        appointments.map((a) => `${a.id},${a.patientName},${a.doctorName},${a.date},${a.timeSlot},${a.treatmentType},${a.status}`).join("\n");
+        (Array.isArray(appointments) ? appointments : []).map((a) => `${a.id},${a.patientName},${a.doctorName},${a.date},${a.timeSlot},${a.treatmentType},${a.status}`).join("\n");
     } else if (tab === "billing") {
       csv = "Patient,Description,Date,Amount,Status\n" +
         (Array.isArray(patients) ? patients : []).flatMap((p) => (Array.isArray(p.billingHistory) ? p.billingHistory : []).map((b: any) => `${p.name},${b.description},${b.date},${b.amount},${b.status}`)).join("\n");
@@ -104,8 +104,8 @@ export default function AdminReports() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         {[
-          { label: "Total Patients", value: patients.length, icon: Users, color: "bg-primary/10 text-primary" },
-          { label: "Total Appointments", value: appointments.length, icon: Calendar, color: "bg-success/10 text-success" },
+          { label: "Total Patients", value: (Array.isArray(patients) ? patients : []).length, icon: Users, color: "bg-primary/10 text-primary" },
+          { label: "Total Appointments", value: (Array.isArray(appointments) ? appointments : []).length, icon: Calendar, color: "bg-success/10 text-success" },
           { label: "Total Revenue", value: `₹${totalRevenue.toLocaleString()}`, icon: DollarSign, color: "bg-warning/10 text-warning" },
           { label: "Pending Amount", value: `₹${pendingAmount.toLocaleString()}`, icon: TrendingUp, color: "bg-destructive/10 text-destructive" },
         ].map((stat, i) => (
@@ -219,8 +219,8 @@ export default function AdminReports() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {patients.map((p) => {
-                  const doc = doctors.find((d) => d.id === p.assignedDoctor);
+                {(Array.isArray(patients) ? patients : []).map((p) => {
+                  const doc = (Array.isArray(doctors) ? doctors : []).find((d) => d.id === p.assignedDoctor);
                   return (
                     <TableRow key={p.id}>
                       <TableCell className="font-medium">{p.name}</TableCell>
@@ -262,7 +262,7 @@ export default function AdminReports() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {appointments.map((a) => (
+                {(Array.isArray(appointments) ? appointments : []).map((a) => (
                   <TableRow key={a.id}>
                     <TableCell className="font-medium">{a.patientName}</TableCell>
                     <TableCell>{a.doctorName}</TableCell>
@@ -301,7 +301,7 @@ export default function AdminReports() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {patients.flatMap((p) => (p.billingHistory || []).map((b: any) => ({ ...b, patientName: p.name }))).map((b: any, idx) => (
+                {(Array.isArray(patients) ? patients : []).flatMap((p) => (Array.isArray(p.billingHistory) ? p.billingHistory : []).map((b: any) => ({ ...b, patientName: p.name }))).map((b: any, idx) => (
                   <TableRow key={b.id || idx}>
                     <TableCell className="font-medium">{b.patientName}</TableCell>
                     <TableCell>{b.description}</TableCell>

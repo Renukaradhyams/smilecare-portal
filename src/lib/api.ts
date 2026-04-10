@@ -237,7 +237,10 @@ export const api = {
     return Array.isArray(res.data) ? res.data : [];
   },
 
-  getLiveQueue: () => requestJson('/staff/live-queue', { headers: getAuthHeaders() }),
+  getLiveQueue: async () => {
+    const res = await requestJson('/staff/live-queue', { headers: getAuthHeaders() });
+    return { ...res, data: Array.isArray(res?.data) ? res.data : [] };
+  },
 
   // Pharmacist
   getMedicines: async () => {
@@ -281,9 +284,12 @@ export const api = {
   }),
 
   // Notifications
-  getNotifications: (userId: string, role: string) => requestJson(`/notifications/${userId}/${role}`, {
-    headers: getAuthHeaders(),
-  }),
+  getNotifications: async (userId: string, role: string) => {
+    const res = await requestJson(`/notifications/${userId}/${role}`, {
+      headers: getAuthHeaders(),
+    });
+    return Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
+  },
 
   createNotification: (data: any) => requestJson('/notifications', {
     method: 'POST',

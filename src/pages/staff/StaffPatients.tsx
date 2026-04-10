@@ -30,7 +30,7 @@ export default function StaffPatients() {
     fetchPatients();
   }, [navigate]);
 
-  const filtered = patients.filter((p) =>
+  const filtered = (Array.isArray(patients) ? patients : []).filter((p) =>
     p.name?.toLowerCase().includes(search.toLowerCase()) || p.id?.toString().toLowerCase().includes(search.toLowerCase())
   );
 

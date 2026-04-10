@@ -106,8 +106,8 @@ export default function Blog() {
   const [isLoading, setIsLoading] = useState(false);
 
   const filteredPosts = activeCategory === "All" 
-    ? blogPosts 
-    : blogPosts.filter(post => post.category === activeCategory);
+    ? (Array.isArray(blogPosts) ? blogPosts : []) 
+    : (Array.isArray(blogPosts) ? blogPosts : []).filter(post => post.category === activeCategory);
 
   const handleCategoryChange = (category: string) => {
     setIsLoading(true);

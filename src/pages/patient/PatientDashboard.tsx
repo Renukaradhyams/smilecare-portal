@@ -50,7 +50,7 @@ export default function PatientDashboard() {
         ]);
         
         // Filter locally for demo if backend doesn't filter
-        const myAppts = appts.filter((a: any) => a.patientId === patientId || a.patientPhone === parsedAuth.phone);
+        const myAppts = (Array.isArray(appts) ? appts : []).filter((a: any) => a.patientId === patientId || a.patientPhone === parsedAuth.phone);
         setAppointments(myAppts);
         setMedicalHistory(history);
       } catch (err) {
@@ -68,13 +68,13 @@ export default function PatientDashboard() {
     navigate("/patient/login");
   };
 
-  const upcoming = appointments.filter((a) => a.status === "Scheduled" || a.status === "Confirmed");
-  const history = appointments.filter((a) => a.status === "Completed" || a.status === "cancelled");
+  const upcoming = (Array.isArray(appointments) ? appointments : []).filter((a) => a.status === "Scheduled" || a.status === "Confirmed");
+  const history = (Array.isArray(appointments) ? appointments : []).filter((a) => a.status === "Completed" || a.status === "cancelled");
 
   const stats = [
     { label: "Upcoming", value: upcoming.length, icon: CalendarDays, color: "text-primary", bg: "bg-primary/15" },
-    { label: "Completed", value: history.filter(a => a.status === 'Completed').length, icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-500/15" },
-    { label: "Health Records", value: medicalHistory.length, icon: HeartPulse, color: "text-rose-500", bg: "bg-rose-500/15" },
+    { label: "Completed", value: (Array.isArray(history) ? history : []).filter(a => a.status === 'Completed').length, icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-500/15" },
+    { label: "Health Records", value: (Array.isArray(medicalHistory) ? medicalHistory : []).length, icon: HeartPulse, color: "text-rose-500", bg: "bg-rose-500/15" },
     { label: "Total Visits", value: appointments.length, icon: Activity, color: "text-violet-500", bg: "bg-violet-500/15" },
   ];
 

@@ -65,7 +65,7 @@ export default function DoctorMyPatients() {
   }, [selectedPatientId]);
 
   const currentPatients = (viewMode === "assigned" ? assignedPatients : allPatients) || [];
-  const filtered = currentPatients.filter((p) => p.name?.toLowerCase().includes(search.toLowerCase()));
+  const filtered = (Array.isArray(currentPatients) ? currentPatients : []).filter((p) => p.name?.toLowerCase().includes(search.toLowerCase()));
   const selectedPatient = (allPatients?.find((p) => p.id === selectedPatientId) || assignedPatients?.find((p) => p.id === selectedPatientId));
 
   return (
@@ -221,19 +221,17 @@ export default function DoctorMyPatients() {
                         <Activity className="h-4 w-4 text-primary" /> Active Treatments
                       </h3>
                       <div className="space-y-2">
-                        {(selectedPatient.treatments || []).filter((t: any) => t.status !== "Completed").map((t: any) => (
-                          <div key={t.id} className="p-3 rounded-xl border bg-card flex items-center justify-between">
-                            <div>
-                              <p className="text-sm font-medium text-foreground">{t.procedure}</p>
-                              <p className="text-xs text-muted-foreground">{t.date} • {t.tooth || "General"}</p>
+                        {(Array.isArray(selectedPatient?.treatments) ? selectedPatient.treatments : []).filter((t: any) => t.status !== "Completed").map((t: any) => (
+                          <div key={t.id} className="p-3 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="w-2 h-2 rounded-full bg-orange-500" />
+                              <span className="text-sm font-medium">{t.name || t.type}</span>
                             </div>
-                            <Badge variant="outline" className={cn("text-xs rounded-lg",
-                              t.status === "Ongoing" ? "bg-primary/10 text-primary" : "bg-warning/10 text-warning"
-                            )}>{t.status}</Badge>
+                            <Badge variant="outline" className="text-[10px] bg-white">{t.status}</Badge>
                           </div>
                         ))}
-                        {(selectedPatient.treatments || []).filter((t: any) => t.status !== "Completed").length === 0 && (
-                          <p className="text-sm text-muted-foreground">No active treatments</p>
+                        {(Array.isArray(selectedPatient?.treatments) ? selectedPatient.treatments : []).filter((t: any) => t.status !== "Completed").length === 0 && (
+                          <p className="text-center py-4 text-xs text-muted-foreground">No pending treatments</p>
                         )}
                       </div>
                     </div>

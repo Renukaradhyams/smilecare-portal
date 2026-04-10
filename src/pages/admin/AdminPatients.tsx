@@ -107,7 +107,7 @@ export default function AdminPatients() {
           </div>
           <select value={filterDoctor} onChange={(e) => setFilterDoctor(e.target.value)} className="border rounded-xl px-3 py-2 text-sm bg-background text-foreground">
             <option value="">All Doctors</option>
-            {doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            {(Array.isArray(doctors) ? doctors : []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
           <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="border rounded-xl px-3 py-2 text-sm bg-background text-foreground">
             <option value="">All Status</option>

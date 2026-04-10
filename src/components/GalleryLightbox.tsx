@@ -118,13 +118,15 @@ export function AnimatedGalleryGrid({ images, filteredImages }: AnimatedGalleryP
   
   const nextImage = () => {
     if (lightboxIndex !== null) {
-      setLightboxIndex((lightboxIndex + 1) % filteredImages.length);
+      const len = (Array.isArray(filteredImages) ? filteredImages.length : 0);
+      setLightboxIndex(len > 0 ? (lightboxIndex + 1) % len : null);
     }
   };
   
   const prevImage = () => {
     if (lightboxIndex !== null) {
-      setLightboxIndex((lightboxIndex - 1 + filteredImages.length) % filteredImages.length);
+      const len = (Array.isArray(filteredImages) ? filteredImages.length : 0);
+      setLightboxIndex(len > 0 ? (lightboxIndex - 1 + len) % len : null);
     }
   };
 
@@ -135,7 +137,7 @@ export function AnimatedGalleryGrid({ images, filteredImages }: AnimatedGalleryP
         className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
       >
         <AnimatePresence mode="popLayout">
-          {filteredImages.map((image, index) => (
+          {(Array.isArray(filteredImages) ? filteredImages : []).map((image, index) => (
             <motion.div
               key={image.src}
               layout

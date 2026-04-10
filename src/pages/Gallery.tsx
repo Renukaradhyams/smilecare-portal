@@ -34,8 +34,8 @@ export default function Gallery() {
   const [activeCategory, setActiveCategory] = useState("All");
 
   const filteredImages = activeCategory === "All"
-    ? galleryImages
-    : galleryImages.filter((img) => img.category === activeCategory);
+    ? (Array.isArray(galleryImages) ? galleryImages : [])
+    : (Array.isArray(galleryImages) ? galleryImages : []).filter((img) => img.category === activeCategory);
 
   return (
     <Layout>

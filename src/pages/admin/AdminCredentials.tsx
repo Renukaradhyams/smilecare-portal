@@ -80,7 +80,7 @@ export default function AdminCredentials() {
     }
   };
 
-  const filtered = credentials.filter(c => 
+  const filtered = (Array.isArray(credentials) ? credentials : []).filter(c => 
     c.username.toLowerCase().includes(search.toLowerCase()) || 
     c.role.toLowerCase().includes(search.toLowerCase())
   );

@@ -36,7 +36,7 @@ export default function PharmacistPrescriptions() {
     fetchPrescriptions();
   }, [navigate]);
 
-  const filtered = filter === "all" ? prescriptions : prescriptions.filter((r) => r.status === filter);
+  const filtered = filter === "all" ? (Array.isArray(prescriptions) ? prescriptions : []) : (Array.isArray(prescriptions) ? prescriptions : []).filter((r) => r.status === filter);
 
   const updateStatus = async (id: string, status: "Prepared" | "Dispensed") => {
     try {
@@ -82,7 +82,7 @@ export default function PharmacistPrescriptions() {
                   <TableCell className="font-medium">{rx.patientName}</TableCell>
                   <TableCell>{rx.doctorName}</TableCell>
                   <TableCell>{rx.date}</TableCell>
-                  <TableCell>{rx.medicines.length} items</TableCell>
+                  <TableCell>{Array.isArray(rx.medicines) ? rx.medicines.length : 0} items</TableCell>
                   <TableCell className="font-medium">₹{rx.totalAmount.toLocaleString()}</TableCell>
                   <TableCell>
                     <Badge variant="outline" className={`rounded-lg text-xs ${
