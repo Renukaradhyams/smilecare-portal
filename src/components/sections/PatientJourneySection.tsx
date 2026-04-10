@@ -5,7 +5,8 @@ import {
   ClipboardList, 
   Clock,
   ArrowRight,
-  Stethoscope
+  Stethoscope,
+  Smile
 } from "lucide-react";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Badge } from "@/components/ui/badge";
