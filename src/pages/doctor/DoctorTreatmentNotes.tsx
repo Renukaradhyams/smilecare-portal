@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { Save, Plus, Trash2, Search, X, Receipt } from "lucide-react";
+import { Save, Plus, Trash2, Search, X, Receipt, Eye } from "lucide-react";
 import { DoctorLayout } from "@/components/doctor/DoctorLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,8 +46,8 @@ export default function DoctorTreatmentNotes() {
         api.getMedicines()
       ]);
       setPatients(statsData.patients || []);
-      setMedicines(medData || []);
-      if (statsData.patients?.length > 0) setSelectedPatient(statsData.patients[0]);
+      setMedicines(Array.isArray(medData.data) ? medData.data : (Array.isArray(medData) ? medData : []));
+      if (statsData.patients?.length > 0 && !selectedPatient) setSelectedPatient(statsData.patients[0]);
     } catch (err) {
       console.error("Doctor notes fetch error:", err);
     } finally {
@@ -277,8 +277,24 @@ export default function DoctorTreatmentNotes() {
                     ))}
                     {/* Total */}
                     <div className="flex justify-between items-center p-4 rounded-xl bg-primary/5 border border-primary/20">
-                      <span className="font-semibold text-foreground">Total Amount</span>
-                      <span className="text-xl font-bold text-primary">₹{totalAmount.toLocaleString()}</span>
+                      <div className="flex items-center gap-4">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="text-primary hover:bg-primary/10 rounded-lg gap-2 font-bold"
+                          onClick={() => {
+                            setMedSearch("");
+                            setShowSuggestions(false);
+                            searchRef.current?.querySelector("input")?.focus();
+                          }}
+                        >
+                          <Plus className="w-4 h-4" /> Add Another Medicine
+                        </Button>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-1">Total Amount</p>
+                        <span className="text-xl font-bold text-primary">₹{totalAmount.toLocaleString()}</span>
+                      </div>
                     </div>
                   </div>
                 ) : (
