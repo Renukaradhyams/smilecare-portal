@@ -105,6 +105,21 @@ export default function DoctorTreatmentNotes() {
         })),
         totalAmount
       });
+
+      // Notify Pharmacist in real-time
+      try {
+        await api.createNotification({
+          title: "New Prescription Created",
+          message: `A new prescription has been issued for ${selectedPatient.name} by Dr. ${auth.name || 'Doctor'}. Please prepare the medications.`,
+          type: "success",
+          targetRole: "pharmacist",
+          toUser: "all",
+          priority: "urgent"
+        });
+      } catch (notifyErr) {
+        console.error("Failed to notify pharmacist:", notifyErr);
+      }
+
       toast({ title: "Prescription Created", description: `Saved for ${selectedPatient?.name}. Pharmacy notified.` });
       setDiagnosis("");
       setTreatmentPlan("");
