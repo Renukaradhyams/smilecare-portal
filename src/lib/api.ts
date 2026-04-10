@@ -42,7 +42,15 @@ const requestJson = async (path: string, options?: RequestInit) => {
       const data = await parseResponseBody(res);
       if (!res.ok) {
         if (apiBases.length > 1 && res.status === 404 && baseUrl !== apiBases[apiBases.length - 1]) continue;
-        const message = (data && data.message) || `Request failed with status ${res.status}`;
+        
+        let message = `Request failed with status ${res.status}`;
+        if (data) {
+          if (data.details) {
+            message = `${data.message}: ${data.details}`;
+          } else if (data.message) {
+            message = data.message;
+          }
+        }
         throw new Error(message);
       }
       return data;
