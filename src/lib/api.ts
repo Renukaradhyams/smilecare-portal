@@ -1,0 +1,288 @@
+const configuredApiBaseUrl = ((import.meta as any).env.VITE_API_BASE_URL ?? '').trim();
+
+const normalizeBaseUrl = (url: string) => url.replace(/\/$/, '');
+
+const getCandidateApiBaseUrls = () => {
+  const urls: string[] = [];
+  if (configuredApiBaseUrl) urls.push(configuredApiBaseUrl);
+  if (typeof window !== 'undefined') urls.push(`${window.location.origin}/api`);
+  const isLocal = typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  if (isLocal) {
+    urls.push('http://localhost:3000/api');
+    urls.push('http://127.0.0.1:3000/api');
+  }
+  return [...new Set(urls.map(normalizeBaseUrl))];
+};
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem('adminAuthToken') ||
+    localStorage.getItem('staffAuthToken') ||
+    localStorage.getItem('doctorAuthToken') ||
+    localStorage.getItem('pharmacistAuthToken');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': token ? `Bearer ${token}` : '',
+  };
+};
+
+const parseResponseBody = async (res: Response) => {
+  const text = await res.text();
+  if (!text) return null;
+  try { return JSON.parse(text); } catch { return null; }
+};
+
+const requestJson = async (path: string, options?: RequestInit) => {
+  const apiBases = getCandidateApiBaseUrls();
+  let lastError: Error | null = null;
+  for (const baseUrl of apiBases) {
+    const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
+    try {
+      const res = await fetch(url, options);
+      const data = await parseResponseBody(res);
+      if (!res.ok) {
+        if (apiBases.length > 1 && res.status === 404 && baseUrl !== apiBases[apiBases.length - 1]) continue;
+        const message = (data && data.message) || `Request failed with status ${res.status}`;
+        throw new Error(message);
+      }
+      return data;
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error('Request failed');
+    }
+  }
+  throw lastError || new Error('Request failed');
+};
+
+export interface Doctor {
+  id: string;
+  name: string;
+  specialization: string;
+  qualification: string;
+  experience: string;
+  image: string;
+  workingHoursStart: string;
+  workingHoursEnd: string;
+}
+
+export interface Appointment {
+  id: string;
+  patientName: string;
+  patientEmail: string;
+  patientPhone: string;
+  doctorId: string;
+  doctorName: string;
+  date: string;
+  timeSlot: string;
+  treatmentType: string;
+  status: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export const api = {
+  // Public
+  getDoctors: (): Promise<Doctor[]> => requestJson('/doctors'),
+
+  getAvailableSlots: async (date: string, doctorId: string) => {
+    const data = await requestJson(`/available-slots?date=${date}&doctorId=${doctorId}`);
+    return data.slots;
+  },
+
+  bookAppointment: (data: any) => requestJson('/appointments', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  }),
+
+  trackAppointment: (id: string) => requestJson(`/appointments/track/${id}`),
+
+  // Auth
+  login: (email: string, password: string, role: string) => requestJson('/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password, role }),
+  }),
+
+  // Admin / General Appts
+  getAppointments: async (): Promise<Appointment[]> => {
+    const res = await requestJson('/admin/appointments', { headers: getAuthHeaders() });
+    return Array.isArray(res.data) ? res.data : [];
+  },
+
+  getAdminAppointments: function () { return this.getAppointments(); },
+
+  updateAppointmentStatus: (id: string, status: string) => requestJson(`/admin/appointments/${id}/status`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ status }),
+  }),
+
+  rescheduleAppointment: (id: string, date: string, timeSlot: string) => requestJson(`/admin/appointments/${id}/reschedule`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ date, timeSlot }),
+  }),
+
+  // Patients
+  getPatients: async () => {
+    const res = await requestJson('/admin/patients', { headers: getAuthHeaders() });
+    return Array.isArray(res.data) ? res.data : [];
+  },
+
+  getPatient: (id: string) => requestJson(`/admin/patients/${id}`, { headers: getAuthHeaders() }),
+  getPatientById: function (id: string) { return this.getPatient(id); },
+
+  registerPatient: (data: any) => requestJson('/admin/patients', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  updatePatient: (id: string, data: any) => requestJson(`/admin/patients/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  deletePatient: (id: string) => requestJson(`/admin/patients/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  }),
+
+  // Clinical / History
+  getMedicalHistory: async (patientId: string) => {
+    const res = await requestJson(`/admin/patients/${patientId}/medical-history`, { headers: getAuthHeaders() });
+    return Array.isArray(res.data) ? res.data : [];
+  },
+
+  getPatientMedicalHistory: function (id: string) { return this.getMedicalHistory(id); },
+
+  addMedicalHistory: (patientId: string, data: any) => requestJson(`/admin/patients/${patientId}/medical-history`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  getDentalChart: (patientId: string) => requestJson(`/admin/patients/${patientId}/dental-chart`, { headers: getAuthHeaders() }),
+
+  updateDentalChart: (patientId: string, chartData: any) => requestJson(`/admin/patients/${patientId}/dental-chart`, {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(chartData),
+  }),
+
+  getFullPatientHistory: async (patientId: string) => {
+    const isDoctor = !!localStorage.getItem('doctorAuthToken');
+    const path = isDoctor ? `/doctor/patient/${patientId}` : `/admin/patients/${patientId}/full-history`;
+    return requestJson(path, { headers: getAuthHeaders() });
+  },
+
+  // Doctors (Admin Management)
+  getAdminDoctors: async () => {
+    const res = await requestJson('/admin/doctors', { headers: getAuthHeaders() });
+    return Array.isArray(res.data) ? res.data : [];
+  },
+
+  addDoctor: (data: any) => requestJson('/admin/doctors', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  updateDoctor: (id: string, data: any) => requestJson(`/admin/doctors/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  deleteDoctor: (id: string) => requestJson(`/admin/doctors/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  }),
+
+  // Credentials
+  getCredentials: () => requestJson("/admin/credentials", { headers: getAuthHeaders() }),
+  upsertCredentials: (data: any) => requestJson("/admin/credentials", {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data)
+  }),
+  deleteCredentials: (id: number) => requestJson(`/admin/credentials/${id}`, {
+    method: "DELETE",
+    headers: getAuthHeaders()
+  }),
+  getUsersForCredentials: () => requestJson("/admin/credentials/users", { headers: getAuthHeaders() }),
+
+  // Dashboard Stats
+  getDashboardStats: () => requestJson('/admin/dashboard-stats', { headers: getAuthHeaders() }),
+  getAppointmentTrends: () => requestJson('/admin/appointment-trends', { headers: getAuthHeaders() }),
+  getLowStockMedicines: () => requestJson('/admin/low-stock', { headers: getAuthHeaders() }),
+
+  getStaffStats: () => requestJson('/staff/dashboard-stats', { headers: getAuthHeaders() }),
+
+  getDoctorStats: (doctorId: string) => requestJson(`/doctor/dashboard-stats/${doctorId}`, { headers: getAuthHeaders() }),
+
+  // Staff / Nurse
+  getReceptionists: async () => {
+    const res = await requestJson('/admin/receptionists', { headers: getAuthHeaders() });
+    return Array.isArray(res.data) ? res.data : [];
+  },
+
+  getLiveQueue: () => requestJson('/staff/live-queue', { headers: getAuthHeaders() }),
+
+  // Pharmacist
+  getMedicines: () => requestJson('/pharmacist/medicines', { headers: getAuthHeaders() }),
+
+  addMedicine: (data: any) => requestJson('/pharmacist/medicines', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  updateMedicine: (id: string, data: any) => requestJson(`/pharmacist/medicines/${id}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  deleteMedicine: (id: string) => requestJson(`/pharmacist/medicines/${id}`, {
+    method: 'DELETE',
+    headers: getAuthHeaders(),
+  }),
+
+  getAllPrescriptions: () => requestJson('/pharmacist/prescriptions', { headers: getAuthHeaders() }),
+
+  updatePrescriptionStatus: (id: string, status: string) => requestJson(`/pharmacist/prescriptions/${id}/status`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+    body: JSON.stringify({ status }),
+  }),
+
+  // Doctor Actions
+  createPrescription: (data: any) => requestJson('/doctor/prescription', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  // Notifications
+  getNotifications: (userId: string, role: string) => requestJson(`/notifications/${userId}/${role}`, {
+    headers: getAuthHeaders(),
+  }),
+
+  createNotification: (data: any) => requestJson('/notifications', {
+    method: 'POST',
+    headers: getAuthHeaders(),
+    body: JSON.stringify(data),
+  }),
+
+  markNotificationRead: (id: number) => requestJson(`/notifications/${id}/read`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+  }),
+
+  markAllNotificationsRead: (userId: string, role: string) => requestJson(`/notifications/mark-all-read/${userId}/${role}`, {
+    method: 'PATCH',
+    headers: getAuthHeaders(),
+  }),
+};
