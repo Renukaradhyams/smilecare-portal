@@ -79,6 +79,20 @@ export interface Appointment {
   createdAt: string;
 }
 
+export interface Patient {
+  id: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  age?: number;
+  gender?: string;
+  address?: string;
+  bloodGroup?: string;
+  status?: string;
+  registeredDate?: string;
+  isSentinel?: number;
+}
+
 export const api = {
   // Public
   getDoctors: (): Promise<Doctor[]> => requestJson('/doctors'),
@@ -124,12 +138,12 @@ export const api = {
   }),
 
   // Patients
-  getPatients: async () => {
+  getPatients: async (): Promise<Patient[]> => {
     const res = await requestJson('/admin/patients', { headers: getAuthHeaders() });
     return Array.isArray(res.data) ? res.data : [];
   },
 
-  getPatient: (id: string) => requestJson(`/admin/patients/${id}`, { headers: getAuthHeaders() }),
+  getPatient: (id: string): Promise<Patient> => requestJson(`/admin/patients/${id}`, { headers: getAuthHeaders() }),
   getPatientById: function (id: string) { return this.getPatient(id); },
 
   registerPatient: (data: any) => requestJson('/admin/patients', {

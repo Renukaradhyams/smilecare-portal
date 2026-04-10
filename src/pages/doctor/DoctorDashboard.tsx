@@ -12,6 +12,7 @@ import { useState } from "react";
 import { AnimatedList } from "@/components/animation/AnimatedList";
 import { AnimatedCounter } from "@/components/animation/AnimatedCounter";
 import { SkeletonDashboard } from "@/components/ui/SkeletonDashboard";
+import { MedicalAlertSentinel } from "@/components/ui/MedicalAlertSentinel";
 
 import { StaggerGrid, StaggerItem } from "@/components/animation/StaggerGrid";
 
@@ -146,8 +147,9 @@ export default function DoctorDashboard() {
                             <p className="text-sm font-bold text-foreground mb-1">{apt.patientName}</p>
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
-                              <p className={`text-[11px] font-medium ${treatColor.text}`}>{apt.treatmentType}</p>
+                              <p className={`text-[10px] font-bold tracking-tight ${treatColor.text} opacity-80 uppercase`}>{apt.treatmentType}</p>
                             </div>
+                            <MedicalAlertSentinel isSentinel={apt.isSentinel} compact />
                           </div>
                           <motion.div 
                             className="w-8 h-8 rounded-full bg-white/50 flex items-center justify-center text-primary opacity-0 group-hover:opacity-100 transition-opacity"

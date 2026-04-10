@@ -8,11 +8,11 @@ const getDashboardStats = async (_req, res) => {
     const [[{ count: cancelledAppointments }]] = await pool.query('SELECT COUNT(*) AS count FROM appointments WHERE LOWER(status) = "cancelled"');
     
     const [todayAppointments] = await pool.query(
-      'SELECT * FROM appointments WHERE date = CURDATE() OR date = DATE_FORMAT(CURDATE(), "%Y-%m-%d") ORDER BY timeSlot ASC'
+      'SELECT a.*, p.isSentinel FROM appointments a LEFT JOIN patients p ON a.patientId = p.id WHERE a.date = CURDATE() OR a.date = DATE_FORMAT(CURDATE(), "%Y-%m-%d") ORDER BY a.timeSlot ASC'
     );
 
     const [upcomingAppointments] = await pool.query(
-      'SELECT * FROM appointments WHERE date > CURDATE() AND date <= DATE_ADD(CURDATE(), INTERVAL 7 DAY) ORDER BY date ASC, timeSlot ASC'
+      'SELECT a.*, p.isSentinel FROM appointments a LEFT JOIN patients p ON a.patientId = p.id WHERE a.date > CURDATE() AND a.date <= DATE_ADD(CURDATE(), INTERVAL 7 DAY) ORDER BY a.date ASC, a.timeSlot ASC'
     );
 
     const [recentPatients] = await pool.query(
@@ -125,11 +125,11 @@ const getPatientById = async (req, res) => {
 
 const updatePatient = async (req, res) => {
   const { id } = req.params;
-  const { name, email, phone, age, gender, address, bloodGroup, assignedDoctor, status } = req.body;
+  const { name, email, phone, age, gender, address, bloodGroup, assignedDoctor, status, isSentinel } = req.body;
   try {
     await pool.query(
-      'UPDATE patients SET name = ?, email = ?, phone = ?, age = ?, gender = ?, address = ?, bloodGroup = ?, assignedDoctor = ?, status = ? WHERE id = ?',
-      [name, email, phone, age, gender, address, bloodGroup || null, assignedDoctor || null, status, id]
+      'UPDATE patients SET name = ?, email = ?, phone = ?, age = ?, gender = ?, address = ?, bloodGroup = ?, assignedDoctor = ?, status = ?, isSentinel = ? WHERE id = ?',
+      [name, email, phone, age, gender, address, bloodGroup || null, assignedDoctor || null, status, isSentinel ? 1 : 0, id]
     );
     return res.json({ success: true, message: 'Patient updated' });
   } catch (error) {
@@ -150,7 +150,7 @@ const deletePatient = async (req, res) => {
 };
 
 const registerPatient = async (req, res) => {
-  const { name, email, phone, age, gender, address, bloodGroup, assignedDoctorId, registeredDate } = req.body;
+  const { name, email, phone, age, gender, address, bloodGroup, assignedDoctorId, registeredDate, isSentinel } = req.body;
   
   if (!name) {
     return res.status(400).json({ success: false, message: 'Patient name is required' });
@@ -162,7 +162,7 @@ const registerPatient = async (req, res) => {
     const id = `GC${nextNum.toString().padStart(2, '0')}`;
 
     await pool.query(
-      'INSERT INTO patients (id, name, email, phone, age, gender, address, status, registeredDate, assignedDoctor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO patients (id, name, email, phone, age, gender, address, status, registeredDate, assignedDoctor, isSentinel) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
         id, 
         name, 
@@ -173,7 +173,8 @@ const registerPatient = async (req, res) => {
         address || null, 
         'Active', 
         registeredDate || new Date().toISOString().split('T')[0],
-        assignedDoctorId || null
+        assignedDoctorId || null,
+        isSentinel ? 1 : 0
       ]
     );
 

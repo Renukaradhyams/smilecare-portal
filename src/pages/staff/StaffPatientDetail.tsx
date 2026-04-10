@@ -3,8 +3,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { 
   User, Phone, Mail, MapPin, Calendar, Clock, 
   ChevronLeft, Edit2, Save, X, Activity, FileText, 
-  History, AlertCircle, Plus
+  History, AlertCircle, Plus, MessageSquare, Send, CheckCircle2
 } from "lucide-react";
+import { MedicalAlertSentinel } from "@/components/ui/MedicalAlertSentinel";
 import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { motion, AnimatePresence } from "framer-motion";
 import { StaffLayout } from "@/components/staff/StaffLayout";
@@ -170,7 +171,10 @@ export default function StaffPatientDetail() {
           
           <div className="flex-1">
             <div className="flex items-center justify-between gap-4 mb-2">
-              <h1 className="text-2xl font-bold text-foreground">{patient?.name}</h1>
+              <div className="flex items-center gap-3">
+                <h1 className="text-2xl font-bold text-foreground">{patient?.name}</h1>
+                <MedicalAlertSentinel isSentinel={patient?.isSentinel} compact />
+              </div>
               <div className="flex gap-2">
                 {!isEditing ? (
                   <Button variant="outline" size="sm" onClick={() => setIsEditing(true)} className="rounded-xl gap-2">
@@ -218,6 +222,7 @@ export default function StaffPatientDetail() {
             <TabsTrigger value="info" className="rounded-lg gap-2"><User className="h-4 w-4" /> Information</TabsTrigger>
             <TabsTrigger value="history" className="rounded-lg gap-2"><History className="h-4 w-4" /> History</TabsTrigger>
             <TabsTrigger value="chart" className="rounded-lg gap-2"><Activity className="h-4 w-4" /> Dental Chart</TabsTrigger>
+            <TabsTrigger value="comms" className="rounded-lg gap-2"><MessageSquare className="h-4 w-4" /> Communications</TabsTrigger>
           </TabsList>
 
           <TabsContent value="info">
@@ -306,6 +311,25 @@ export default function StaffPatientDetail() {
                     />
                   </div>
                 </div>
+              </div>
+
+              <div className="bg-card rounded-2xl border p-6 space-y-4">
+                <div className="flex items-center justify-between">
+                   <h3 className="text-lg font-bold flex items-center gap-2"><AlertCircle className="h-5 w-5 text-destructive" /> Clinical Safety</h3>
+                   <div className="flex items-center gap-2 bg-destructive/5 px-3 py-1.5 rounded-xl border border-destructive/10">
+                      <span className="text-[10px] font-bold text-destructive uppercase tracking-tighter">Sentinel Alert</span>
+                      <input 
+                        type="checkbox" 
+                        checked={!!editForm.isSentinel}
+                        disabled={!isEditing}
+                        onChange={(e) => setEditForm({...editForm, isSentinel: e.target.checked ? 1 : 0})}
+                        className="w-4 h-4 accent-destructive"
+                      />
+                   </div>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Activating the <strong>Sentinel Alert</strong> will place a high-priority red pulsing warning on every dashboard view for this patient. Use this for critical allergies or heart conditions.
+                </p>
               </div>
             </div>
           </TabsContent>
@@ -447,6 +471,72 @@ export default function StaffPatientDetail() {
                 </div>
               </div>
             </div>
+          </TabsContent>
+
+          <TabsContent value="comms">
+             <div className="grid md:grid-cols-2 gap-6">
+                <div className="bg-card rounded-2xl border p-6 space-y-6">
+                   <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-green-500/10 text-green-600 flex items-center justify-center">
+                         <MessageSquare className="w-5 h-5" />
+                      </div>
+                      <div>
+                         <h3 className="text-lg font-bold">WhatsApp Integration</h3>
+                         <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium">One-Click Communications</p>
+                      </div>
+                   </div>
+
+                   <div className="space-y-3">
+                      {[
+                        { 
+                          title: "Appointment Reminder", 
+                          msg: `Hi ${patient?.name}, this is a reminder for your appointment at Gouravi Dental Clinic scheduled for tomorrow. See you then!`,
+                          icon: Send
+                        },
+                        { 
+                          title: "Post-Treatment Care", 
+                          msg: `Hi ${patient?.name}, thank you for visiting us. Hope you're feeling good. Remember to follow the procedure-specific care instructions provided.`,
+                          icon: CheckCircle2
+                        },
+                        { 
+                          title: "Feedback Request", 
+                          msg: `Hi ${patient?.name}, we'd love to hear about your experience today. Please let us know if you have any feedback or discomfort!`,
+                          icon: Activity
+                        }
+                      ].map((tmpl, i) => (
+                        <div key={i} className="p-4 rounded-xl border bg-muted/30 hover:bg-muted/50 transition-colors group">
+                           <div className="flex items-start justify-between mb-2">
+                              <p className="text-xs font-bold text-primary flex items-center gap-1.5">
+                                 <tmpl.icon className="w-3 h-3" /> {tmpl.title}
+                              </p>
+                              <Button 
+                                size="sm" 
+                                variant="outline"
+                                className="h-7 text-[10px] gap-1 rounded-lg border-green-500/30 text-green-600 hover:bg-green-500 hover:text-white"
+                                onClick={() => {
+                                  window.open(`https://wa.me/${patient?.phone?.replace(/\s+/g, '')}?text=${encodeURIComponent(tmpl.msg)}`, '_blank');
+                                }}
+                              >
+                                Send via WA
+                              </Button>
+                           </div>
+                           <p className="text-xs text-muted-foreground line-clamp-2 italic">"{tmpl.msg}"</p>
+                        </div>
+                      ))}
+                   </div>
+                </div>
+
+                <div className="bg-primary/5 rounded-2xl border border-primary/20 p-8 flex flex-col items-center justify-center text-center space-y-4">
+                   <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                      <Mail className="w-8 h-8" />
+                   </div>
+                   <div className="space-y-1">
+                      <h4 className="font-bold">Email Reminder Logs</h4>
+                      <p className="text-xs text-muted-foreground">Automated 1-hour reminders are sent to {patient?.email || "N/A"}</p>
+                   </div>
+                   <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-widest px-3">Status: Monitoring Appts</Badge>
+                </div>
+             </div>
           </TabsContent>
         </Tabs>
       </div>

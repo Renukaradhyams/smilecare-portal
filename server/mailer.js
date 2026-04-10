@@ -290,4 +290,57 @@ const sendClinicNotificationEmail = async (appointment) => {
   }
 };
 
-module.exports = { sendConfirmationEmail, sendReminderEmail, sendClinicNotificationEmail };
+// ─── 1-Hour Slot Reminder Email ──────────────────────────────────────────────
+const sendOneHourReminderEmail = async (appointment) => {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+
+  const { patientName, patientEmail, timeSlot } = appointment;
+  
+  const body = `
+    <h2 style="margin:20px 0 6px;font-size:22px;font-weight:800;color:#0f172a;">Quick Reminder: Your Slot is Soon! 🚨</h2>
+    <p style="margin:0 0 20px;color:#475569;font-size:16px;line-height:1.7;font-weight:600;">
+      Hello ${patientName}, the slot booked for <strong>${timeSlot}</strong> is scheduled in 1 hour. 
+      Please be in the clinic as soon as possible.
+    </p>
+    <div style="background:#f1f5f9;border-radius:12px;padding:16px 20px;margin:20px 0;border-left:4px solid #3b82f6;">
+      <p style="margin:0;font-size:13px;color:#1e293b;font-weight:600;">📍 Clinic Address</p>
+      <p style="margin:4px 0 0;font-size:13px;color:#475569;">Gouravi Dental Clinic · Mama's Joint Road, Davanagere, Karnataka</p>
+    </div>
+    <p style="font-size:13px;color:#64748b;line-height:1.7;margin:16px 0 0;">
+      If you're already on your way, safely navigate to the clinic. See you shortly!
+    </p>
+  `;
+
+  const html = baseTemplate({
+    headerColor: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
+    headerIcon: '🏥',
+    badgeColor: { bg: '#eff6ff', text: '#1d4ed8' },
+    badgeText: 'Priority Reminder',
+    title: 'Appointment Soon',
+    body,
+    footer: `© ${new Date().getFullYear()} Gouravi Dental Clinic. Automated 1-hour prior reminder.`,
+  });
+
+  const mailOptions = {
+    from: process.env.SMTP_FROM || `"Gouravi Dental Clinic" <${process.env.SMTP_USER}>`,
+    to: patientEmail,
+    subject: `🚨 Urgent: Your Slot at ${timeSlot} — Gouravi Dental`,
+    text: `Hello ${patientName}, the slot booked for ${timeSlot} is scheduled in 1 hour. Please be in the clinic as soon as possible.\n\nAddress: Mama's Joint Road, Davanagere, Karnataka`,
+    html,
+  };
+
+  try {
+    const info = await sendWithFallback(mailOptions);
+    console.log('smtp.status: 1-hour reminder email sent:', info.messageId);
+    return info;
+  } catch (error) {
+    console.error('smtp.error: failed to send 1-hour reminder email:', error.message);
+  }
+};
+
+module.exports = { 
+  sendConfirmationEmail, 
+  sendReminderEmail, 
+  sendClinicNotificationEmail,
+  sendOneHourReminderEmail 
+};

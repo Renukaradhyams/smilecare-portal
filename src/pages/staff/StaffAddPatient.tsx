@@ -35,14 +35,14 @@ export default function StaffAddPatient() {
     if (!localStorage.getItem("staffAuthToken")) navigate("/staff/login");
     fetchDoctors();
   }, [navigate]);
-
   const [form, setForm] = useState({
     firstName: "", lastName: "", age: "", gender: "",
     email: "", phone: "", emergencyContact: "",
     address: "", city: "", bloodGroup: "", assignedDoctor: "",
+    isSentinel: false,
   });
 
-  const update = (field: string, value: string) => setForm({ ...form, [field]: value });
+  const update = (field: string, value: any) => setForm({ ...form, [field]: value });
 
   const canNext = () => {
     if (currentStep === 1) return form.firstName && form.lastName && form.age;
@@ -69,11 +69,12 @@ export default function StaffAddPatient() {
         gender: form.gender,
         address: `${form.address}, ${form.city}`,
         bloodGroup: form.bloodGroup,
-        assignedDoctorId: form.assignedDoctor
+        assignedDoctorId: form.assignedDoctor,
+        isSentinel: form.isSentinel
       });
 
       toast({ title: "✅ Patient Registered", description: `${form.firstName} ${form.lastName} has been registered successfully.` });
-      setForm({ firstName: "", lastName: "", age: "", gender: "", email: "", phone: "", emergencyContact: "", address: "", city: "", bloodGroup: "", assignedDoctor: "" });
+      setForm({ firstName: "", lastName: "", age: "", gender: "", email: "", phone: "", emergencyContact: "", address: "", city: "", bloodGroup: "", assignedDoctor: "", isSentinel: false });
       setCurrentStep(1);
       navigate("/staff/patients");
     } catch (err: any) {
@@ -208,6 +209,22 @@ export default function StaffAddPatient() {
                       <option value="">Select doctor (optional)</option>
                       {doctors.map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
                     </select>
+                  </div>
+                  <div className="sm:col-span-2 p-4 rounded-2xl bg-destructive/5 border border-destructive/20 flex items-center justify-between">
+                    <div>
+                      <Label className="text-sm font-bold text-destructive flex items-center gap-2">
+                        🚨 Critical Medical Alert (Sentinel)
+                      </Label>
+                      <p className="text-[10px] text-muted-foreground font-medium mt-0.5 uppercase tracking-widest">
+                        Flag this patient for high-visibility clinical alerts
+                      </p>
+                    </div>
+                    <input 
+                      type="checkbox" 
+                      checked={form.isSentinel} 
+                      onChange={(e) => update("isSentinel", e.target.checked)}
+                      className="w-6 h-6 rounded-lg accent-destructive cursor-pointer"
+                    />
                   </div>
                 </div>
               </motion.div>

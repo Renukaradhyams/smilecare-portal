@@ -18,6 +18,7 @@ import { AnimatedList } from "@/components/animation/AnimatedList";
 import { AnimatedCounter } from "@/components/animation/AnimatedCounter";
 import { InventoryAlerts } from "@/components/dashboard/InventoryAlerts";
 import { AppointmentTrends } from "@/components/dashboard/AppointmentTrends";
+import { MedicalAlertSentinel } from "@/components/ui/MedicalAlertSentinel";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
@@ -201,6 +202,7 @@ export default function AdminDashboard() {
                            <div className={`w-2 h-2 rounded-full ${treatColor.dot} shadow-sm`} />
                            <p className={`text-[10px] font-bold tracking-tight ${treatColor.text} opacity-80 uppercase`}>{apt.treatmentType}</p>
                         </div>
+                        <MedicalAlertSentinel isSentinel={apt.isSentinel} compact />
                       </div>
                     );
                   })

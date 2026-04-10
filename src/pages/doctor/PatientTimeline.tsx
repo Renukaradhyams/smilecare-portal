@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { MedicalAlertSentinel } from "@/components/ui/MedicalAlertSentinel";
 
 export default function PatientTimeline() {
   const { patientId } = useParams();
@@ -74,6 +75,7 @@ export default function PatientTimeline() {
                           {patient?.name?.split(" ").map((n: any) => n[0]).join("")}
                        </div>
                        <h3 className="text-xl font-black">{patient?.name}</h3>
+                       <MedicalAlertSentinel isSentinel={patient?.isSentinel} compact />
                        <p className="text-xs font-bold opacity-80 uppercase tracking-widest">{patient?.gender} • {patient?.age} Years</p>
                     </div>
                     <div className="absolute top-0 right-0 p-4 opacity-20"><TrendingUp className="w-16 h-16" /></div>

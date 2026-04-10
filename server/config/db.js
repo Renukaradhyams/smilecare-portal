@@ -160,6 +160,7 @@ const initializeDatabase = async () => {
     await ensureColumn('patients', 'lastVisit', 'DATE NULL');
     await ensureColumn('patients', 'assignedDoctor', 'VARCHAR(50) NULL');
     await ensureColumn('patients', 'bloodGroup', 'VARCHAR(10) NULL');
+    await ensureColumn('patients', 'isSentinel', 'TINYINT DEFAULT 0');
 
     await pool.query(`
       CREATE TABLE IF NOT EXISTS receptionists (

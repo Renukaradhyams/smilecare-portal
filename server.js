@@ -12,6 +12,7 @@ const {
   dbConfigError,
 } = require('./server/config/db');
 const apiRouter = require('./server/routes');
+const { startScheduler } = require('./server/services/scheduler');
 
 const app = express();
 const PORT = Number.parseInt(process.env.PORT || '3000', 10);
@@ -73,6 +74,7 @@ const startServer = async () => {
 
   app.listen(PORT, () => {
     console.log(`server.status: running on port ${PORT}`);
+    startScheduler();
   });
 };
 

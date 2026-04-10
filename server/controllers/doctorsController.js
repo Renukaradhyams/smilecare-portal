@@ -56,7 +56,7 @@ const getDoctorDashboardStats = async (req, res) => {
       [doctorId]
     );
     const [todayAppts] = await pool.query(
-      'SELECT * FROM appointments WHERE doctorId = ? AND (date = CURDATE() OR date = DATE_FORMAT(CURDATE(), "%Y-%m-%d")) ORDER BY timeSlot ASC',
+      'SELECT a.*, p.isSentinel FROM appointments a LEFT JOIN patients p ON a.patientId = p.id WHERE a.doctorId = ? AND (a.date = CURDATE() OR a.date = DATE_FORMAT(CURDATE(), "%Y-%m-%d")) ORDER BY a.timeSlot ASC',
       [doctorId]
     );
     const [activeCases] = await pool.query(
@@ -65,7 +65,7 @@ const getDoctorDashboardStats = async (req, res) => {
     );
 
     const [upcomingAppts] = await pool.query(
-      'SELECT * FROM appointments WHERE doctorId = ? AND date > CURDATE() AND date <= DATE_ADD(CURDATE(), INTERVAL 7 DAY) ORDER BY date ASC, timeSlot ASC',
+      'SELECT a.*, p.isSentinel FROM appointments a LEFT JOIN patients p ON a.patientId = p.id WHERE a.doctorId = ? AND a.date > CURDATE() AND a.date <= DATE_ADD(CURDATE(), INTERVAL 7 DAY) ORDER BY a.date ASC, a.timeSlot ASC',
       [doctorId]
     );
 
