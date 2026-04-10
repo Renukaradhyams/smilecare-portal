@@ -7,6 +7,8 @@ const {
   registerPatient,
   getMedicalHistory,
   addMedicalHistory,
+  updateMedicalHistory,
+  deleteMedicalHistory,
   getAllAppointments, 
   updateAppointmentStatus,
   rescheduleAppointment,
