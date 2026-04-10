@@ -31,7 +31,7 @@ const createAppointment = async (req, res) => {
     console.error('appointments.400: Missing fields:', missing.join(', '));
     return res.status(400).json({ 
       message: 'Missing required fields', 
-      details: `Required: ${missing.join(', ')}` 
+      details: `Required: ${missing.join(', ')}. Received keys: ${Object.keys(req.body).join(', ') || 'none'}` 
     });
   }
 

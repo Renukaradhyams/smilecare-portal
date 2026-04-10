@@ -19,9 +19,16 @@ const PORT = Number.parseInt(process.env.PORT || '3000', 10);
 const distPath = path.join(__dirname, 'dist');
 const indexPath = path.join(distPath, 'index.html');
 
-if (process.env.TRUST_PROXY === '1') {
-  app.set('trust proxy', 1);
-}
+// Force Trust Proxy for Hostinger/LiteSpeed compatibility
+app.set('trust proxy', 1);
+
+// Debug middleware for appointments route
+app.use('/api/appointments', (req, res, next) => {
+  if (req.method === 'POST') {
+    console.warn(`[DEBUG] Appointment POST: Content-Type=${req.headers['content-type']}, Content-Length=${req.headers['content-length']}`);
+  }
+  next();
+});
 
 const corsOrigin = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
