@@ -5,10 +5,11 @@ const notificationService = require('../services/notificationService');
 
 const createAppointment = async (req, res) => {
   console.log('appointments.debug: Incoming request body:', JSON.stringify(req.body, null, 2));
-  const {
+  let {
     patientName,
     patientEmail,
     patientPhone,
+    patientId: bodyPatientId,
     doctorId: bodyDoctorId,
     doctor: bodyDoctor,
     doctorName,
@@ -19,6 +20,21 @@ const createAppointment = async (req, res) => {
   } = req.body;
 
   const doctorId = bodyDoctorId || bodyDoctor;
+  let patientId = bodyPatientId;
+
+  // Resolve patientName from DB if missing but patientId exists
+  if (!patientName && patientId) {
+    try {
+      const [pRows] = await pool.query("SELECT name, email, phone FROM patients WHERE id = ?", [patientId]);
+      if (pRows && pRows.length > 0) {
+        patientName = pRows[0].name;
+        patientEmail = patientEmail || pRows[0].email;
+        patientPhone = patientPhone || pRows[0].phone;
+      }
+    } catch (err) {
+      console.warn('appointments.warn: Could not pre-resolve patient from ID:', err.message);
+    }
+  }
 
   if (!patientName || !doctorId || !date || !timeSlot || !treatmentType) {
     const missing = [];

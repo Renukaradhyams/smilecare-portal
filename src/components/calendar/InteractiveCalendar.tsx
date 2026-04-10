@@ -149,7 +149,7 @@ export default function InteractiveCalendar({
 
   const handleBook = async () => {
     if (!selectedPatient || !selectedDoctor || !appointmentType || !selectedSlot) return;
-    const patient = patients.find((p) => p.id === selectedPatient);
+    const patient = (Array.isArray(patients) ? patients : []).find((p) => String(p.id) === String(selectedPatient));
     const doctor = doctorsList.find((d) => d.id === selectedDoctor);
     
     try {
