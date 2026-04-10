@@ -140,7 +140,7 @@ export default function PharmacistMedicines() {
               <div><Label>Price (₹)</Label><Input type="number" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className="mt-1 rounded-xl" /></div>
               <div><Label>Stock</Label><Input type="number" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value })} className="mt-1 rounded-xl" /></div>
             </div>
-            <div><Label>Expiry Date</Label><Input type="date" value={form.expiry} onChange={(e) => setForm({ ...form, expiry: e.target.value })} className="mt-1 rounded-xl" /></div>
+            <div><Label>Expiry Date</Label><Input type="date" value={form.expiry ? form.expiry.split('T')[0] : ""} onChange={(e) => setForm({ ...form, expiry: e.target.value })} className="mt-1 rounded-xl" /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowModal(false)} className="rounded-xl">Cancel</Button>

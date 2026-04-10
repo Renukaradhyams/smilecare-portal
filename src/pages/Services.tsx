@@ -15,9 +15,9 @@ import {
   Eye,
   Scan,
   Layers,
-  Crown
+  Crown,
+  Stethoscope
 } from "lucide-react";
-import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";

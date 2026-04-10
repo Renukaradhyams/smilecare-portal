@@ -8,7 +8,8 @@ const createAppointment = async (req, res) => {
     patientName,
     patientEmail,
     patientPhone,
-    doctorId,
+    doctorId: bodyDoctorId,
+    doctor: bodyDoctor,
     doctorName,
     date,
     timeSlot,
@@ -16,8 +17,21 @@ const createAppointment = async (req, res) => {
     problem,
   } = req.body;
 
+  const doctorId = bodyDoctorId || bodyDoctor;
+
   if (!patientName || !doctorId || !date || !timeSlot || !treatmentType) {
-    return res.status(400).json({ message: 'Missing required fields' });
+    const missing = [];
+    if (!patientName) missing.push('patientName');
+    if (!doctorId) missing.push('doctorId');
+    if (!date) missing.push('date');
+    if (!timeSlot) missing.push('timeSlot');
+    if (!treatmentType) missing.push('treatmentType');
+    
+    console.error('appointments.400: Missing fields:', missing.join(', '));
+    return res.status(400).json({ 
+      message: 'Missing required fields', 
+      details: `Required: ${missing.join(', ')}` 
+    });
   }
 
   try {

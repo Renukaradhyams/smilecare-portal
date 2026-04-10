@@ -3,10 +3,10 @@ import { useRef } from "react";
 import { 
   CalendarCheck, 
   ClipboardList, 
-  Smile,
-  ArrowRight 
+  Clock,
+  ArrowRight,
+  Stethoscope
 } from "lucide-react";
-import Stethoscope from "lucide-react/dist/esm/icons/stethoscope";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Badge } from "@/components/ui/badge";
 
