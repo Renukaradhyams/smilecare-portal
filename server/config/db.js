@@ -36,6 +36,7 @@ const pool = hasRequiredDbConfig
       database: process.env.DB_NAME,
       waitForConnections: true,
       connectionLimit: toInt(process.env.DB_CONNECTION_LIMIT, 10),
+      connectTimeout: 10000,
       queueLimit: 0,
       enableKeepAlive: true,
       keepAliveInitialDelay: 0,

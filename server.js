@@ -31,11 +31,29 @@ app.use(cors({ origin: corsOrigin, credentials: true }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'smilecare-server' });
+// Request Logger Middleware
+app.use((req, res, next) => {
+  if (req.url !== '/health') {
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+  }
+  next();
 });
 
 app.use('/api', apiRouter);
+
+let dbStatus = 'initializing';
+let dbError = null;
+
+app.get('/health', (_req, res) => {
+  res.json({ 
+    status: 'ok', 
+    service: 'smilecare-server',
+    port: PORT,
+    db: dbStatus,
+    dbError: dbError ? dbError.message : null,
+    env: process.env.NODE_ENV || 'production'
+  });
+});
 
 if (fs.existsSync(indexPath)) {
   app.use(express.static(distPath));
@@ -58,27 +76,37 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ success: false, message: 'Internal Server Error' });
 });
 
-const startServer = async () => {
-  if (!hasRequiredDbConfig) {
-    console.error('db.warn:', dbConfigError.message);
-    console.error('db.warn: server will still start, but API endpoints requiring DB will fail until env is fixed.');
-  } else {
-    try {
-      await testDatabaseConnection();
-      await initializeDatabase();
-    } catch (error) {
-      console.error('db.warn: startup DB initialization failed:', error.message);
-      console.error('db.warn: server will still start to avoid Hostinger 503 while DB settings are corrected.');
+// Structural Logic: Start listening IMMEDIATELY to satisfy Hostinger proxy
+app.listen(PORT, () => {
+  console.log(`server.status: active and listening on port ${PORT}`);
+  console.log(`server.env: ${process.env.NODE_ENV || 'production'}`);
+  
+  // Background Initialization
+  const initializeInBackground = async () => {
+    if (!hasRequiredDbConfig) {
+      console.error('db.warn:', dbConfigError.message);
+      dbStatus = 'config_missing';
+      dbError = dbConfigError;
+    } else {
+      try {
+        console.log('db.status: connecting to MySQL in background...');
+        await testDatabaseConnection();
+        await initializeDatabase();
+        dbStatus = 'connected';
+        console.log('db.status: initialization complete.');
+        
+        // Start scheduler only after DB is ready
+        startScheduler();
+      } catch (error) {
+        console.error('db.error: background startup failed:', error.message);
+        dbStatus = 'failed';
+        dbError = error;
+      }
     }
-  }
+  };
 
-  app.listen(PORT, () => {
-    console.log(`server.status: running on port ${PORT}`);
-    startScheduler();
-  });
-};
-
-startServer();
+  initializeInBackground();
+});
 
 process.on('unhandledRejection', (reason) => {
   console.error('process.unhandledRejection:', reason);
