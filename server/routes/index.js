@@ -11,7 +11,38 @@ const { pool } = require('../config/db');
 const apiRouter = express.Router();
 
 apiRouter.get('/health', (_req, res) => {
-  res.json({ status: 'ok', message: 'SmileCare API is running' });
+  res.json({ 
+    status: 'ok', 
+    message: 'SmileCare API is running',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    env: process.env.NODE_ENV || 'production'
+  });
+});
+
+apiRouter.get('/db-verify', async (_req, res) => {
+  try {
+    const [tables] = await pool.query('SHOW TABLES');
+    const [doctorsCount] = await pool.query('SELECT COUNT(*) as count FROM doctors');
+    const [appointmentsCount] = await pool.query('SELECT COUNT(*) as count FROM appointments');
+    
+    res.json({
+      success: true,
+      database: 'connected',
+      tables: tables.map(t => Object.values(t)[0]),
+      counts: {
+        doctors: doctorsCount[0].count,
+        appointments: appointmentsCount[0].count
+      }
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Database verification failed',
+      error: error.message,
+      code: error.code
+    });
+  }
 });
 
 // One-time prescription seed endpoint (safe - uses INSERT IGNORE)

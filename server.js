@@ -40,6 +40,16 @@ app.use((req, res, next) => {
 
 app.use('/api', apiRouter);
 
+// Specific 404 handler for API routes to prevent falling through to the SPA catch-all
+app.use('/api/*', (req, res) => {
+  console.warn(`[404] API Route Not Found: ${req.method} ${req.originalUrl}`);
+  res.status(404).json({
+    success: false,
+    message: `API route not found: ${req.method} ${req.originalUrl}`,
+    suggestion: 'Verify the endpoint path and method'
+  });
+});
+
 let dbStatus = 'initializing';
 let dbError = null;
 

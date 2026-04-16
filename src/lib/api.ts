@@ -47,14 +47,23 @@ const requestJson = async (path: string, options?: RequestInit) => {
         if (data) {
           if (data.details) {
             message = `${data.message}: ${data.details}`;
+      const data = await parseResponseBody(res);
+
+      if (!res.ok) {
+        let message = `API Error: ${res.status} ${res.statusText}`;
+        if (data) {
+          if (data.error) {
+            message = data.error;
           } else if (data.message) {
             message = data.message;
           }
         }
+        console.error(`[API FAIL] ${options?.method || 'GET'} ${url}`, { status: res.status, data });
         throw new Error(message);
       }
       return data;
     } catch (error) {
+      console.error(`[API ERROR] ${options?.method || 'GET'} ${path}`, error);
       lastError = error instanceof Error ? error : new Error('Request failed');
     }
   }
