@@ -41,7 +41,7 @@ app.use((req, res, next) => {
 app.use('/api', apiRouter);
 
 // Specific 404 handler for API routes to prevent falling through to the SPA catch-all
-app.use('/api/*', (req, res) => {
+app.use('/api/*path', (req, res) => {
   console.warn(`[404] API Route Not Found: ${req.method} ${req.originalUrl}`);
   res.status(404).json({
     success: false,
@@ -67,7 +67,11 @@ app.get('/health', (_req, res) => {
 if (fs.existsSync(indexPath)) {
   app.use(express.static(distPath));
 
-  app.get(/^\/(?!api).*/, (_req, res) => {
+  // Express v5: regex routes removed; named wildcard excludes /api paths
+  app.get('/*path', (req, res) => {
+    if (req.path.startsWith('/api')) {
+      return res.status(404).json({ success: false, message: 'API route not found' });
+    }
     res.sendFile(indexPath);
   });
 } else {
