@@ -15,7 +15,7 @@ const apiRouter = require('./server/routes');
 const { startScheduler } = require('./server/services/scheduler');
 
 const app = express();
-const PORT = Number.parseInt(process.env.PORT || '3000', 10);
+const PORT = process.env.PORT || 3000;
 const distPath = path.join(__dirname, 'dist');
 const indexPath = path.join(distPath, 'index.html');
 
