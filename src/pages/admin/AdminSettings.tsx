@@ -10,10 +10,10 @@ import { useToast } from "@/hooks/use-toast";
 export default function AdminSettings() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [clinicName, setClinicName] = useState("Gouravi Dental Clinic");
+  const [clinicName, setClinicName] = useState("GowraVi Facio-Dental Clinic");
   const [phone, setPhone] = useState("+91 98765 43210");
   const [email, setEmail] = useState("info@gouravidental.com");
-  const [address, setAddress] = useState("Mama's Joint Road, Davanagere");
+  const [address, setAddress] = useState("2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004");
   const [openTime, setOpenTime] = useState("09:00");
   const [closeTime, setCloseTime] = useState("20:00");
 

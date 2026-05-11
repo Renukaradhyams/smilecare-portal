@@ -31,7 +31,7 @@ export default function Appointment() {
       <Layout>
         <SEOHead 
           title="Appointment Confirmed"
-          description="Your appointment at Gouravi Dental Clinic has been confirmed."
+          description="Your appointment at GowraVi Facio-Dental Clinic has been confirmed."
         />
         <section className="section-padding">
           <div className="container-custom">
@@ -63,7 +63,7 @@ export default function Appointment() {
                 transition={{ delay: 0.4 }}
                 className="text-muted-foreground mb-8"
               >
-                Thank you for booking with Gouravi Dental Clinic. We've sent a 
+                Thank you for booking with GowraVi Facio-Dental Clinic. We've sent a 
                 confirmation email to your registered email address.
               </motion.p>
               <motion.div 
@@ -106,7 +106,7 @@ export default function Appointment() {
     <Layout>
       <SEOHead 
         title="Book Your Smile Appointment"
-        description="Start your smile journey today. Book your dental appointment online at Gouravi Dental Clinic."
+        description="Start your smile journey today. Book your dental appointment online at GowraVi Facio-Dental Clinic."
       />
 
       {/* Hero - Premium 3D */}
@@ -202,8 +202,8 @@ export default function Appointment() {
                 <div className="space-y-4">
                   {[
                     { Icon: Phone, label: "Phone", value: "+91 98765 43210" },
-                    { Icon: Mail, label: "Email", value: "info@smilecare.in" },
-                    { Icon: MapPin, label: "Address", value: "Mama's Joint Road , Davanagere" },
+                    { Icon: Mail, label: "Email", value: "info@aradhyanextgenlabs.online" },
+                    { Icon: MapPin, label: "Address", value: "2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004" },
                     { Icon: Clock, label: "Working Hours", value: "Mon - Sat: 4:30 PM - 9:00 PM" },
                   ].map(({ Icon, label, value }) => (
                     <div key={label} className="flex items-start gap-3">

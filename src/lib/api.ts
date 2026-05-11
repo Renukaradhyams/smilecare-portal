@@ -43,19 +43,15 @@ const requestJson = async (path: string, options?: RequestInit) => {
       if (!res.ok) {
         if (apiBases.length > 1 && res.status === 404 && baseUrl !== apiBases[apiBases.length - 1]) continue;
         
-        let message = `Request failed with status ${res.status}`;
-        if (data) {
-          if (data.details) {
-            message = `${data.message}: ${data.details}`;
-      const data = await parseResponseBody(res);
-
-      if (!res.ok) {
         let message = `API Error: ${res.status} ${res.statusText}`;
         if (data) {
           if (data.error) {
             message = data.error;
           } else if (data.message) {
             message = data.message;
+            if (data.details) {
+              message += `: ${data.details}`;
+            }
           }
         }
         console.error(`[API FAIL] ${options?.method || 'GET'} ${url}`, { status: res.status, data });

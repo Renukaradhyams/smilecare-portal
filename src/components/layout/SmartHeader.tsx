@@ -71,7 +71,7 @@ export function SmartHeader() {
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
-                  <span>Mama's Joint Road , Davanagere</span>
+                  <span>2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -108,10 +108,10 @@ export function SmartHeader() {
                 </motion.div>
                 <div className="flex flex-col">
                   <span className="text-lg md:text-xl font-bold text-foreground group-hover:text-primary transition-colors">
-                    Gouravi
+                    GowraVi
                   </span>
                   <span className="text-xs text-muted-foreground hidden sm:block">
-                    Dental Clinic
+                    Facio-Dental Clinic
                   </span>
                 </div>
               </Link>

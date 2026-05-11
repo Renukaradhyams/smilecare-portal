@@ -34,7 +34,7 @@ const contactInfo = [
   {
     icon: MapPin,
     title: "Our Location",
-    details: ["Mama's Joint Road , Davanagere"],
+    details: ["2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004"],
     color: "from-primary to-primary/80",
   },
   {
@@ -46,7 +46,7 @@ const contactInfo = [
   {
     icon: Mail,
     title: "Email Addresses",
-    details: ["info@smilecare.in", "appointments@smilecare.in", "support@smilecare.in"],
+    details: ["info@aradhyanextgenlabs.online", "appointments@aradhyanextgenlabs.online", "support@aradhyanextgenlabs.online"],
     color: "from-success to-success/80",
   },
   {
@@ -96,7 +96,7 @@ export default function Contact() {
     <Layout>
       <SEOHead 
         title="Contact Us"
-        description="Get in touch with Gouravi Dental Clinic. Let's create your perfect smile together."
+        description="Get in touch with GowraVi Facio-Dental Clinic. Let's create your perfect smile together."
       />
 
       {/* Hero - Premium 3D */}

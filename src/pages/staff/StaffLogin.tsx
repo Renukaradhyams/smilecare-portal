@@ -24,9 +24,9 @@ export default function StaffLogin() {
     setSelectedStaffId(id);
     setError("");
     if (id === "s1") {
-      setUsername("meera@staff.smilecare.in");
+      setUsername("meera@staff.aradhyanextgenlabs.online");
     } else if (id) {
-      setUsername(`${id}@staff.smilecare.in`);
+      setUsername(`${id}@staff.aradhyanextgenlabs.online`);
     } else {
       setUsername("");
     }

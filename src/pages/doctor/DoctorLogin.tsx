@@ -71,7 +71,7 @@ export default function DoctorLogin() {
               <div className="space-y-1.5">
                 <Label className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest ml-1">Clinical ID</Label>
                 <div className="relative group">
-                  <Input type="email" placeholder="doctor@smilecare.in" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }}
+                  <Input type="email" placeholder="doctor@aradhyanextgenlabs.online" value={email} onChange={(e) => { setEmail(e.target.value); setError(""); }}
                     className="rounded-2xl h-11 border-0 bg-muted/50 text-xs focus:ring-2 focus:ring-success/20 transition-all font-medium" />
                 </div>
               </div>

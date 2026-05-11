@@ -241,7 +241,7 @@ export default function AdminCredentials() {
               <div className="space-y-2">
                 <Label className="text-xs font-black uppercase tracking-widest opacity-60">Login Username</Label>
                 <Input 
-                  placeholder="e.g., doctor.name@smilecare.in"
+                  placeholder="e.g., doctor.name@aradhyanextgenlabs.online"
                   value={form.username}
                   onChange={(e) => setForm({ ...form, username: e.target.value })}
                   className="rounded-xl h-12"
