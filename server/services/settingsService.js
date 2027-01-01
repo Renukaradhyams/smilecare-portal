@@ -1,7 +1,7 @@
 const { pool } = require('../config/db');
 
 const DEFAULTS = {
-  clinicName: 'GowraVi Facio-Dental Clinic',
+  clinicName: 'Aradhya Hospital Management',
   phone: '+91 98765 43210',
   email: 'info@aradhyanextgenlabs.online',
   address: '2nd Main 3rd Cross Rd, MCC B Block, Kuvempu Nagar, Davanagere, Karnataka 577004',

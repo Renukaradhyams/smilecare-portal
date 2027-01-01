@@ -11,11 +11,11 @@ interface SEOHeadProps {
 }
 
 const defaultSEO = {
-  title: "GowraVi Facio-Dental Clinic",
+  title: "Aradhya Hospital Management",
   description:
-    "GowraVi Facio-Dental Clinic in Davanagere provides complete dental care, from routine checkups and teeth cleaning to implants, braces, and smile design.",
+    "Aradhya Hospital Management in Davanagere provides complete dental care, from routine checkups and teeth cleaning to implants, braces, and smile design.",
   keywords:
-    "GowraVi Facio-Dental Clinic, dentist in Davanagere, dental clinic, teeth whitening, root canal, braces, aligners, dental implants, family dentist",
+    "Aradhya Hospital Management, dentist in Davanagere, dental clinic, teeth whitening, root canal, braces, aligners, dental implants, family dentist",
   image: "/og-image.jpg",
   url: "https://aradhyanextgenlabs.online",
 };
@@ -28,14 +28,14 @@ export function SEOHead({
   url = defaultSEO.url,
   type = "website",
 }: SEOHeadProps) {
-  const fullTitle = title ? `${title} | GowraVi Facio-Dental Clinic` : defaultSEO.title;
+  const fullTitle = title ? `${title} | Aradhya Hospital Management` : defaultSEO.title;
 
   return (
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
-      <meta name="author" content="GowraVi Facio-Dental Clinic" />
+      <meta name="author" content="Aradhya Hospital Management" />
       <meta name="robots" content="index, follow" />
       <meta name="googlebot" content="index, follow" />
       <meta name="geo.region" content="IN-KA" />
@@ -46,7 +46,7 @@ export function SEOHead({
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={image} />
-      <meta property="og:site_name" content="GowraVi Facio-Dental Clinic" />
+      <meta property="og:site_name" content="Aradhya Hospital Management" />
       <meta property="og:locale" content="en_IN" />
 
       <meta name="twitter:card" content="summary_large_image" />
@@ -61,7 +61,7 @@ export function SEOHead({
         {JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Dentist",
-          name: "GowraVi Facio-Dental Clinic",
+          name: "Aradhya Hospital Management",
           image,
           url,
           telephone: clinic.phone,

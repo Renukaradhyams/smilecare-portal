@@ -400,7 +400,12 @@ const initializeDatabase = async () => {
       }
     });
 
-    await seedIfEmpty('admins', "INSERT INTO admins (name, email) VALUES ('Clinic Admin', NULL)");
+    await runOnce('2027-01-rename-product', async () => {
+      await pool.query("UPDATE admins SET name = 'Hospital Admin' WHERE name IN ('Gouravi Admin', 'GowraVi Admin')");
+      await pool.query("DELETE FROM clinic_settings WHERE name = 'clinicName' AND value LIKE '%Facio-Dental%'");
+    });
+
+    await seedIfEmpty('admins', "INSERT INTO admins (name, email) VALUES ('Hospital Admin', NULL)");
     await seedIfEmpty('doctors', `
       INSERT INTO doctors (id, name, specialization, qualification, experience, workingHoursStart, workingHoursEnd, slotDuration) VALUES
       ('anita', 'Dr. Anita Sharma', 'General Dentistry', 'BDS, MDS', '8 years', '04:30 PM', '09:00 PM', 30),

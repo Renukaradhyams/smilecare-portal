@@ -1,6 +1,6 @@
 const { pool } = require('../config/db');
 
-// Next number in a sequence, e.g. SMC-1101. Safe when several requests arrive together.
+// Next number in a sequence, e.g. AHM-1101. Safe when several requests arrive together.
 const getNextId = async (name, prefix, db = null) => {
   const connection = db || await pool.getConnection();
   try {

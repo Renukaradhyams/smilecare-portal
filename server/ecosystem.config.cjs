@@ -1,9 +1,9 @@
 module.exports = {
   apps: [
     {
-      name: 'smilecare-api',
+      name: 'aradhya-hospital-api',
       script: 'server.js',
-      cwd: '/var/www/smilecare-portal',
+      cwd: '/var/www/aradhya-hospital-management',
       env: {
         NODE_ENV: 'production',
       },

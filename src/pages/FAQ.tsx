@@ -23,7 +23,7 @@ const faqCategories = [
     faqs: [
       {
         question: "What are your clinic timings?",
-        answer: "GowraVi Facio-Dental Clinic is open Monday to Saturday from 9:00 AM to 8:00 PM. On Sundays, we only provide emergency dental services. We recommend booking an appointment in advance to ensure minimal waiting time.",
+        answer: "Aradhya Hospital Management is open Monday to Saturday from 9:00 AM to 8:00 PM. On Sundays, we only provide emergency dental services. We recommend booking an appointment in advance to ensure minimal waiting time.",
       },
       {
         question: "How do I book an appointment?",
@@ -71,7 +71,7 @@ const faqCategories = [
       },
       {
         question: "What is the cost of teeth whitening?",
-        answer: "Professional teeth whitening at GowraVi starts from ₹8,000 for in-office laser whitening. We also offer take-home whitening kits at ₹5,000. The exact cost depends on the treatment chosen and the level of whitening desired.",
+        answer: "Professional teeth whitening at Aradhya Hospital starts from ₹8,000 for in-office laser whitening. We also offer take-home whitening kits at ₹5,000. The exact cost depends on the treatment chosen and the level of whitening desired.",
       },
       {
         question: "Do you offer EMI or payment plans?",
@@ -116,7 +116,7 @@ export default function FAQ() {
     <Layout>
       <SEOHead 
         title="FAQ"
-        description="Find answers to frequently asked questions about GowraVi Facio-Dental Clinic services, treatments, costs, and appointments."
+        description="Find answers to frequently asked questions about Aradhya Hospital Management services, treatments, costs, and appointments."
       />
 
       {/* Dark Premium Hero */}

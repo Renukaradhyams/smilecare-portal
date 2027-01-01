@@ -11,9 +11,9 @@ import { useToast } from "@/hooks/use-toast";
 
 const trustBadges = [
   { icon: CalendarCheck, title: "Easy Booking", desc: "Simple 3-step process" },
-  { icon: ShieldCheck, title: "Certified Doctors", desc: "20+ experienced specialists" },
+  { icon: ShieldCheck, title: "Certified Doctors", desc: "Experienced specialists" },
   { icon: Cpu, title: "Modern Equipment", desc: "State-of-the-art technology" },
-  { icon: Sparkles, title: "Safe & Hygienic", desc: "NABH accredited facility" },
+  { icon: Sparkles, title: "Safe & Hygienic", desc: "Strict infection control" },
 ];
 
 export default function Appointment() {
@@ -34,7 +34,7 @@ export default function Appointment() {
       <Layout>
         <SEOHead 
           title="Appointment Confirmed"
-          description="Your appointment at GowraVi Facio-Dental Clinic has been confirmed."
+          description="Your appointment at Aradhya Hospital Management has been confirmed."
         />
         <section className="section-padding">
           <div className="container-custom">
@@ -109,7 +109,7 @@ export default function Appointment() {
     <Layout>
       <SEOHead 
         title="Book Your Smile Appointment"
-        description="Start your smile journey today. Book your dental appointment online at GowraVi Facio-Dental Clinic."
+        description="Start your smile journey today. Book your dental appointment online at Aradhya Hospital Management."
       />
 
       {/* Hero - Premium 3D */}

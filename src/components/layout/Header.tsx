@@ -50,11 +50,11 @@ export function Header() {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-3">
               <div className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-lg md:text-xl">
-                G
+                A
               </div>
               <div className="flex flex-col">
-                <span className="text-lg md:text-xl font-bold text-foreground">GowraVi</span>
-                <span className="text-xs text-muted-foreground hidden sm:block">Facio-Dental Clinic</span>
+                <span className="text-lg md:text-xl font-bold text-foreground">Aradhya</span>
+                <span className="text-xs text-muted-foreground hidden sm:block">Hospital Management</span>
               </div>
             </Link>
 

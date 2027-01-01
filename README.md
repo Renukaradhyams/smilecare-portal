@@ -1,4 +1,4 @@
-# SmileCare Portal
+# Aradhya Hospital Management
 
 Clinic website and portals for admin, reception, doctors, pharmacy and patients, with a waiting-room TV display.
 React + Vite in `src/`, Express + MySQL in `server/`, both served by `server.js`.
@@ -18,11 +18,11 @@ Passwords are stored hashed and are never shown or committed. Set `DEMO_PASSWORD
 
 | Portal | Email |
 |---|---|
-| Admin | `admin@demo.smilecare` |
-| Doctor | `doctor@demo.smilecare` |
-| Reception | `reception@demo.smilecare` |
-| Pharmacy | `pharmacy@demo.smilecare` |
-| Patient | `patient@demo.smilecare` |
+| Admin | `admin@aradhya.demo` |
+| Doctor | `doctor@aradhya.demo` |
+| Reception | `reception@aradhya.demo` |
+| Pharmacy | `pharmacy@aradhya.demo` |
+| Patient | `patient@aradhya.demo` |
 
 Anyone with the demo password can see everything in the database, so use demo logins only with sample data.
 For a real clinic: create real logins in Admin > Staff Logins, then delete `DEMO_PASSWORD` and restart.

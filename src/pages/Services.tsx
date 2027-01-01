@@ -164,7 +164,7 @@ export default function Services() {
     <Layout>
       <SEOHead 
         title="Our Services"
-        description="Comprehensive dental services at GowraVi - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
+        description="Comprehensive dental services at Aradhya Hospital - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
       />
 
       {/* Hero */}

@@ -49,36 +49,12 @@ const values = [
   { icon: Zap, title: "Innovation", description: "We stay at the forefront of dental technology for the best treatments." },
 ];
 
-const stats = [
-  { value: 25, suffix: "+", label: "Years Experience", icon: Clock },
-  { value: 10000, suffix: "+", label: "Happy Patients", icon: Star },
-  { value: 20, suffix: "+", label: "Expert Dentists", icon: Users },
-  { value: 50000, suffix: "+", label: "Treatments Done", icon: Award },
-];
-
-const certifications = [
-  "ISO 9001:2015 Certified",
-  "NABH Accredited",
-  "FDA Approved Materials",
-  "ADA Member",
-  "Indian Dental Association",
-  "Quality Council of India",
-];
-
-const milestones = [
-  { year: "1999", title: "Foundation", description: "GowraVi Facio-Dental Clinic was established with a vision to provide world-class dental care." },
-  { year: "2005", title: "Expansion", description: "Opened our second clinic and introduced specialized departments." },
-  { year: "2012", title: "Technology Upgrade", description: "Invested in state-of-the-art digital imaging and CAD/CAM systems." },
-  { year: "2018", title: "NABH Accreditation", description: "Became one of the first dental hospitals in the region to receive NABH." },
-  { year: "2023", title: "Silver Jubilee", description: "Celebrating 25 years of transforming smiles and lives." },
-];
-
 export default function About() {
   return (
     <Layout>
       <SEOHead 
         title="About Us"
-        description="Learn about GowraVi Facio-Dental Clinic's 25+ years of excellence in dental care."
+        description="Learn about Aradhya Hospital Management, our mission and our team."
       />
 
       {/* Hero */}
@@ -105,42 +81,15 @@ export default function About() {
             className="max-w-3xl mx-auto text-center"
           >
             <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary rounded-full text-sm font-semibold mb-6 border border-primary/20">
-              About GowraVi
+              About us
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
-              Caring for Your Smile <span className="gradient-text">Since 1999</span>
+              Caring for <span className="gradient-text">Your Smile</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              For over 25 years, GowraVi Facio-Dental Clinic has been at the forefront of 
-              dental excellence, combining advanced technology with compassionate care.
+              Aradhya Hospital Management brings complete dental care together, combining advanced technology with compassionate care.
             </p>
           </motion.div>
-        </div>
-      </section>
-
-      {/* Stats Bar */}
-      <section className="py-10 -mt-6">
-        <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
-                className="glass-card-strong rounded-2xl p-5 text-center shadow-soft hover:shadow-3d transition-shadow duration-300"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground mx-auto mb-3 shadow-md">
-                  <stat.icon className="h-5 w-5" />
-                </div>
-                <p className="text-2xl md:text-3xl font-bold gradient-text">
-                  <CountUp target={stat.value} suffix={stat.suffix} />
-                </p>
-                <p className="text-xs text-muted-foreground mt-1">{stat.label}</p>
-              </motion.div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -154,21 +103,19 @@ export default function About() {
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
             >
-              <SectionHeader badge="Our Story" title="A Legacy of Excellence in Dental Care" align="left" />
+              <SectionHeader badge="Our Story" title="Dental Care Made Simple" align="left" />
               <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  GowraVi Facio-Dental Clinic was founded in 1999 by Dr. Vikram Shah with a simple 
-                  yet powerful vision: to provide world-class dental care that is accessible, 
+                  Aradhya Hospital Management has a simple vision: to provide dental care that is accessible, 
                   comfortable, and transformative.
                 </p>
                 <p>
-                  What started as a small clinic with just two dental chairs has grown into one 
-                  of the most trusted dental hospitals in India with 20+ specialized dentists 
-                  and state-of-the-art facilities.
+                  Booking, tokens, prescriptions, pharmacy and billing work together, so patients
+                  spend less time waiting and doctors have the full history in front of them.
                 </p>
                 <p>
-                  Our journey has been marked by continuous innovation, from being early adopters 
-                  of digital dentistry to implementing painless treatment protocols.
+                  We explain every treatment clearly before it starts, and keep it as comfortable
+                  as possible.
                 </p>
               </div>
               <div className="mt-8">
@@ -189,7 +136,7 @@ export default function About() {
               className="grid grid-cols-2 gap-4"
             >
               {[
-                { src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&h=500&fit=crop&q=70", alt: "GowraVi Clinic" },
+                { src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&h=500&fit=crop&q=70", alt: "Aradhya Hospital Clinic" },
                 { src: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=400&h=500&fit=crop&q=70", alt: "Dental Equipment", offset: true },
                 { src: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=500&fit=crop&q=70", alt: "Treatment Room" },
                 { src: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=400&h=500&fit=crop&q=70", alt: "Reception Area", offset: true },
@@ -243,7 +190,7 @@ export default function About() {
           <SectionHeader
             badge="Our Values"
             title="What Drives Us Every Day"
-            description="Core values that guide everything we do at GowraVi."
+            description="Core values that guide everything we do at Aradhya Hospital."
           />
           <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {values.map((value, index) => (
@@ -316,56 +263,6 @@ export default function About() {
         </div>
       </section>
 
-      {/* Timeline */}
-      <section className="section-padding">
-        <div className="container-custom">
-          <SectionHeader badge="Our Journey" title="25 Years of Transforming Smiles" description="A timeline of our growth and achievements." />
-          <div className="mt-12 max-w-3xl mx-auto">
-            {milestones.map((milestone, index) => (
-              <motion.div
-                key={milestone.year}
-                initial={{ opacity: 0, x: index % 2 === 0 ? -20 : 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: index * 0.08 }}
-                className="relative pl-8 pb-8 last:pb-0"
-              >
-                <div className="absolute left-0 top-0 w-px h-full bg-gradient-to-b from-primary to-secondary">
-                  <div className="absolute left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-primary to-secondary border-3 border-background shadow-md" />
-                </div>
-                <div className="ml-6 glass-card-strong p-5 rounded-2xl hover:shadow-3d transition-shadow duration-300">
-                  <span className="text-sm font-semibold gradient-text">{milestone.year}</span>
-                  <h3 className="text-base font-semibold text-foreground mt-1">{milestone.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-1">{milestone.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Certifications */}
-      <section className="section-padding relative bg-blobs">
-        <div className="container-custom relative z-10">
-          <SectionHeader badge="Certifications" title="Accreditations & Memberships" description="We adhere to the highest standards of quality and safety." />
-          <div className="mt-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            {certifications.map((cert, index) => (
-              <motion.div
-                key={cert}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: index * 0.05 }}
-                className="glass-card-strong p-4 rounded-xl text-center hover:shadow-3d transition-shadow duration-300"
-              >
-                <ShieldCheck className="h-7 w-7 text-primary mx-auto mb-2" />
-                <p className="text-xs font-medium text-foreground">{cert}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CTA */}
       <section className="section-padding">
         <div className="container-custom">
@@ -380,10 +277,10 @@ export default function About() {
             </div>
             <div className="relative z-10">
               <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-                Ready to Experience the GowraVi Difference?
+                Ready to Experience the Difference?
               </h2>
               <p className="text-base md:text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
-                Book your appointment today and discover why thousands of patients trust us.
+                Book your appointment online at a time that suits you.
               </p>
               <Link to="/appointment">
                 <Button size="lg" variant="secondary" className="btn-shine text-lg px-8 rounded-xl shadow-lg">

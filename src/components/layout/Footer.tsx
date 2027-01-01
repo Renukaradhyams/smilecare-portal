@@ -82,11 +82,11 @@ export function Footer() {
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               >
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-foreground font-bold text-xl shadow-lg">
-                  G
+                  A
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xl font-bold text-background">GowraVi</span>
-                  <span className="text-xs text-background/60">Facio-Dental Clinic</span>
+                  <span className="text-xl font-bold text-background">Aradhya</span>
+                  <span className="text-xs text-background/60">Hospital Management</span>
                 </div>
               </Link>
               <p className="text-background/70 text-sm leading-relaxed">
@@ -188,7 +188,7 @@ export function Footer() {
         <div className="border-t border-background/10">
           <div className="container-custom py-6">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-background/60">
-              <p>© {new Date().getFullYear()} GowraVi Facio-Dental Clinic. All rights reserved.</p>
+              <p>© {new Date().getFullYear()} Aradhya Hospital Management. All rights reserved.</p>
               <div className="flex items-center gap-6">
                 <Link to="/faq" className="hover:text-primary transition-colors">FAQ</Link>
                 <Link to="/testimonials" className="hover:text-primary transition-colors">Testimonials</Link>

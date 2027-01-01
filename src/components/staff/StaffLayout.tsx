@@ -58,14 +58,14 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
 
   return (
     <div className="min-h-screen bg-dashboard-gradient flex">
-      <SEOHead title={`${title} — Staff`} description="Staff portal - SmileCare" />
+      <SEOHead title={`${title} — Staff`} description="Staff portal - Aradhya Hospital Management" />
 
       <aside className="hidden lg:flex w-[280px] flex-col bg-card border-r min-h-screen sticky top-0 z-40">
         <div className="p-6 border-b">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-xl shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">🦷</div>
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-xl shadow-lg shadow-primary/20 transition-transform group-hover:scale-105"><span className="font-bold text-primary-foreground">A</span></div>
             <div className="overflow-hidden">
-              <span className="font-bold text-foreground text-sm  block truncate ">SmileCare Portal</span>
+              <span className="font-bold text-foreground text-sm leading-tight block">Aradhya Hospital Management</span>
               <p className="text-xs font-bold   text-primary opacity-60">Reception</p>
             </div>
           </Link>
@@ -101,9 +101,9 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
             >
               <div className="p-6 border-b flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-xl shadow-lg shadow-primary/20">🦷</div>
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-xl shadow-lg shadow-primary/20"><span className="font-bold text-primary-foreground">A</span></div>
                   <div>
-                    <span className="font-bold text-foreground text-sm  block ">SmileCare</span>
+                    <span className="font-bold text-foreground text-sm  block ">Aradhya Hospital Management</span>
                     <p className="text-xs font-bold   text-primary leading-tight">Reception</p>
                   </div>
                 </div>

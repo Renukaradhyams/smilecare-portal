@@ -105,14 +105,14 @@ export function SmartHeader() {
                   whileHover={{ scale: 1.1, rotate: 5 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
-                  G
+                  A
                 </motion.div>
                 <div className="flex flex-col">
                   <span className="text-lg md:text-xl font-bold text-foreground group-hover:text-primary transition-colors">
-                    GowraVi
+                    Aradhya
                   </span>
                   <span className="text-xs text-muted-foreground hidden sm:block">
-                    Facio-Dental Clinic
+                    Hospital Management
                   </span>
                 </div>
               </Link>

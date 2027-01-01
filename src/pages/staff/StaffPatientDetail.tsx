@@ -554,7 +554,7 @@ export default function StaffPatientDetail() {
                       {[
                         { 
                           title: "Appointment Reminder", 
-                          msg: `Hi ${patient?.name}, this is a reminder for your appointment at GowraVi Facio-Dental Clinic scheduled for tomorrow. See you then!`,
+                          msg: `Hi ${patient?.name}, this is a reminder for your appointment at Aradhya Hospital Management scheduled for tomorrow. See you then!`,
                           icon: Send
                         },
                         { 

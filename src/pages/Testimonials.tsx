@@ -44,7 +44,7 @@ const testimonials = [
     name: "Sneha Patel",
     location: "Pune",
     rating: 5,
-    text: "I was terrified of root canals, but Dr. Kumar made the entire process completely painless. The technology they use is truly world-class. The anesthesia was gentle and I didn't feel a thing during the procedure. Thank you GowraVi for changing my perception of dental treatments!",
+    text: "I was terrified of root canals, but Dr. Kumar made the entire process completely painless. The technology they use is truly world-class. The anesthesia was gentle and I didn't feel a thing during the procedure. Thank you Aradhya Hospital for changing my perception of dental treatments!",
   },
   {
     name: "Amit Singh",
@@ -68,13 +68,13 @@ const testimonials = [
     name: "Meera Krishnan",
     location: "Chennai",
     rating: 5,
-    text: "Completed my smile makeover at GowraVi and I couldn't be happier! The cosmetic dentistry team understood exactly what I wanted and delivered beyond my expectations. The veneers look so natural that no one can tell they're not my real teeth.",
+    text: "Completed my smile makeover at Aradhya Hospital and I couldn't be happier! The cosmetic dentistry team understood exactly what I wanted and delivered beyond my expectations. The veneers look so natural that no one can tell they're not my real teeth.",
   },
   {
     name: "Arjun Sharma",
     location: "Ahmedabad",
     rating: 5,
-    text: "I've been coming to GowraVi for regular check-ups for the past 3 years. Their preventive care approach has helped me maintain excellent oral health. The staff remembers me by name and the appointments are always on time. Five stars!",
+    text: "I've been coming to Aradhya Hospital for regular check-ups for the past 3 years. Their preventive care approach has helped me maintain excellent oral health. The staff remembers me by name and the appointments are always on time. Five stars!",
   },
   {
     name: "Kavitha Menon",
@@ -90,24 +90,15 @@ const testimonials = [
   },
 ];
 
-const stats = [
-  { icon: Users, value: 50000, suffix: "+", label: "Happy Patients", color: "from-primary to-secondary" },
-  { icon: Star, value: 4.9, suffix: "/5", label: "Average Rating", color: "from-accent to-success", isDecimal: true },
-  { icon: Award, value: 99, suffix: "%", label: "Would Recommend", color: "from-success to-primary" },
-  { icon: MessageSquare, value: 2000, suffix: "+", label: "Google Reviews", color: "from-warning to-destructive" },
-];
-
 export default function Testimonials() {
   const heroRef = useRef(null);
   const heroInView = useInView(heroRef, { once: true });
-  const statsRef = useRef(null);
-  const statsInView = useInView(statsRef, { once: true });
 
   return (
     <Layout>
       <SEOHead 
         title="Patient Testimonials"
-        description="Read what our patients say about their experience at GowraVi Facio-Dental Clinic. Real reviews from real patients."
+        description="Read what our patients say about their experience at Aradhya Hospital Management. Sample reviews for demonstration."
       />
 
       {/* Dark Premium Hero */}
@@ -149,41 +140,9 @@ export default function Testimonials() {
               transition={{ duration: 0.6, delay: 0.2 }}
               className="text-lg text-background/60 max-w-2xl mx-auto leading-relaxed"
             >
-              Real stories from real patients. Discover why thousands trust SmileCare with their most confident smiles.
+              Sample reviews, shown for demonstration. Real patient reviews will appear here.
             </motion.p>
           </motion.div>
-        </div>
-      </section>
-
-      {/* Animated Stats Bar */}
-      <section ref={statsRef} className="relative py-16 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-foreground via-foreground/95 to-foreground" />
-        <div className="container-custom relative z-10">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 30, scale: 0.9 }}
-                animate={statsInView ? { opacity: 1, y: 0, scale: 1 } : {}}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="relative group"
-              >
-                <div className="relative bg-background/5 backdrop-blur-sm border border-background/10 rounded-3xl p-6 text-center hover:bg-background/10 transition-all duration-500 hover:border-primary/30">
-                  <motion.div
-                    className={`flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br ${stat.color} text-primary-foreground mx-auto mb-4 shadow-lg`}
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    transition={{ type: "spring", stiffness: 300 }}
-                  >
-                    <stat.icon className="h-7 w-7" />
-                  </motion.div>
-                  <p className="text-4xl md:text-5xl font-extrabold text-background mb-1 tracking-tight">
-                    {stat.isDecimal ? "4.9/5" : <CountUp end={stat.value} suffix={stat.suffix} />}
-                  </p>
-                  <p className="text-sm font-semibold text-background/70">{stat.label}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -277,7 +236,7 @@ export default function Testimonials() {
               Ready to Experience the <span className="gradient-text">Difference?</span>
             </h2>
             <p className="text-background/60 text-lg mb-10 leading-relaxed">
-              Book your appointment today and discover why thousands of patients trust SmileCare with their smiles.
+              Book your appointment today and see the doctor at a time that suits you.
             </p>
             <Link to="/appointment">
               <Button size="lg" className="btn-shine text-base px-8 py-6">

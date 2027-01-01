@@ -32,7 +32,7 @@ before(async () => {
     setTimeout(() => reject(new Error('server did not start')), 30000).unref();
   });
   for (const [role, name] of Object.entries(USERS)) {
-    const data = ok(await call('POST', '/login', { body: { email: `${name}@demo.smilecare`, password, role } }));
+    const data = ok(await call('POST', '/login', { body: { email: `${name}@aradhya.demo`, password, role } }));
     tokens[role] = data.token;
     users[role] = data[role];
   }
@@ -68,7 +68,7 @@ test('each role is kept to its own area', { skip }, async () => {
 });
 
 test('old and wrong logins are refused, and no password is ever sent back', { skip }, async () => {
-  for (const [email, pass, role] of [['admin@smilecare.in', 'admin123', 'admin'], ['anita@smilecare.in', 'password123', 'doctor'], ['admin@demo.smilecare', 'wrong-pass', 'admin'], ['admin@demo.smilecare', password, 'doctor']]) {
+  for (const [email, pass, role] of [['admin@smilecare.in', 'admin123', 'admin'], ['anita@smilecare.in', 'password123', 'doctor'], ['admin@aradhya.demo', 'wrong-pass', 'admin'], ['admin@aradhya.demo', password, 'doctor']]) {
     assert.equal((await call('POST', '/login', { body: { email, password: pass, role } })).status, 401, email);
   }
   const creds = JSON.stringify(ok(await call('GET', '/admin/credentials', { as: 'admin' })));

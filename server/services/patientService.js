@@ -6,11 +6,11 @@ const { today } = require('../utils/clinicTime');
 const createPatient = async (data, db = null) => {
   const connection = db || await pool.getConnection();
   try {
-    await connection.query("SELECT GET_LOCK('smilecare_patient_id', 10)");
+    await connection.query("SELECT GET_LOCK('aradhya_patient_id', 10)");
     const [[{ maxId }]] = await connection.query(
-      "SELECT MAX(CAST(SUBSTRING(id, 3) AS UNSIGNED)) AS maxId FROM patients WHERE id REGEXP '^GC[0-9]+$'"
+      "SELECT MAX(CAST(SUBSTRING(id, 3) AS UNSIGNED)) AS maxId FROM patients WHERE id REGEXP '^(GC|AP)[0-9]+$'"
     );
-    const id = `GC${String(Number(maxId || 0) + 1).padStart(2, '0')}`;
+    const id = `AP${String(Number(maxId || 0) + 1).padStart(2, '0')}`;
     await connection.query(
       `INSERT INTO patients (id, name, email, phone, emergencyContact, age, gender, address, bloodGroup, status, registeredDate, assignedDoctor, isSentinel)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', ?, ?, ?)`,
@@ -20,7 +20,7 @@ const createPatient = async (data, db = null) => {
     );
     return id;
   } finally {
-    await connection.query("SELECT RELEASE_LOCK('smilecare_patient_id')").catch(() => {});
+    await connection.query("SELECT RELEASE_LOCK('aradhya_patient_id')").catch(() => {});
     if (!db) connection.release();
   }
 };

@@ -88,7 +88,7 @@ export function HygieneSection() {
           transition={{ duration: 0.5, delay: 0.6 }}
           className="mt-12 flex flex-wrap justify-center gap-6"
         >
-          {["ISO 9001:2015", "NABH Accredited", "WHO Standards"].map((cert) => (
+          {["Sterilized instruments", "Single-use supplies", "Clean treatment rooms"].map((cert) => (
             <div
               key={cert}
               className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border"

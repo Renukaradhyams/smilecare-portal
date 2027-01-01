@@ -99,7 +99,7 @@ export default function Contact() {
     <Layout>
       <SEOHead 
         title="Contact Us"
-        description="Get in touch with GowraVi Facio-Dental Clinic. Let's create your perfect smile together."
+        description="Get in touch with Aradhya Hospital Management. Let's create your perfect smile together."
       />
 
       {/* Hero - Premium 3D */}
@@ -323,7 +323,7 @@ export default function Contact() {
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="GowraVi Location"
+                  title="Aradhya Hospital Location"
                 />
               </div>
 

@@ -56,14 +56,14 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
 
   return (
     <div className="min-h-screen bg-dashboard-gradient flex">
-      <SEOHead title={`${title} — Doctor Portal`} description="Doctor portal - SmileCare" />
+      <SEOHead title={`${title} — Doctor Portal`} description="Doctor portal - Aradhya Hospital Management" />
 
       <aside className="hidden lg:flex w-[260px] flex-col bg-card border-r min-h-screen sticky top-0">
         <div className="p-5 border-b">
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md">🦷</div>
+            <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md"><span className="font-bold text-primary-foreground">A</span></div>
             <div>
-              <span className="font-bold text-foreground text-sm ">SmileCare</span>
+              <span className="font-bold text-foreground text-sm ">Aradhya Hospital Management</span>
               <p className="text-xs text-muted-foreground">Doctor Portal</p>
             </div>
           </Link>
@@ -89,9 +89,9 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
               className="fixed left-0 top-0 bottom-0 w-[260px] bg-card border-r z-50 lg:hidden shadow-xl">
               <div className="p-5 border-b flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md">🦷</div>
+                  <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md"><span className="font-bold text-primary-foreground">A</span></div>
                   <div>
-                    <span className="font-bold text-foreground text-sm">SmileCare</span>
+                    <span className="font-bold text-foreground text-sm">Aradhya Hospital Management</span>
                     <p className="text-xs text-muted-foreground">Doctor Portal</p>
                   </div>
                 </div>

@@ -30,7 +30,6 @@ import { ServiceCard } from "@/components/ui/service-card";
 import { DoctorCard } from "@/components/ui/doctor-card";
 import { TestimonialCard } from "@/components/ui/testimonial-card";
 import { SEOHead } from "@/components/SEOHead";
-import { StatisticsSection } from "@/components/sections/StatisticsSection";
 import { HygieneSection } from "@/components/sections/HygieneSection";
 import { PatientJourneySection } from "@/components/sections/PatientJourneySection";
 import { BeforeAfterSection } from "@/components/sections/BeforeAfterSection";
@@ -46,8 +45,8 @@ const heroSlides = [
     image: heroImage,
     title: "Your Smile, Our",
     highlight: "Passion",
-    description: "World-class dental care with 25+ years of excellence. From routine check-ups to advanced treatments — your perfect smile starts here.",
-    badge: "Welcome to GowraVi Facio-Dental Clinic",
+    description: "Complete dental care in one place. From routine check-ups to advanced treatments — your perfect smile starts here.",
+    badge: "Welcome to Aradhya Hospital Management",
   },
   {
     image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1920&h=1080&fit=crop&q=80",
@@ -60,7 +59,7 @@ const heroSlides = [
     image: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=1920&h=1080&fit=crop&q=80",
     title: "A Team That",
     highlight: "Truly Cares",
-    description: "20+ specialists across every dental discipline, united by one mission — to give you a smile you'll love showing off.",
+    description: "Specialists across every dental discipline, united by one mission — to give you a smile you'll love showing off.",
     badge: "Expert Specialists",
   },
 ];
@@ -68,8 +67,8 @@ const heroSlides = [
 const features = [
   { icon: Shield, title: "Advanced Technology", description: "Digital X-rays, 3D scanners & laser dentistry" },
   { icon: Clock, title: "Flexible Hours", description: "Early morning to late evening, 6 days a week" },
-  { icon: Users, title: "20+ Specialists", description: "Experts in every branch of modern dentistry" },
-  { icon: Award, title: "25+ Years", description: "Trusted by 50,000+ happy patients since 1999" },
+  { icon: Users, title: "Experienced Doctors", description: "Specialists for every kind of dental care" },
+  { icon: Award, title: "Digital Records", description: "Prescriptions, visits and bills in your patient portal" },
 ];
 
 const services = [
@@ -119,7 +118,7 @@ const testimonials = [
     name: "Sneha Patel",
     location: "Pune",
     rating: 5,
-    text: "I was terrified of root canals, but Dr. Kumar made the entire process painless. The technology they use is truly world-class. Thank you GowraVi!",
+    text: "I was terrified of root canals, but Dr. Kumar made the entire process painless. The technology they use is truly world-class. Thank you Aradhya Hospital!",
   },
   {
     name: "Amit Singh",
@@ -173,7 +172,7 @@ function HeroCarousel() {
         >
           <img
             src={slide.image}
-            alt="GowraVi Facio-Dental Clinic"
+            alt="Aradhya Hospital Management"
             className="w-full h-full object-cover"
             fetchPriority="high"
           />
@@ -273,9 +272,9 @@ function HeroCarousel() {
             className="hidden lg:flex flex-col gap-4"
           >
             {[
-              { icon: Star, label: "4.9/5 Rating", sub: "Google Reviews" },
-              { icon: Award, label: "NABH Accredited", sub: "Since 2018" },
-              { icon: Users, label: "50,000+", sub: "Happy Patients" },
+              { icon: Clock, label: "Online booking", sub: "Pick your own time" },
+              { icon: Star, label: "Live token display", sub: "Know your turn" },
+              { icon: Users, label: "Patient portal", sub: "Your records online" },
             ].map((item, i) => (
               <motion.div
                 key={item.label}
@@ -381,8 +380,8 @@ export default function Index() {
   return (
     <Layout>
       <SEOHead
-        title="Best Dental Clinic in Davanagere"
-        description="GowraVi Facio-Dental Clinic offers world-class dental care in Davanagere. Expert dentists, advanced technology, and compassionate care for all your dental needs."
+        title="Book Appointments Online"
+        description="Aradhya Hospital Management offers world-class dental care in Davanagere. Expert dentists, advanced technology, and compassionate care for all your dental needs."
       />
 
       {/* Hero Carousel */}
@@ -413,7 +412,7 @@ export default function Index() {
                           value={trackingId}
                           onChange={(e) => setTrackingId(e.target.value)}
                           onKeyDown={(e) => e.key === 'Enter' && handleTrack()}
-                          placeholder="Enter Appointment ID (e.g. SMC-1101)" 
+                          placeholder="Enter Appointment ID (e.g. AHM-1101)" 
                           className="w-full h-14 pl-12 pr-4 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold placeholder:font-medium placeholder:text-muted-foreground/50 text-foreground"
                         />
                       </div>
@@ -524,7 +523,7 @@ export default function Index() {
               <div className="relative rounded-3xl overflow-hidden shadow-3d">
                 <LazyImage
                   src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&h=600&fit=crop&q=75"
-                  alt="GowraVi Facio-Dental Clinic Reception"
+                  alt="Aradhya Hospital Management Reception"
                   className="w-full h-[380px] lg:h-[480px] object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent" />
@@ -536,8 +535,8 @@ export default function Index() {
                 transition={{ duration: 0.4, delay: 0.3 }}
                 className="absolute -bottom-5 -right-5 glass-card-strong p-5 rounded-2xl shadow-3d hidden md:block"
               >
-                <p className="text-3xl font-bold gradient-text">25+</p>
-                <p className="text-xs text-muted-foreground">Years of Excellence</p>
+                <p className="text-3xl font-bold gradient-text">Care first</p>
+                <p className="text-xs text-muted-foreground">For every patient</p>
               </motion.div>
             </motion.div>
 
@@ -549,14 +548,14 @@ export default function Index() {
             >
               <SectionHeader
                 badge="About Us"
-                title="Trusted Dental Care Since 1999"
-                description="At GowraVi Facio-Dental Clinic, we believe everyone deserves a healthy, beautiful smile. Our mission is to provide comprehensive dental care with compassion, expertise, and cutting-edge technology."
+                title="Dental Care You Can Trust"
+                description="At Aradhya Hospital Management, we believe everyone deserves a healthy, beautiful smile. Our mission is to provide comprehensive dental care with compassion, expertise, and cutting-edge technology."
                 align="left"
               />
               <div className="mt-8 space-y-3.5">
                 {[
                   "State-of-the-art facilities with latest dental technology",
-                  "Team of 20+ specialized and experienced dentists",
+                  "Specialized and experienced dentists",
                   "Comfortable and anxiety-free treatment environment",
                   "Affordable treatment plans with easy payment options",
                 ].map((item, index) => (
@@ -625,7 +624,6 @@ export default function Index() {
       </section>
 
       {/* Statistics Section */}
-      <StatisticsSection />
 
       {/* Patient Journey Section */}
       <PatientJourneySection />
@@ -678,8 +676,8 @@ export default function Index() {
         <div className="container-custom relative z-10">
           <SectionHeader
             badge="Testimonials"
-            title="What Our Patients Say"
-            description="Don't just take our word for it. Here's what our patients have to say about their experience at GowraVi."
+            title="What Patients Could Say"
+            description="Sample reviews, shown for demonstration."
           />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
@@ -758,9 +756,9 @@ export default function Index() {
               {/* Stats mini */}
               <div className="grid grid-cols-2 gap-4 flex-shrink-0 w-full sm:w-auto max-w-xs">
                 {[
-                  { val: "50K+", label: "Happy Patients" },
-                  { val: "25+", label: "Years" },
-                  { val: "20+", label: "Specialists" },
+                  { val: "Online", label: "Booking" },
+                  { val: "Live", label: "Token display" },
+                  { val: "Digital", label: "Prescriptions" },
                   { val: "24/7", label: "Emergency" },
                 ].map((item) => (
                   <div key={item.label} className="bg-background/5 backdrop-blur-sm border border-background/10 rounded-2xl p-4 sm:p-5 text-center">

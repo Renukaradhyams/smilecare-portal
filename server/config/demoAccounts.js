@@ -3,15 +3,15 @@ const bcrypt = require('bcryptjs');
 // One demo login per role. The password is never in the code: set DEMO_PASSWORD on the server.
 // Without DEMO_PASSWORD the demo logins are removed, which is how to turn them off for a real clinic.
 const DEMO_USERNAMES = {
-  admin: 'admin@demo.smilecare',
-  doctor: 'doctor@demo.smilecare',
-  staff: 'reception@demo.smilecare',
-  pharmacist: 'pharmacy@demo.smilecare',
-  patient: 'patient@demo.smilecare',
+  admin: 'admin@aradhya.demo',
+  doctor: 'doctor@aradhya.demo',
+  staff: 'reception@aradhya.demo',
+  pharmacist: 'pharmacy@aradhya.demo',
+  patient: 'patient@aradhya.demo',
 };
 
 const PEOPLE = { admin: 'admins', doctor: 'doctors', staff: 'receptionists', pharmacist: 'pharmacists' };
-const DEMO_PATIENT_ID = 'GC-DEMO';
+const DEMO_PATIENT_ID = 'AP-DEMO';
 
 const demoPassword = () => {
   const value = process.env.DEMO_PASSWORD || '';

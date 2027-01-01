@@ -78,7 +78,7 @@ const baseTemplate = ({ clinic, headerColor, headerIcon, badgeColor, badgeText, 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmileCare</title>
+  <title>Aradhya Hospital Management</title>
 </head>
 <body style="margin:0;padding:0;background:#f0f4f8;font-family:'Segoe UI',Arial,sans-serif;">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f4f8;padding:40px 16px;">
@@ -167,7 +167,7 @@ const sendConfirmationEmail = async (appointment) => {
   const html = baseTemplate({
     clinic,
     headerColor: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
-    headerIcon: '🦷',
+    headerIcon: '🏥',
     badgeColor: { bg: '#dcfce7', text: '#15803d' },
     badgeText: 'Appointment Confirmed',
     title: 'Appointment Confirmed',
@@ -229,12 +229,12 @@ const sendClinicNotificationEmail = async (appointment) => {
     badgeText: 'New Booking Alert',
     title: 'New Appointment',
     body,
-    footer: `This is an automated notification from the SmileCare Booking System. Do not reply to this email.`,
+    footer: `This is an automated notification from the Aradhya Hospital Management. Do not reply to this email.`,
   });
 
   try {
     await sendWithFallback({
-      from: process.env.SMTP_FROM || `"SmileCare Portal" <${process.env.SMTP_USER}>`,
+      from: process.env.SMTP_FROM || `"Aradhya Hospital Management" <${process.env.SMTP_USER}>`,
       to: toEmail,
       subject: line(`📌 New Booking #${id} — ${patientName} with ${doctorName} on ${niceDate}`),
       text: `New booking: ID: ${id}\nPatient: ${patientName}\nPhone: ${patientPhone || '-'}\nEmail: ${patientEmail || '-'}\nDoctor: ${doctorName}\nDate: ${niceDate}\nTime: ${timeSlot}\nTreatment: ${treatmentType}`,

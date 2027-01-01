@@ -76,7 +76,7 @@ export default function DoctorDashboard() {
   }
 
   return (
-    <DoctorLayout title={`Welcome back, ${doctor.name}`} subtitle={`${doctor.specialization} — GowraVi Facio-Dental Clinic`}>
+    <DoctorLayout title={`Welcome back, ${doctor.name}`} subtitle={`${doctor.specialization} — Aradhya Hospital Management`}>
       <div className="space-y-8">
         {/* Stats Grid */}
         <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

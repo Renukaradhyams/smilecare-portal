@@ -1,4 +1,4 @@
-# Gouravi Dental Clinic - Robots.txt
+# Aradhya Hospital Management - Robots.txt
 # https://aradhyanextgenlabs.online
 
 User-agent: Googlebot

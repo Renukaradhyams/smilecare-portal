@@ -87,7 +87,7 @@ const createAppointment = handle(async (req, res) => {
   const existing = patient || await findByContact(phone, email);
   const appointment = await withSlot(doctor.id, date, timeSlot, null, async (connection) => {
     const patientId = existing?.id || await createPatient({ name, phone, email, assignedDoctor: doctor.id }, connection);
-    const id = await getNextId('appointment_id', 'SMC', connection);
+    const id = await getNextId('appointment_id', 'AHM', connection);
     await connection.query(
       `INSERT INTO appointments (id, patientId, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, time, treatmentType, status, notes)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Scheduled', ?)`,
