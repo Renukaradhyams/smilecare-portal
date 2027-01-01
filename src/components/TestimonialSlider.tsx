@@ -19,7 +19,7 @@ export function TestimonialSlider({ testimonials }: TestimonialSliderProps) {
   const [isPaused, setIsPaused] = useState(false);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const nextSlide = () => {
     setCurrent((prev) => (prev + 1) % testimonials.length);

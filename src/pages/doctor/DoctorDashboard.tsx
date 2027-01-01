@@ -8,6 +8,9 @@ import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { ageGender } from "@/lib/dates";
+import { useToast } from "@/hooks/use-toast";
+import { getProfile } from "@/lib/session";
 import { useState } from "react";
 import { AnimatedList } from "@/components/animation/AnimatedList";
 import { AnimatedCounter } from "@/components/animation/AnimatedCounter";
@@ -18,16 +21,17 @@ import { StaggerGrid, StaggerItem } from "@/components/animation/StaggerGrid";
 
 export default function DoctorDashboard() {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  const auth = JSON.parse(localStorage.getItem("doctorAuth") || '{}');
+  const auth = (getProfile("doctor") || {});
   const doctorId = auth.id;
 
   const fetchStats = async () => {
     if (!doctorId) return;
     try {
-      const resp = await api.getDoctorStats(doctorId);
+      const resp = await api.getDoctorStats();
       setData(resp);
     } catch (err) {
       console.error("Doctor Dashboard: failed to fetch stats:", err);
@@ -37,9 +41,15 @@ export default function DoctorDashboard() {
   };
 
   useEffect(() => {
-    if (!localStorage.getItem("doctorAuthToken")) navigate("/doctor/login");
     fetchStats();
+    const timer = setInterval(fetchStats, 15000);
+    return () => clearInterval(timer);
   }, [navigate]);
+
+  const act = async (work: () => Promise<any>, done: string) => {
+    try { await work(); toast({ title: done }); fetchStats(); }
+    catch (err: any) { toast({ title: "Could not update", description: err.message, variant: "destructive" }); }
+  };
 
   const doctor = auth;
   const myPatients = Array.isArray(data?.patients) ? data.patients : [];
@@ -53,11 +63,11 @@ export default function DoctorDashboard() {
   const stats = [
     { title: "My Patients", value: data?.stats?.totalPatients || 0, icon: Users, color: "text-blue-500", bg: "bg-blue-500/15" },
     { title: "Today's Appts", value: todayAppts.length, icon: Calendar, color: "text-emerald-500", bg: "bg-emerald-500/15" },
-    { title: "Active Cases", value: activeCases, icon: ClipboardCheck, color: "text-violet-500", bg: "bg-violet-500/15" },
-    { title: "Avg. Visit", value: "30 min", icon: Clock, color: "text-rose-500", bg: "bg-rose-500/15" },
+    { title: "With you now", value: activeCases, icon: ClipboardCheck, color: "text-violet-500", bg: "bg-violet-500/15" },
+    { title: "Average visit", value: data?.stats?.avgVisitMinutes ? `${data.stats.avgVisitMinutes} min` : "No data yet", icon: Clock, color: "text-rose-500", bg: "bg-rose-500/15" },
   ];
 
-  if (loading || !data) {
+  if (loading) {
     return (
       <DoctorLayout title="Loading Dashboard...">
         <SkeletonDashboard />
@@ -66,7 +76,7 @@ export default function DoctorDashboard() {
   }
 
   return (
-    <DoctorLayout title={`Welcome back, ${doctor.name}`} subtitle={`${doctor.specialization} — Gouravi Dental Clinic`}>
+    <DoctorLayout title={`Welcome back, ${doctor.name}`} subtitle={`${doctor.specialization} — GowraVi Facio-Dental Clinic`}>
       <div className="space-y-8">
         {/* Stats Grid */}
         <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -81,12 +91,9 @@ export default function DoctorDashboard() {
                   >
                     <stat.icon className="w-5 h-5" />
                   </motion.div>
-                  <div className="p-1.5 rounded-lg bg-success/10 text-success text-[10px] font-bold">
-                    +12.5%
-                  </div>
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-3xl font-extrabold text-foreground tracking-tight">
+                  <h3 className="text-3xl font-bold text-foreground ">
                     {typeof stat.value === "number" ? <AnimatedCounter value={stat.value} /> : stat.value}
                   </h3>
                   <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
@@ -126,7 +133,7 @@ export default function DoctorDashboard() {
             <div className="space-y-4">
               {(Array.isArray(activeAppts) ? activeAppts : []).length > 0 ? (
                 <AnimatedList
-                  items={(Array.isArray(activeAppts) ? activeAppts : []).slice(0, 4)}
+                  items={(Array.isArray(activeAppts) ? activeAppts : [])}
                   getKey={(apt: any) => apt.id}
                   renderItem={(apt: any) => {
                     const treatColor = getColorForTreatment(apt.treatmentType);
@@ -134,10 +141,10 @@ export default function DoctorDashboard() {
                     return (
                       <div className={`p-4 rounded-2xl border ${treatColor.border} ${treatColor.bg} hover:shadow-md transition-all cursor-pointer group`}>
                         <div className="flex items-center justify-between mb-3">
-                          <span className="text-xs font-black text-primary px-2.5 py-1 bg-white/60 dark:bg-black/20 rounded-lg shadow-sm">
+                          <span className="text-xs font-bold text-primary px-2.5 py-1 bg-white/60 dark:bg-black/20 rounded-lg shadow-sm">
                             {apt.timeSlot} {view === "weekly" && <span className="ml-2 font-medium opacity-60">| {apt.date}</span>}
                           </span>
-                          <span className={`text-[10px] px-3 py-1 rounded-full font-black uppercase tracking-widest flex items-center gap-1.5 ${statColor.bg} ${statColor.text}`}>
+                          <span className={`text-xs px-3 py-1 rounded-full font-bold   flex items-center gap-1.5 ${statColor.bg} ${statColor.text}`}>
                             <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${statColor.dot}`} />
                             {apt.status}
                           </span>
@@ -145,27 +152,37 @@ export default function DoctorDashboard() {
                         <div className="flex items-center justify-between">
                           <div>
                             <div className="flex items-center gap-2 mb-1">
-                              <span className="text-[9px] font-black text-primary px-1.5 py-0.5 bg-primary/5 rounded border border-primary/10 tracking-widest uppercase">
+                              <span className="text-xs font-bold text-primary px-1.5 py-0.5 bg-primary/5 rounded border border-primary/10  ">
                                 {apt.id}
                               </span>
                               <p className="text-sm font-bold text-foreground">{apt.patientName}</p>
                             </div>
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
-                              <p className={`text-[10px] font-bold tracking-tight ${treatColor.text} opacity-80 uppercase`}>{apt.treatmentType}</p>
+                              <p className={`text-xs font-bold  ${treatColor.text} opacity-80 `}>{apt.treatmentType}</p>
                             </div>
                             <MedicalAlertSentinel isSentinel={apt.isSentinel} compact />
-                            <div className="mt-2 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                            <div className="flex flex-wrap gap-2 mt-3">
+                              {apt.status === "Waiting" && <>
+                                <Button size="sm" className="rounded-lg" onClick={() => act(() => api.callPatient(apt.id), `Calling token ${apt.tokenNumber}`)}>Call token {apt.tokenNumber}</Button>
+                                <Button size="sm" variant="secondary" className="rounded-lg" onClick={() => act(() => api.updateAppointmentStatus(apt.id, "In Progress"), "Treatment started")}>Start</Button>
+                              </>}
+                              {apt.status === "In Progress" && <>
+                                <Link to={`/doctor/notes?patient=${apt.patientId}`}><Button size="sm" className="rounded-lg">Write notes</Button></Link>
+                                <Button size="sm" variant="secondary" className="rounded-lg" onClick={() => act(() => api.updateAppointmentStatus(apt.id, "Completed"), "Visit completed")}>Complete</Button>
+                              </>}
+                            </div>
+                            <div className="mt-2 text-primary">
                                <Button 
                                  size="sm" 
                                  variant="ghost" 
-                                 className="h-6 text-[8px] font-black uppercase tracking-[0.1em] gap-1 rounded-md p-1"
+                                 className="h-6 text-xs font-bold   gap-1 rounded-md p-1"
                                  onClick={(e) => {
                                    e.stopPropagation();
-                                   navigate(`/doctor/patients/${apt.patientId || apt.id}`);
+                                   navigate(`/doctor/patient/${apt.patientId}/timeline`);
                                  }}
                                >
-                                  <Eye className="w-3 h-3" /> Journey Overview
+                                  <Eye className="w-3 h-3" /> Patient history
                                </Button>
                             </div>
                           </div>
@@ -217,17 +234,17 @@ export default function DoctorDashboard() {
                       to={`/doctor/patient/${patient.id}/timeline`}
                       className="p-4 rounded-3xl border border-border/50 hover:border-primary/30 hover:bg-primary/5 hover:shadow-soft transition-all cursor-pointer group flex items-center gap-4 h-full"
                     >
-                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-sm font-black shadow-lg group-hover:scale-105 transition-transform shrink-0">
+                      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-sm font-bold shadow-lg group-hover:scale-105 transition-transform shrink-0">
                         {patient.name?.split(" ").map((n: string) => n[0]).join("") || "?"}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold text-foreground truncate">{patient.name}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{patient.age}Y • {patient.gender}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{ageGender(patient)}</p>
                         <div className="flex items-center gap-2 mt-2">
-                           <Badge variant="secondary" className={`rounded-full text-[9px] px-2 py-0 border-0 flex w-fit items-center gap-1 uppercase font-black tracking-wider ${
+                           <Badge variant="secondary" className={`rounded-full text-xs px-2 py-0 border-0 flex w-fit items-center gap-1  font-bold  ${
                              patient.status === "Active" ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20" : "bg-muted text-muted-foreground"
                            }`}>{patient.status}</Badge>
-                           <span className="text-[8px] font-black uppercase text-primary opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">View Timeline</span>
+                           <span className="text-xs font-bold  text-primary opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">View Timeline</span>
                         </div>
                       </div>
                     </Link>

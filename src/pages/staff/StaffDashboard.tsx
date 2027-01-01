@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { UserPlus, Calendar, Clock, CheckCircle, ArrowRight, Users, Activity, Bell, Settings, ChevronRight, Search } from "lucide-react";
 import { StaffLayout } from "@/components/staff/StaffLayout";
-import { mockPatients } from "@/data/mockData";
 import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Button } from "@/components/ui/button";
@@ -35,8 +34,9 @@ export default function StaffDashboard() {
   };
 
   useEffect(() => { 
-    if (!localStorage.getItem("staffAuthToken")) navigate("/staff/login");
     fetchStats();
+    const timer = setInterval(fetchStats, 15000);
+    return () => clearInterval(timer);
   }, [navigate]);
 
   const todayAppts = Array.isArray(statsData?.todayAppointments) ? statsData.todayAppointments : [];
@@ -51,18 +51,18 @@ export default function StaffDashboard() {
     { label: "New Patient", description: "Registration", href: "/staff/add-patient", icon: UserPlus, color: "text-primary", bg: "bg-primary/10" },
     { label: "Book Slot", description: "Scheduling", href: "/staff/appointments", icon: Calendar, color: "text-emerald-500", bg: "bg-emerald-500/10" },
     { label: "Live Queue", description: "Real-time", href: "/staff/status", icon: Activity, color: "text-violet-500", bg: "bg-violet-500/10" },
-    { label: "Broadcast", description: "Alert Teams", onClick: () => setIsMessageModalOpen(true), icon: MessageSquare, color: "text-rose-500", bg: "bg-rose-500/10" },
+    { label: "Send message", description: "To doctors or admin", onClick: () => setIsMessageModalOpen(true), icon: MessageSquare, color: "text-rose-500", bg: "bg-rose-500/10" },
   ];
 
   const stats = [
     { title: "Today's Schedule", value: todayAppts.length, icon: Calendar, color: "text-blue-500", bg: "bg-blue-500/15" },
     { title: "Waiting Room", value: waitingCount, icon: Clock, color: "text-amber-500", bg: "bg-amber-500/15" },
     { title: "In Treatment", value: inProgressCount, icon: Activity, color: "text-violet-500", bg: "bg-violet-500/15" },
-    { title: "Fulfillment", value: completedCount, icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-500/15" },
+    { title: "Completed", value: completedCount, icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-500/15" },
   ];
 
   return (
-    <StaffLayout title="Clinic Operations" subtitle="Reception desk and patient management flow">
+    <StaffLayout title="Reception" subtitle="Today at the clinic">
       <div className="space-y-8">
         {/* Quick Actions Grid */}
         <StaggerGrid className="grid grid-cols-2 lg:grid-cols-4 gap-6">
@@ -78,9 +78,9 @@ export default function StaffDashboard() {
                     >
                       <action.icon className="w-6 h-6" />
                     </motion.div>
-                    <h4 className="text-base font-black text-foreground mb-1 uppercase tracking-tight">{action.label}</h4>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 mb-2">{action.description}</p>
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0">
+                    <h4 className="text-base font-bold text-foreground mb-1  ">{action.label}</h4>
+                    <p className="text-xs font-bold   text-muted-foreground opacity-60 mb-2">{action.description}</p>
+                    <div className="flex items-center gap-1 text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0">
                       OPEN MODULE <ChevronRight className="w-3 h-3" />
                     </div>
                   </GlassCard>
@@ -95,9 +95,9 @@ export default function StaffDashboard() {
                     >
                       <action.icon className="w-6 h-6" />
                     </motion.div>
-                    <h4 className="text-base font-black text-foreground mb-1 uppercase tracking-tight">{action.label}</h4>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-60 mb-2">{action.description}</p>
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0">
+                    <h4 className="text-base font-bold text-foreground mb-1  ">{action.label}</h4>
+                    <p className="text-xs font-bold   text-muted-foreground opacity-60 mb-2">{action.description}</p>
+                    <div className="flex items-center gap-1 text-xs font-bold text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0">
                       OPEN COMPOSER <ChevronRight className="w-3 h-3" />
                     </div>
                   </GlassCard>
@@ -142,7 +142,7 @@ export default function StaffDashboard() {
             </div>
 
             <div className="space-y-4">
-              <div className="hidden md:grid grid-cols-4 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-50 border-b border-border/40">
+              <div className="hidden md:grid grid-cols-4 px-4 py-2 text-xs font-bold   text-muted-foreground opacity-50 border-b border-border/40">
                 <div>Patient</div>
                 <div>Treatment</div>
                 <div>Time/Date</div>
@@ -169,7 +169,7 @@ export default function StaffDashboard() {
                           <p className="text-sm font-bold text-foreground">{apt.patientName}</p>
                         </div>
                         <div className="hidden md:block">
-                          <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-lg ${treatColor.bg} ${treatColor.text}`}>
+                          <span className={`text-xs font-bold  px-2 py-0.5 rounded-lg ${treatColor.bg} ${treatColor.text}`}>
                             {apt.treatmentType}
                           </span>
                         </div>
@@ -186,7 +186,7 @@ export default function StaffDashboard() {
                           )}
                         </div>
                         <div className="text-right">
-                          <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border ${statColor.bg} ${statColor.text} ${statColor.border}`}>
+                          <span className={`px-3 py-1 rounded-full text-xs font-bold   border ${statColor.bg} ${statColor.text} ${statColor.border}`}>
                             {apt.status}
                           </span>
                         </div>
@@ -197,7 +197,7 @@ export default function StaffDashboard() {
               ) : (
                 <div className="text-center py-20 opacity-40">
                   <Calendar className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
-                  <p className="text-sm font-bold uppercase tracking-widest">No appointments today</p>
+                  <p className="text-sm font-bold  ">No appointments today</p>
                 </div>
               )}
             </div>
@@ -207,7 +207,7 @@ export default function StaffDashboard() {
           <div className="space-y-6">
             <GlassCard delay={0.4} className="bg-gradient-to-br from-primary/5 to-accent/5 overflow-hidden relative">
                <div className="relative z-10">
-                 <h4 className="text-sm font-black uppercase tracking-widest text-muted-foreground mb-6 opacity-60">Fulfillment Progress</h4>
+                 <h4 className="text-sm font-bold   text-muted-foreground mb-6 opacity-60">Today's progress</h4>
                  <div className="space-y-6">
                     <div>
                       <div className="flex justify-between text-xs font-bold mb-2">
@@ -240,14 +240,14 @@ export default function StaffDashboard() {
 
                  <div className="flex flex-col gap-3 mt-8">
                    <Link to="/staff/status">
-                     <Button className="w-full rounded-xl bg-foreground text-background hover:bg-foreground/90 font-bold text-xs uppercase tracking-widest h-12">
-                       Open Monitor Desk
+                     <Button className="w-full rounded-xl bg-foreground text-background hover:bg-foreground/90 font-bold text-xs   h-12">
+                       Open queue
                        <ArrowRight className="ml-2 h-4 w-4" />
                      </Button>
                    </Link>
                    <Link to="/staff/live-tv" target="_blank">
-                     <Button variant="outline" className="w-full rounded-xl border-primary/20 hover:bg-primary/5 font-bold text-xs uppercase tracking-widest h-12">
-                       Launch Waiting Room TV
+                     <Button variant="outline" className="w-full rounded-xl border-primary/20 hover:bg-primary/5 font-bold text-xs   h-12">
+                       Open waiting room TV
                      </Button>
                    </Link>
                  </div>
@@ -255,13 +255,6 @@ export default function StaffDashboard() {
                <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/10 rounded-full blur-3xl" />
             </GlassCard>
 
-            <GlassCard delay={0.5} className="p-6 border-dashed border-2 border-border/60 flex flex-col items-center justify-center text-center">
-               <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-4">
-                 <Settings className="w-6 h-6 text-muted-foreground" />
-               </div>
-               <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-1">Queue Settings</p>
-               <p className="text-[10px] text-muted-foreground opacity-60 px-4">Adjust display timer and patient notification alerts.</p>
-            </GlassCard>
           </div>
         </div>
       </div>

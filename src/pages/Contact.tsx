@@ -1,3 +1,4 @@
+import { clinic, clinicHours } from "@/lib/clinic";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +17,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Layout } from "@/components/layout/Layout";
+import { api } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { SEOHead } from "@/components/SEOHead";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -34,25 +36,25 @@ const contactInfo = [
   {
     icon: MapPin,
     title: "Our Location",
-    details: ["2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004"],
+    details: [clinic.address],
     color: "from-primary to-primary/80",
   },
   {
     icon: Phone,
     title: "Phone Numbers",
-    details: ["+91 98765 43210 (Main)", "+91 98765 43211 (Emergency)", "+91 22 2345 6789 (Landline)"],
+    details: [clinic.phone],
     color: "from-accent to-accent/80",
   },
   {
     icon: Mail,
     title: "Email Addresses",
-    details: ["info@aradhyanextgenlabs.online", "appointments@aradhyanextgenlabs.online", "support@aradhyanextgenlabs.online"],
+    details: [clinic.email],
     color: "from-success to-success/80",
   },
   {
     icon: Clock,
     title: "Working Hours",
-    details: ["Monday - Saturday: 9:00 AM - 8:00 PM", "Sunday: Emergency Services Only", "Holidays: By Appointment"],
+    details: [`Monday - Saturday: ${clinicHours()}`, "Sunday: Emergency Services Only", "Holidays: By Appointment"],
     color: "from-warning to-warning/80",
   },
 ];
@@ -82,14 +84,15 @@ export default function Contact() {
 
   const onSubmit = async (data: FormData) => {
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.log("Contact form data:", data);
-    toast({
-      title: "Message Sent!",
-      description: "We'll get back to you within 24 hours.",
-    });
-    setIsSubmitted(true);
-    setIsSubmitting(false);
+    try {
+      await api.sendContact(data);
+      toast({ title: "Message sent", description: "We will get back to you soon." });
+      setIsSubmitted(true);
+    } catch (err: any) {
+      toast({ title: "Message not sent", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -180,7 +183,7 @@ export default function Contact() {
               transition={{ duration: 0.5 }}
             >
               <div className="flex items-center gap-3 mb-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground">
                   <MessageCircle className="h-5 w-5" />
                 </div>
                 <h2 className="text-2xl font-bold text-foreground">Send Us a Message</h2>
@@ -289,7 +292,7 @@ export default function Contact() {
                       <Button
                         type="submit"
                         size="lg"
-                        className="w-full btn-shine btn-glow btn-ripple rounded-xl bg-gradient-to-r from-primary to-accent border-0"
+                        className="w-full btn-shine btn-glow btn-ripple rounded-xl bg-gradient-to-r from-primary to-secondary border-0"
                         disabled={isSubmitting}
                       >
                         {isSubmitting ? "Sending..." : "Send Message"}
@@ -320,7 +323,7 @@ export default function Contact() {
                   allowFullScreen
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title="Gouravi Location"
+                  title="GowraVi Location"
                 />
               </div>
 

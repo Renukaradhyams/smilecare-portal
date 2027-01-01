@@ -6,29 +6,13 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { mockPatients, mockAppointments, mockDoctors } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 
 type Tab = "analytics" | "patients" | "appointments" | "billing";
 
-const monthlyData = [
-  { month: "Oct", patients: 28, appointments: 45, revenue: 85000 },
-  { month: "Nov", patients: 35, appointments: 52, revenue: 102000 },
-  { month: "Dec", patients: 42, appointments: 60, revenue: 118000 },
-  { month: "Jan", patients: 38, appointments: 55, revenue: 95000 },
-  { month: "Feb", patients: 48, appointments: 68, revenue: 135000 },
-  { month: "Mar", patients: 55, appointments: 78, revenue: 156000 },
-];
-
-const treatmentData = [
-  { name: "Root Canal", value: 25, color: "hsl(270, 60%, 55%)" },
-  { name: "Cleaning", value: 35, color: "hsl(152, 60%, 45%)" },
-  { name: "Consultation", value: 20, color: "hsl(210, 80%, 55%)" },
-  { name: "Implant", value: 10, color: "hsl(30, 80%, 55%)" },
-  { name: "Braces", value: 10, color: "hsl(174, 60%, 45%)" },
-];
+const COLORS = ["#0d9488", "#0284c7", "#7c3aed", "#ea580c", "#16a34a", "#db2777", "#ca8a04", "#475569"];
 
 export default function AdminReports() {
   const navigate = useNavigate();
@@ -37,22 +21,31 @@ export default function AdminReports() {
   const [patients, setPatients] = useState<any[]>([]);
   const [appointments, setAppointments] = useState<any[]>([]);
   const [doctors, setDoctors] = useState<any[]>([]);
+  const [monthly, setMonthly] = useState<any[]>([]);
+  const [treatments, setTreatments] = useState<any[]>([]);
+  const [billing, setBilling] = useState({ paid: 0, pending: 0 });
+  const [invoices, setInvoices] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => { 
-    if (!localStorage.getItem("adminAuthToken")) {
-      navigate("/admin/login");
-      return;
-    }
-
     const fetchData = async () => {
       try {
-        const [pts, apts, docs] = await Promise.all([
+        const [report, bills, pts, apts, docs] = await Promise.all([
+          api.getReports(),
+          api.getInvoices(),
           api.getPatients(),
           api.getAdminAppointments(),
           api.getAdminDoctors()
         ]);
-        setPatients(pts);
+        setMonthly(report.monthly.map((m: any) => ({ ...m, month: new Date(`${m.month}-15`).toLocaleDateString("en-IN", { month: "short", year: "2-digit" }) })));
+        setTreatments(report.treatments);
+        setBilling(report.billing);
+        setPatients(pts.map((p: any) => ({
+          ...p,
+          visits: apts.filter((a: any) => a.patientId === p.id && a.status === "Completed").length,
+          billed: bills.filter((b: any) => b.patientId === p.id && b.status !== "Cancelled").reduce((t: number, b: any) => t + b.amount, 0),
+        })));
+        setInvoices(bills);
         setAppointments(apts);
         setDoctors(docs);
       } catch (err) {
@@ -65,25 +58,25 @@ export default function AdminReports() {
     fetchData();
   }, [navigate]);
 
-  const totalRevenue = Array.isArray(patients) ? patients.reduce((sum, p) => sum + (Array.isArray(p.billingHistory) ? p.billingHistory.reduce((s: any, b: any) => s + (b.amount || 0), 0) : 0), 0) : 0;
-  const paidAmount = Array.isArray(patients) ? patients.reduce((sum, p) => sum + (Array.isArray(p.billingHistory) ? p.billingHistory.filter((b: any) => b.status === "Paid").reduce((s: any, b: any) => s + (b.amount || 0), 0) : 0), 0) : 0;
-  const pendingAmount = totalRevenue - paidAmount;
+  const { paid: paidAmount, pending: pendingAmount } = billing;
+  const totalRevenue = paidAmount + pendingAmount;
 
   const handleExport = () => {
-    let csv = "";
-    if (tab === "patients") {
-      csv = "ID,Name,Age,Phone,Email,Doctor,Status,Registered Date\n" +
-        (Array.isArray(patients) ? patients : []).map((p) => {
-          const doc = (Array.isArray(doctors) ? doctors : []).find((d) => d.id === p.assignedDoctor);
-          return `${p.id},${p.name},${p.age || "N/A"},${p.phone || "N/A"},${p.email || "N/A"},${doc?.name || "N/A"},${p.status},${p.registeredDate}`;
-        }).join("\n");
-    } else if (tab === "appointments") {
-      csv = "ID,Patient,Doctor,Date,Time,Type,Status\n" +
-        (Array.isArray(appointments) ? appointments : []).map((a) => `${a.id},${a.patientName},${a.doctorName},${a.date},${a.timeSlot},${a.treatmentType},${a.status}`).join("\n");
-    } else if (tab === "billing") {
-      csv = "Patient,Description,Date,Amount,Status\n" +
-        (Array.isArray(patients) ? patients : []).flatMap((p) => (Array.isArray(p.billingHistory) ? p.billingHistory : []).map((b: any) => `${p.name},${b.description},${b.date},${b.amount},${b.status}`)).join("\n");
-    }
+    // Quotes keep commas in names and addresses inside one cell; the leading ' stops spreadsheets running formulas.
+    const cell = (v: unknown) => {
+      const t = String(v ?? "");
+      return `"${(/^[=+\-@]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`;
+    };
+    const rows = {
+      analytics: [],
+      patients: [["ID", "Name", "Age", "Phone", "Email", "Doctor", "Status", "Registered", "Visits", "Billed"],
+        ...patients.map((p) => [p.id, p.name, p.age, p.phone, p.email, p.doctorName, p.status, p.registeredDate, p.visits, p.billed])],
+      appointments: [["ID", "Patient", "Doctor", "Date", "Time", "Type", "Status"],
+        ...appointments.map((a) => [a.id, a.patientName, a.doctorName, a.date, a.timeSlot, a.treatmentType, a.status])],
+      billing: [["Bill", "Patient", "For", "Date", "Amount", "Status", "Paid by"],
+        ...invoices.map((b) => [b.id, b.patientName, b.description, b.date, b.amount, b.status, b.paymentMethod])],
+    }[tab] as unknown[][];
+    const csv = "\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\r\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -100,14 +93,14 @@ export default function AdminReports() {
   ];
 
   return (
-    <AdminLayout title="Reports & Analytics" subtitle="Hospital analytics, charts, and summaries">
+    <AdminLayout title="Reports & Analytics" subtitle="The last 6 months, from your own records">
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
         {[
           { label: "Total Patients", value: (Array.isArray(patients) ? patients : []).length, icon: Users, color: "bg-primary/10 text-primary" },
           { label: "Total Appointments", value: (Array.isArray(appointments) ? appointments : []).length, icon: Calendar, color: "bg-success/10 text-success" },
-          { label: "Total Revenue", value: `₹${totalRevenue.toLocaleString()}`, icon: DollarSign, color: "bg-warning/10 text-warning" },
-          { label: "Pending Amount", value: `₹${pendingAmount.toLocaleString()}`, icon: TrendingUp, color: "bg-destructive/10 text-destructive" },
+          { label: "Total billed", value: `₹${totalRevenue.toLocaleString()}`, icon: DollarSign, color: "bg-warning/10 text-warning" },
+          { label: "Still to collect", value: `₹${pendingAmount.toLocaleString()}`, icon: TrendingUp, color: "bg-destructive/10 text-destructive" },
         ].map((stat, i) => (
           <motion.div key={stat.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
             className="bg-card rounded-2xl border p-5">
@@ -145,12 +138,12 @@ export default function AdminReports() {
           <div className="grid lg:grid-cols-2 gap-6">
             {/* Patient Growth - Line Chart */}
             <div className="bg-card rounded-2xl border p-6">
-              <h3 className="text-base font-bold text-foreground mb-4">📈 Patient Growth</h3>
+              <h3 className="text-base font-bold text-foreground mb-4">New patients</h3>
               <ResponsiveContainer width="100%" height={280}>
-                <LineChart data={monthlyData}>
+                <LineChart data={monthly}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <YAxis allowDecimals={false} stroke="hsl(var(--muted-foreground))" fontSize={12} />
                   <Tooltip contentStyle={{ borderRadius: "12px", border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
                   <Line type="monotone" dataKey="patients" stroke="hsl(174, 60%, 40%)" strokeWidth={3} dot={{ fill: "hsl(174, 60%, 40%)", r: 5 }} />
                 </LineChart>
@@ -159,12 +152,12 @@ export default function AdminReports() {
 
             {/* Appointments - Bar Chart */}
             <div className="bg-card rounded-2xl border p-6">
-              <h3 className="text-base font-bold text-foreground mb-4">📊 Appointments by Month</h3>
+              <h3 className="text-base font-bold text-foreground mb-4">Appointments by month</h3>
               <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={monthlyData}>
+                <BarChart data={monthly}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <YAxis allowDecimals={false} stroke="hsl(var(--muted-foreground))" fontSize={12} />
                   <Tooltip contentStyle={{ borderRadius: "12px", border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
                   <Bar dataKey="appointments" fill="hsl(199, 89%, 48%)" radius={[8, 8, 0, 0]} />
                 </BarChart>
@@ -173,11 +166,11 @@ export default function AdminReports() {
 
             {/* Treatment Types - Pie Chart */}
             <div className="bg-card rounded-2xl border p-6">
-              <h3 className="text-base font-bold text-foreground mb-4">🥧 Treatment Distribution</h3>
+              <h3 className="text-base font-bold text-foreground mb-4">Types of visit</h3>
               <ResponsiveContainer width="100%" height={280}>
                 <PieChart>
-                  <Pie data={treatmentData} cx="50%" cy="50%" innerRadius={60} outerRadius={100} dataKey="value" paddingAngle={3} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
-                    {treatmentData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
+                  <Pie data={treatments} cx="50%" cy="50%" innerRadius={60} outerRadius={100} dataKey="value" paddingAngle={3} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                    {treatments.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Pie>
                   <Tooltip contentStyle={{ borderRadius: "12px", border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
                 </PieChart>
@@ -186,12 +179,12 @@ export default function AdminReports() {
 
             {/* Revenue - Area Chart */}
             <div className="bg-card rounded-2xl border p-6">
-              <h3 className="text-base font-bold text-foreground mb-4">💰 Revenue Trend</h3>
+              <h3 className="text-base font-bold text-foreground mb-4">Money collected</h3>
               <ResponsiveContainer width="100%" height={280}>
-                <AreaChart data={monthlyData}>
+                <AreaChart data={monthly}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="month" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `₹${(v / 1000).toFixed(0)}k`} />
+                  <YAxis allowDecimals={false} stroke="hsl(var(--muted-foreground))" fontSize={12} tickFormatter={(v) => `₹${v >= 1000 ? `${v / 1000}k` : v}`} />
                   <Tooltip contentStyle={{ borderRadius: "12px", border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} formatter={(value: number) => [`₹${value.toLocaleString()}`, "Revenue"]} />
                   <defs>
                     <linearGradient id="revenueGrad" x1="0" y1="0" x2="0" y2="1">
@@ -215,7 +208,7 @@ export default function AdminReports() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead><TableHead>Age</TableHead><TableHead>Doctor</TableHead>
-                  <TableHead>Status</TableHead><TableHead>Treatments</TableHead><TableHead>Total Billed</TableHead>
+                  <TableHead>Status</TableHead><TableHead>Visits done</TableHead><TableHead>Total Billed</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -231,8 +224,8 @@ export default function AdminReports() {
                           p.status === "Active" ? "bg-success/10 text-success" : p.status === "Pending" ? "bg-warning/10 text-warning" : "bg-muted text-muted-foreground"
                         }`}>{p.status}</Badge>
                       </TableCell>
-                      <TableCell>{(p.treatments || []).length}</TableCell>
-                      <TableCell className="font-medium">₹{( (Array.isArray(p.billingHistory) ? p.billingHistory : []).reduce((s: any, b: any) => s + (b.amount || 0), 0) || 0).toLocaleString()}</TableCell>
+                      <TableCell>{p.visits}</TableCell>
+                      <TableCell className="font-medium">₹{p.billed.toLocaleString()}</TableCell>
                     </TableRow>
                   );
                 })}
@@ -248,7 +241,7 @@ export default function AdminReports() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 border-b">
             {["Scheduled", "Waiting", "In Progress", "Completed"].map((status) => (
               <div key={status} className="p-4 rounded-xl bg-muted/50 text-center">
-                <p className="text-2xl font-bold text-foreground">{(Array.isArray(appointments) ? appointments : []).filter((a) => a.status === status || a.status === status?.toLowerCase()).length}</p>
+                <p className="text-2xl font-bold text-foreground">{(Array.isArray(appointments) ? appointments : []).filter((a) => a.status === status).length}</p>
                 <p className="text-sm text-muted-foreground">{status}</p>
               </div>
             ))}
@@ -271,7 +264,7 @@ export default function AdminReports() {
                     <TableCell>{a.treatmentType}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className={`rounded-lg text-xs ${
-                        (a.status === "Completed" || a.status === "completed") ? "bg-success/10 text-success"
+                        a.status === "Completed" ? "bg-success/10 text-success"
                         : a.status === "In Progress" ? "bg-primary/10 text-primary"
                         : "bg-warning/10 text-warning"
                       }`}>{a.status}</Badge>
@@ -301,7 +294,7 @@ export default function AdminReports() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {(Array.isArray(patients) ? patients : []).flatMap((p) => (Array.isArray(p.billingHistory) ? p.billingHistory : []).map((b: any) => ({ ...b, patientName: p.name }))).map((b: any, idx) => (
+                {invoices.map((b: any, idx) => (
                   <TableRow key={b.id || idx}>
                     <TableCell className="font-medium">{b.patientName}</TableCell>
                     <TableCell>{b.description}</TableCell>

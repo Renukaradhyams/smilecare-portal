@@ -31,41 +31,24 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { todayIST } from "@/lib/dates";
+import { getProfile, getToken } from "@/lib/session";
+import { treatmentTypes } from "@/config/treatments";
+import { useToast } from "@/hooks/use-toast";
 import { useEffect } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name is too long"),
   phone: z.string().regex(/^[6-9]\d{9}$/, "Please enter a valid 10-digit Indian mobile number"),
   email: z.string().email("Please enter a valid email address"),
-  date: z.date({ required_error: "Please select a date" }),
+  date: z.date({ error: "Please select a date" }),
   timeSlot: z.string().min(1, "Please select a time slot"),
   doctor: z.string().min(1, "Please select a doctor"),
+  treatment: z.string().min(1, "Please choose the type of visit"),
   problem: z.string().min(10, "Please describe your concern in at least 10 characters").max(500, "Description is too long"),
 });
 
 type FormData = z.infer<typeof formSchema>;
-
-const timeSlots = [
-  "4:30 PM - 5:00 PM",
-  "5:00 PM - 5:30 PM",
-  "5:30 PM - 6:00 PM",
-  "6:00 PM - 6:30 PM",
-  "6:30 PM - 7:00 PM",
-  "7:00 PM - 7:30 PM",
-  "7:30 PM - 8:00 PM",
-  "8:00 PM - 8:30 PM",
-  "8:30 PM - 9:00 PM",
-];
-
-// Doctors will be fetched from API
-const initialDoctors = [
-  { id: "priya", name: "Dr. Priya Sharma", specialization: "Orthodontist" },
-  { id: "rajesh", name: "Dr. Rajesh Kumar", specialization: "Endodontist" },
-  { id: "anita", name: "Dr. Anita Desai", specialization: "Implantologist" },
-  { id: "vikram", name: "Dr. Vikram Shah", specialization: "Prosthodontist" },
-  { id: "meera", name: "Dr. Meera Nair", specialization: "Pediatric Dentist" },
-  { id: "amit", name: "Dr. Amit Patel", specialization: "Oral Surgeon" },
-];
 
 const steps = [
   { id: 1, title: "Personal Info", icon: User },
@@ -74,22 +57,29 @@ const steps = [
 ];
 
 interface AppointmentWizardProps {
-  onSuccess: () => void;
+  onSuccess: (appointment: any) => void;
 }
 
 export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
   const [currentStep, setCurrentStep] = useState(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [doctors, setDoctors] = useState<any[]>(initialDoctors);
+  const [doctors, setDoctors] = useState<any[]>([]);
   const [availableSlots, setAvailableSlots] = useState<{ time: string; isAvailable: boolean; bookedBy?: string | null }[]>([]);
+  const [slotsVersion, setSlotsVersion] = useState(0);
+  const { toast } = useToast();
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
 
+  // A logged-in patient books for themself, so their saved details are filled in.
+  const [me] = useState(() => (getToken("patient") ? getProfile("patient") : null));
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
-      phone: "",
-      email: "",
+      name: me?.name || "",
+      phone: (me?.phone || "").replace(/\D/g, "").slice(-10),
+      email: me?.email || "",
+      treatment: "General Checkup",
+      timeSlot: "",
+      doctor: "",
       problem: "",
       date: new Date(),
     },
@@ -114,20 +104,21 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
     const fetchSlots = async () => {
       if (selectedDate && selectedDoctorId) {
         setIsLoadingSlots(true);
+        form.setValue("timeSlot", "");
         try {
           const formattedDate = format(selectedDate, "yyyy-MM-dd");
           const slots = await api.getAvailableSlots(formattedDate, selectedDoctorId);
           setAvailableSlots(slots);
         } catch (err) {
           console.error("Failed to fetch slots:", err);
-          setAvailableSlots(timeSlots.map(t => ({ time: t, isAvailable: true }))); // Fallback
+          setAvailableSlots([]);
         } finally {
           setIsLoadingSlots(false);
         }
       }
     };
     fetchSlots();
-  }, [selectedDate, selectedDoctorId]);
+  }, [selectedDate, selectedDoctorId, slotsVersion]);
 
   const validateStep = async (step: number) => {
     let fieldsToValidate: (keyof FormData)[] = [];
@@ -140,7 +131,7 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
         fieldsToValidate = ["date", "timeSlot", "doctor"];
         break;
       case 3:
-        fieldsToValidate = ["problem"];
+        fieldsToValidate = ["treatment", "problem"];
         break;
     }
     
@@ -173,16 +164,17 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
         doctorName: selectedDoctor?.name || data.doctor,
         date: format(data.date, "yyyy-MM-dd"),
         timeSlot: data.timeSlot,
-        treatmentType: "General Checkup", // Default for wizard, could be improved
+        treatmentType: data.treatment,
         problem: data.problem,
       };
 
-      await api.bookAppointment(appointmentData);
+      const { appointment } = await api.bookAppointment(appointmentData);
       setIsSubmitting(false);
-      onSuccess();
+      onSuccess(appointment);
     } catch (err: any) {
       console.error("Booking error:", err);
-      alert(err.message || "Failed to book appointment. Please try again.");
+      toast({ title: "Not booked", description: err.message, variant: "destructive" });
+      if (err.status === 409) { form.setValue("timeSlot", ""); setSlotsVersion((v) => v + 1); setCurrentStep(2); }
       setIsSubmitting(false);
     }
   };
@@ -363,7 +355,7 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
                               selected={field.value}
                               onSelect={field.onChange}
                               disabled={(date) =>
-                                date < new Date() || date.getDay() === 0
+                                format(date, "yyyy-MM-dd") < todayIST() || date.getDay() === 0
                               }
                               initialFocus
                             />
@@ -380,7 +372,7 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Preferred Time {!selectedDoctorId && "(Select Doctor first)"}</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Select time slot" />
@@ -400,8 +392,8 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
                                   <div className="flex items-center justify-between w-full gap-2">
                                     <span>{slot.time}</span>
                                     {!slot.isAvailable && (
-                                      <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground ml-auto">
-                                        Booked
+                                      <span className="text-xs bg-muted px-1.5 py-0.5 rounded text-muted-foreground ml-auto">
+                                        Not available
                                       </span>
                                     )}
                                   </div>
@@ -434,6 +426,21 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
                   Describe Your Concern
                 </h2>
                 
+                <FormField
+                  control={form.control}
+                  name="treatment"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Type of visit</FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl><SelectTrigger><SelectValue placeholder="Choose the type of visit" /></SelectTrigger></FormControl>
+                        <SelectContent>{treatmentTypes.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 <FormField
                   control={form.control}
                   name="problem"

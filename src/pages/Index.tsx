@@ -1,3 +1,4 @@
+import { clinic, telLink } from "@/lib/clinic";
 import { Link } from "react-router-dom";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState, useEffect, useCallback, memo } from "react";
@@ -46,7 +47,7 @@ const heroSlides = [
     title: "Your Smile, Our",
     highlight: "Passion",
     description: "World-class dental care with 25+ years of excellence. From routine check-ups to advanced treatments — your perfect smile starts here.",
-    badge: "Welcome to Gouravi Dental Clinic",
+    badge: "Welcome to GowraVi Facio-Dental Clinic",
   },
   {
     image: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=1920&h=1080&fit=crop&q=80",
@@ -118,7 +119,7 @@ const testimonials = [
     name: "Sneha Patel",
     location: "Pune",
     rating: 5,
-    text: "I was terrified of root canals, but Dr. Kumar made the entire process painless. The technology they use is truly world-class. Thank you Gouravi!",
+    text: "I was terrified of root canals, but Dr. Kumar made the entire process painless. The technology they use is truly world-class. Thank you GowraVi!",
   },
   {
     name: "Amit Singh",
@@ -172,7 +173,7 @@ function HeroCarousel() {
         >
           <img
             src={slide.image}
-            alt="Gouravi Dental Clinic"
+            alt="GowraVi Facio-Dental Clinic"
             className="w-full h-full object-cover"
             fetchPriority="high"
           />
@@ -233,7 +234,7 @@ function HeroCarousel() {
               className="flex flex-col sm:flex-row gap-4"
             >
               <Link to="/appointment">
-                <Button size="lg" className="btn-shine text-base sm:text-lg px-8 py-6 rounded-2xl bg-gradient-to-r from-primary to-accent border-0 shadow-lg hover:shadow-xl transition-all w-full sm:w-auto">
+                <Button size="lg" className="btn-shine text-base sm:text-lg px-8 py-6 rounded-2xl bg-gradient-to-r from-primary to-secondary border-0 shadow-lg hover:shadow-xl transition-all w-full sm:w-auto">
                   Book Appointment
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
@@ -253,9 +254,9 @@ function HeroCarousel() {
               transition={{ duration: 0.4, delay: 0.6 }}
               className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 mt-10"
             >
-              <a href="tel:+919876543210" className="flex items-center gap-2.5 bg-background/10 backdrop-blur-md rounded-full px-5 py-2.5 border border-background/10 hover:bg-background/20 transition-colors">
+              <a href={telLink()} className="flex items-center gap-2.5 bg-background/10 backdrop-blur-md rounded-full px-5 py-2.5 border border-background/10 hover:bg-background/20 transition-colors">
                 <Phone className="h-4 w-4 text-accent" />
-                <span className="text-background font-semibold text-sm">+91 98765 43210</span>
+                <span className="text-background font-semibold text-sm">{clinic.phone}</span>
               </a>
               <span className="text-background/60 text-sm flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
@@ -370,19 +371,18 @@ export default function Index() {
   };
 
   const statusColors: any = {
-    'Pending': 'bg-warning/20 text-warning border-warning/30',
-    'Confirmed': 'bg-primary/20 text-primary border-primary/30',
-    'Arrived': 'bg-blue-500/20 text-blue-600 border-blue-500/30',
-    'In Treatment': 'bg-violet-500/20 text-violet-600 border-violet-500/30',
+    'Scheduled': 'bg-primary/20 text-primary border-primary/30',
+    'Waiting': 'bg-warning/20 text-warning border-warning/30',
+    'In Progress': 'bg-violet-500/20 text-violet-600 border-violet-500/30',
     'Completed': 'bg-success/20 text-success border-success/30',
-    'cancelled': 'bg-destructive/20 text-destructive border-destructive/30'
+    'Cancelled': 'bg-destructive/20 text-destructive border-destructive/30'
   };
 
   return (
     <Layout>
       <SEOHead
         title="Best Dental Clinic in Davanagere"
-        description="Gouravi Dental Clinic offers world-class dental care in Davanagere. Expert dentists, advanced technology, and compassionate care for all your dental needs."
+        description="GowraVi Facio-Dental Clinic offers world-class dental care in Davanagere. Expert dentists, advanced technology, and compassionate care for all your dental needs."
       />
 
       {/* Hero Carousel */}
@@ -404,7 +404,7 @@ export default function Index() {
                   </p>
                   
                   <div className="relative group">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-primary to-accent rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
+                    <div className="absolute -inset-1 bg-gradient-to-r from-primary to-secondary rounded-2xl blur opacity-25 group-hover:opacity-50 transition duration-1000 group-hover:duration-200" />
                     <div className="relative flex flex-col sm:flex-row gap-3">
                       <div className="relative flex-1">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
@@ -413,7 +413,7 @@ export default function Index() {
                           value={trackingId}
                           onChange={(e) => setTrackingId(e.target.value)}
                           onKeyDown={(e) => e.key === 'Enter' && handleTrack()}
-                          placeholder="Enter Appointment ID (e.g. APT-101)" 
+                          placeholder="Enter Appointment ID (e.g. SMC-1101)" 
                           className="w-full h-14 pl-12 pr-4 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold placeholder:font-medium placeholder:text-muted-foreground/50 text-foreground"
                         />
                       </div>
@@ -434,29 +434,29 @@ export default function Index() {
                    ) : trackingResult ? (
                      <div className="w-full animate-fade-up">
                         <div className="flex items-center justify-between mb-6">
-                           <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Appointment Found</span>
-                           <span className={`px-3 py-1 rounded-full text-[10px] font-black border uppercase tracking-wider ${statusColors[trackingResult.status] || 'bg-muted text-muted-foreground'}`}>
+                           <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">Appointment Found</span>
+                           <span className={`px-3 py-1 rounded-full text-xs font-black border uppercase tracking-wider ${statusColors[trackingResult.status] || 'bg-muted text-muted-foreground'}`}>
                               {trackingResult.status}
                            </span>
                         </div>
                         <div className="space-y-4">
                           <div>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Patient</p>
+                            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Patient</p>
                             <p className="text-lg font-black text-foreground">{trackingResult.patientName}</p>
                           </div>
                           <div className="grid grid-cols-2 gap-4">
                             <div>
-                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Doctor</p>
-                              <p className="text-sm font-bold text-foreground">Dr. {trackingResult.doctorName}</p>
+                              <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Doctor</p>
+                              <p className="text-sm font-bold text-foreground">{trackingResult.doctorName}</p>
                             </div>
                             <div>
-                              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Time</p>
-                              <p className="text-sm font-bold text-foreground">{trackingResult.timeSlot}</p>
+                              <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Time</p>
+                              <p className="text-sm font-bold text-foreground">{trackingResult.date}<br />{trackingResult.timeSlot}</p>
                             </div>
                           </div>
                            <div>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Treatment</p>
-                            <p className="text-sm font-bold text-primary italic">{trackingResult.treatmentType}</p>
+                            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-1">Token number</p>
+                            <p className="text-sm font-bold text-primary italic">{trackingResult.tokenNumber ?? "Given when you arrive"}</p>
                           </div>
                         </div>
                       </div>
@@ -497,7 +497,7 @@ export default function Index() {
                 whileHover={{ y: -6 }}
                 className="glass-card-strong rounded-2xl p-5 flex items-start gap-4 transition-shadow duration-300 hover:shadow-3d"
               >
-                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-md">
+                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-md">
                   <feature.icon className="h-6 w-6" />
                 </div>
                 <div>
@@ -524,7 +524,7 @@ export default function Index() {
               <div className="relative rounded-3xl overflow-hidden shadow-3d">
                 <LazyImage
                   src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=800&h=600&fit=crop&q=75"
-                  alt="Gouravi Dental Clinic Reception"
+                  alt="GowraVi Facio-Dental Clinic Reception"
                   className="w-full h-[380px] lg:h-[480px] object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-primary/10 to-transparent" />
@@ -550,7 +550,7 @@ export default function Index() {
               <SectionHeader
                 badge="About Us"
                 title="Trusted Dental Care Since 1999"
-                description="At Gouravi Dental Clinic, we believe everyone deserves a healthy, beautiful smile. Our mission is to provide comprehensive dental care with compassion, expertise, and cutting-edge technology."
+                description="At GowraVi Facio-Dental Clinic, we believe everyone deserves a healthy, beautiful smile. Our mission is to provide comprehensive dental care with compassion, expertise, and cutting-edge technology."
                 align="left"
               />
               <div className="mt-8 space-y-3.5">
@@ -615,7 +615,7 @@ export default function Index() {
             className="mt-12 text-center"
           >
             <Link to="/services">
-              <Button size="lg" className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+              <Button size="lg" className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
                 View All Services
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
@@ -679,7 +679,7 @@ export default function Index() {
           <SectionHeader
             badge="Testimonials"
             title="What Our Patients Say"
-            description="Don't just take our word for it. Here's what our patients have to say about their experience at Gouravi."
+            description="Don't just take our word for it. Here's what our patients have to say about their experience at GowraVi."
           />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
@@ -746,7 +746,7 @@ export default function Index() {
                       <ArrowRight className="ml-2 h-5 w-5" />
                     </Button>
                   </Link>
-                  <a href="tel:+919876543210">
+                  <a href={telLink()}>
                     <Button size="lg" className="text-base sm:text-lg px-8 py-6 rounded-2xl bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg font-semibold w-full sm:w-auto">
                       <Phone className="mr-2 h-5 w-5" />
                       Call Now — 24/7

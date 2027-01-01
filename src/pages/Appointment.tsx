@@ -1,7 +1,9 @@
+import { clinic, telLink, clinicHours } from "@/lib/clinic";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle, Phone, Mail, MapPin, Clock, CalendarCheck, ShieldCheck, Cpu, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { doctorTitle } from "@/lib/dates";
 import { Layout } from "@/components/layout/Layout";
 import { SEOHead } from "@/components/SEOHead";
 import { AppointmentWizard } from "@/components/AppointmentWizard";
@@ -15,18 +17,19 @@ const trustBadges = [
 ];
 
 export default function Appointment() {
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [booked, setBooked] = useState<any>(null);
   const { toast } = useToast();
 
-  const handleSuccess = () => {
+  const handleSuccess = (appointment: any) => {
     toast({
       title: "Appointment Booked!",
-      description: "We'll send you a confirmation email shortly.",
+      description: `Your appointment ID is ${appointment.id}`,
     });
-    setIsSubmitted(true);
+    setBooked(appointment);
+    window.scrollTo({ top: 0 });
   };
 
-  if (isSubmitted) {
+  if (booked) {
     return (
       <Layout>
         <SEOHead 
@@ -63,8 +66,8 @@ export default function Appointment() {
                 transition={{ delay: 0.4 }}
                 className="text-muted-foreground mb-8"
               >
-                Thank you for booking with GowraVi Facio-Dental Clinic. We've sent a 
-                confirmation email to your registered email address.
+                {booked.date}, {booked.timeSlot} with {doctorTitle(booked.doctorName)}.
+                <span className="block mt-4 text-foreground">Your appointment ID is <strong className="text-xl text-primary">{booked.id}</strong>.<br />Keep it to check your status on the home page.</span>
               </motion.p>
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
@@ -75,7 +78,7 @@ export default function Appointment() {
                 <h3 className="font-semibold text-foreground mb-4">What's Next?</h3>
                 <ul className="text-left space-y-3 text-muted-foreground">
                   {[
-                    "Check your email for appointment confirmation",
+                    "Tell reception when you arrive to get your token number",
                     "Arrive 10 minutes before your scheduled time",
                     "Bring any previous dental records if available",
                   ].map((item, index) => (
@@ -92,7 +95,7 @@ export default function Appointment() {
                   ))}
                 </ul>
               </motion.div>
-              <Button onClick={() => setIsSubmitted(false)} variant="outline" className="rounded-xl">
+              <Button onClick={() => setBooked(null)} variant="outline" className="rounded-xl">
                 Book Another Appointment
               </Button>
             </motion.div>
@@ -201,10 +204,10 @@ export default function Appointment() {
                 <h3 className="font-semibold text-foreground mb-4">Contact Information</h3>
                 <div className="space-y-4">
                   {[
-                    { Icon: Phone, label: "Phone", value: "+91 98765 43210" },
-                    { Icon: Mail, label: "Email", value: "info@aradhyanextgenlabs.online" },
-                    { Icon: MapPin, label: "Address", value: "2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004" },
-                    { Icon: Clock, label: "Working Hours", value: "Mon - Sat: 4:30 PM - 9:00 PM" },
+                    { Icon: Phone, label: "Phone", value: clinic.phone },
+                    { Icon: Mail, label: "Email", value: clinic.email },
+                    { Icon: MapPin, label: "Address", value: clinic.address },
+                    { Icon: Clock, label: "Working Hours", value: `Mon - Sat: ${clinicHours()}` },
                   ].map(({ Icon, label, value }) => (
                     <div key={label} className="flex items-start gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex-shrink-0">
@@ -224,10 +227,10 @@ export default function Appointment() {
                 <p className="text-sm text-muted-foreground mb-4">
                   For dental emergencies, call our 24/7 helpline immediately.
                 </p>
-                <a href="tel:+919876543210">
+                <a href={telLink()}>
                   <Button variant="outline" className="w-full rounded-xl border-primary/30">
                     <Phone className="mr-2 h-4 w-4" />
-                    Emergency: +91 98765 43210
+                    Emergency: {clinic.phone}
                   </Button>
                 </a>
               </div>

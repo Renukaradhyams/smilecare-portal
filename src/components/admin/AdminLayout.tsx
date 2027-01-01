@@ -3,11 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, Users, FileText,
-  Settings, LogOut, Menu, X, Search, ChevronRight, Power, Shield, Stethoscope
+  Settings, LogOut, Menu, X, Search, ChevronRight, Power, Shield, Stethoscope, Receipt, Mail
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { clearSession, getProfile } from "@/lib/session";
 import { SEOHead } from "@/components/SEOHead";
 
 interface AdminLayoutProps {
@@ -21,8 +22,10 @@ const sidebarLinks = [
   { label: "Patients", href: "/admin/patients", icon: Users },
   { label: "Doctors", href: "/admin/doctors", icon: Stethoscope },
   { label: "Appointments", href: "/admin/appointments", icon: CalendarDays },
+  { label: "Billing", href: "/admin/billing", icon: Receipt },
+  { label: "Website Messages", href: "/admin/messages", icon: Mail },
   { label: "Reports", href: "/admin/reports", icon: FileText },
-  { label: "Credentials", href: "/admin/credentials", icon: Shield },
+  { label: "Staff Logins", href: "/admin/credentials", icon: Shield },
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
@@ -31,11 +34,10 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const auth = JSON.parse(localStorage.getItem("adminAuth") || '{"name":"Admin","email":"admin@clinic.com"}');
+  const auth = getProfile("admin") || {};
 
   const handleLogout = () => {
-    localStorage.removeItem("adminAuth");
-    localStorage.removeItem("adminAuthToken");
+    clearSession("admin");
     navigate("/admin/login");
   };
 
@@ -61,18 +63,18 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
 
   return (
     <div className="min-h-screen bg-dashboard-gradient flex">
-      <SEOHead title={`${title} — Admin`} description="Admin panel - DentalCare Pro" />
+      <SEOHead title={`${title} — Admin`} description="Admin panel - SmileCare" />
 
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-[260px] flex-col bg-card border-r min-h-screen sticky top-0">
         <div className="p-5 border-b">
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-lg shadow-md">
               🦷
             </div>
             <div>
-              <span className="font-bold text-foreground text-sm tracking-tight">DentalCare Pro</span>
-              <p className="text-[11px] text-muted-foreground">Administrator</p>
+              <span className="font-bold text-foreground text-sm ">SmileCare</span>
+              <p className="text-xs text-muted-foreground">Administrator</p>
             </div>
           </Link>
         </div>
@@ -99,10 +101,10 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
               className="fixed left-0 top-0 bottom-0 w-[260px] bg-card border-r z-50 lg:hidden shadow-xl">
               <div className="p-5 border-b flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">🦷</div>
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-lg shadow-md">🦷</div>
                   <div>
-                    <span className="font-bold text-foreground text-sm">DentalCare Pro</span>
-                    <p className="text-[11px] text-muted-foreground">Administrator</p>
+                    <span className="font-bold text-foreground text-sm">SmileCare</span>
+                    <p className="text-xs text-muted-foreground">Administrator</p>
                   </div>
                 </div>
                 <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>
@@ -132,19 +134,19 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
           <div className="flex-1 max-w-sm">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search patients, doctors..." className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />
+              <Input aria-label="Search" placeholder="Search patients..." onKeyDown={(e) => { if (e.key === "Enter") navigate(`/admin/patients?q=${encodeURIComponent(e.currentTarget.value.trim())}`); }} className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />
             </div>
           </div>
 
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
             <div className="flex items-center gap-2.5 pl-3 border-l ml-1">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
                 A
               </div>
               <div className="hidden sm:block">
                 <p className="text-sm font-semibold text-foreground leading-tight">{auth.name || "Admin"}</p>
-                <p className="text-[11px] text-muted-foreground leading-tight">Administrator</p>
+                <p className="text-xs text-muted-foreground leading-tight">Administrator</p>
               </div>
             </div>
             <button

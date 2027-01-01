@@ -37,12 +37,12 @@ export const MedicalAlertSentinel: React.FC<MedicalAlertSentinelProps> = ({ isSe
             <ShieldAlert className={compact ? "w-3 h-3" : "w-6 h-6"} />
           </div>
           <div className="flex-1">
-            <h4 className={`font-black uppercase tracking-tighter ${compact ? "text-[8px] leading-tight" : "text-sm"}`}>
-              Critical Medical Alert
+            <h4 className={`font-bold ${compact ? "text-xs leading-tight" : "text-sm"}`}>
+              Medical alert
             </h4>
             {!compact && (
-              <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest leading-none mt-0.5">
-                Sentinel Protection Active
+              <p className="text-xs leading-snug mt-0.5">
+                Check the medical history before treatment
               </p>
             )}
           </div>

@@ -4,7 +4,7 @@ import { Send, X, Users, MessageSquare, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { api, Doctor } from "@/lib/api";
-import { useNotifications } from "@/contexts/NotificationContext";
+import { useToast } from "@/hooks/use-toast";
 
 interface MessageModalProps {
   isOpen: boolean;
@@ -12,7 +12,7 @@ interface MessageModalProps {
 }
 
 export function MessageModal({ isOpen, onClose }: MessageModalProps) {
-  const { addNotification } = useNotifications();
+  const { toast } = useToast();
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [loading, setLoading] = useState(false);
   const [recipient, setRecipient] = useState<string>("all-doctors");
@@ -46,19 +46,18 @@ export function MessageModal({ isOpen, onClose }: MessageModalProps) {
         toUser = "all";
       }
 
-      await addNotification({
-        type: priority === "normal" ? "info" : priority === "urgent" ? "warning" : "error",
-        title: `Message from Staff`,
+      await api.sendMessage({
         message: message,
         toUser: toUser,
         targetRole: targetRole,
         priority: priority
       });
       
+      toast({ title: "Message sent" });
       setMessage("");
       onClose();
-    } catch (err) {
-      console.error("Failed to send message:", err);
+    } catch (err: any) {
+      toast({ title: "Message not sent", description: err.message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -92,7 +91,7 @@ export function MessageModal({ isOpen, onClose }: MessageModalProps) {
 
               <div className="p-6 space-y-6">
                 <div className="space-y-2">
-                  <label className="text-xs font-black uppercase tracking-widest text-muted-foreground opacity-70">Recipient</label>
+                  <label className="text-xs font-bold   text-muted-foreground opacity-70">Recipient</label>
                   <select 
                     value={recipient}
                     onChange={(e) => setRecipient(e.target.value)}
@@ -109,13 +108,13 @@ export function MessageModal({ isOpen, onClose }: MessageModalProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-black uppercase tracking-widest text-muted-foreground opacity-70">Priority</label>
+                  <label className="text-xs font-bold   text-muted-foreground opacity-70">Priority</label>
                   <div className="flex gap-2">
                     {["normal", "urgent", "emergency"].map((p) => (
                       <button
                         key={p}
                         onClick={() => setPriority(p as any)}
-                        className={`flex-1 py-2 px-3 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all ${
+                        className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold   border transition-all ${
                           priority === p 
                             ? (p === 'normal' ? 'bg-primary/10 border-primary text-primary' : p === 'urgent' ? 'bg-amber-500/10 border-amber-500 text-amber-500' : 'bg-destructive/10 border-destructive text-destructive shadow-lg shadow-destructive/10')
                             : 'bg-muted/50 border-transparent text-muted-foreground'
@@ -128,7 +127,7 @@ export function MessageModal({ isOpen, onClose }: MessageModalProps) {
                 </div>
 
                 <div className="space-y-2">
-                  <label className="text-xs font-black uppercase tracking-widest text-muted-foreground opacity-70">Message Content</label>
+                  <label className="text-xs font-bold   text-muted-foreground opacity-70">Message Content</label>
                   <textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
@@ -139,13 +138,13 @@ export function MessageModal({ isOpen, onClose }: MessageModalProps) {
               </div>
 
               <div className="p-6 bg-muted/30 border-t flex gap-3">
-                <Button variant="outline" onClick={onClose} className="flex-1 rounded-xl h-12 font-bold uppercase tracking-widest text-xs">
+                <Button variant="outline" onClick={onClose} className="flex-1 rounded-xl h-12 font-bold   text-xs">
                   Cancel
                 </Button>
                 <Button 
                   onClick={handleSend} 
                   disabled={loading || !message.trim()}
-                  className="flex-2 w-full rounded-xl h-12 bg-primary text-primary-foreground font-bold uppercase tracking-widest text-xs shadow-lg shadow-primary/20 group"
+                  className="flex-2 w-full rounded-xl h-12 bg-primary text-primary-foreground font-bold   text-xs shadow-lg shadow-primary/20 group"
                 >
                   {loading ? "Sending..." : (
                     <>

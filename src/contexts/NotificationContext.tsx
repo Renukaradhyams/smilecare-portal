@@ -1,5 +1,7 @@
 import { createContext, useContext, useState, useCallback, ReactNode, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { api } from "@/lib/api";
+import { getToken, roleFromPath } from "@/lib/session";
 
 export interface Notification {
   id: string;
@@ -17,94 +19,55 @@ export interface Notification {
 interface NotificationContextType {
   notifications: Notification[];
   unreadCount: number;
-  addNotification: (n: any) => Promise<void>;
   markAsRead: (id: string | number) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   fetchNotifications: () => Promise<void>;
-  clearAll: () => void;
+  clearAll: () => Promise<void>;
 }
 
 const NotificationContext = createContext<NotificationContextType | null>(null);
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
-
-  // Identify user from storage
-  const getAuth = () => {
-    const admin = localStorage.getItem("adminAuth");
-    const doctor = localStorage.getItem("doctorAuth");
-    const staff = localStorage.getItem("staffAuth");
-    const pharma = localStorage.getItem("pharmacistAuth");
-
-    if (admin) return { ...JSON.parse(admin), role: "admin" };
-    if (doctor) return { ...JSON.parse(doctor), role: "doctor" };
-    if (staff) return { ...JSON.parse(staff), role: "staff" };
-    if (pharma) return { ...JSON.parse(pharma), role: "pharmacist" };
-    return null;
-  };
+  const role = roleFromPath(useLocation().pathname);
+  const active = !!role && role !== "patient";
 
   const fetchNotifications = useCallback(async () => {
-    const auth = getAuth();
-    if (!auth) return;
-
+    if (!active || !role || !getToken(role)) return setNotifications([]);
     try {
-      const resp = await api.getNotifications(auth.id, auth.role);
-      if (resp.success) {
-        setNotifications(resp.data);
-      }
+      setNotifications(await api.getNotifications());
     } catch (err) {
       console.error("Failed to fetch notifications:", err);
     }
-  }, []);
+  }, [active, role]);
 
+  // Ask again every 15 seconds while a staff portal is open.
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 30000); // 30s poll
+    if (!active) return;
+    const interval = setInterval(fetchNotifications, 15000);
     return () => clearInterval(interval);
-  }, [fetchNotifications]);
-
-  const addNotification = useCallback(async (n: any) => {
-    const auth = getAuth();
-    try {
-      await api.createNotification({
-        ...n,
-        fromUser: auth?.name || "System"
-      });
-      fetchNotifications();
-    } catch (err) {
-      console.error("Failed to create notification:", err);
-    }
-  }, [fetchNotifications]);
+  }, [active, fetchNotifications]);
 
   const markAsRead = useCallback(async (id: string | number) => {
-    try {
-      await api.markNotificationRead(Number(id));
-      setNotifications((prev) => 
-        prev.map((n) => (n.id === id.toString() ? { ...n, isRead: true } : n))
-      );
-    } catch (err) {
-      console.error("Failed to mark read:", err);
-    }
-  }, []);
+    setNotifications((prev) => prev.map((n) => (String(n.id) === String(id) ? { ...n, isRead: true } : n)));
+    await api.markNotificationRead(id).catch(fetchNotifications);
+  }, [fetchNotifications]);
 
   const markAllAsRead = useCallback(async () => {
-    const auth = getAuth();
-    if (!auth) return;
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    await api.markAllNotificationsRead().catch(fetchNotifications);
+  }, [fetchNotifications]);
 
-    try {
-      await api.markAllNotificationsRead(auth.id, auth.role);
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    } catch (err) {
-      console.error("Failed to mark all as read:", err);
-    }
-  }, [getAuth]);
-
-  const clearAll = useCallback(() => setNotifications([]), []);
+  const clearAll = useCallback(async () => {
+    setNotifications([]);
+    await api.clearNotifications().catch(fetchNotifications);
+  }, [fetchNotifications]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   return (
-    <NotificationContext.Provider value={{ notifications, unreadCount, addNotification, markAsRead, markAllAsRead, fetchNotifications, clearAll }}>
+    <NotificationContext.Provider value={{ notifications, unreadCount, markAsRead, markAllAsRead, fetchNotifications, clearAll }}>
       {children}
     </NotificationContext.Provider>
   );

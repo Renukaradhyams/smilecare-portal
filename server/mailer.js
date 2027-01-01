@@ -2,6 +2,13 @@ const nodemailer = require('nodemailer');
 const dotenv = require('dotenv');
 
 dotenv.config();
+const { getSettings } = require('./services/settingsService');
+
+// Names and messages come from public forms, so they are escaped before going into an email.
+const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const line = (value) => String(value ?? '').replace(/[\r\n]+/g, ' ');
+const safe = (obj) => Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, typeof v === 'string' ? esc(v) : v]));
+const ready = () => Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
 
 const smtpHost = process.env.SMTP_HOST || 'smtp.hostinger.com';
 const smtpPort = parseInt(process.env.SMTP_PORT || '465', 10);
@@ -65,7 +72,7 @@ const formatDisplayDate = (dateValue) => {
 };
 
 // ─── Shared Email Base Template ──────────────────────────────────────────────
-const baseTemplate = ({ headerColor, headerIcon, badgeColor, badgeText, title, body, footer }) => `
+const baseTemplate = ({ clinic, headerColor, headerIcon, badgeColor, badgeText, title, body, footer }) => `
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -82,7 +89,7 @@ const baseTemplate = ({ headerColor, headerIcon, badgeColor, badgeText, title, b
           <tr>
             <td style="background:${headerColor};padding:36px 40px;text-align:center;">
               <div style="font-size:48px;margin-bottom:12px;">${headerIcon}</div>
-              <h1 style="color:#ffffff;margin:0;font-size:26px;font-weight:800;letter-spacing:-0.5px;">Gouravi Dental Clinic</h1>
+              <h1 style="color:#ffffff;margin:0;font-size:26px;font-weight:800;letter-spacing:-0.5px;">${clinic.clinicName}</h1>
               <p style="color:rgba(255,255,255,0.8);margin:6px 0 0;font-size:13px;letter-spacing:0.5px;">YOUR SMILE, OUR PRIORITY</p>
             </td>
           </tr>
@@ -105,8 +112,8 @@ const baseTemplate = ({ headerColor, headerIcon, badgeColor, badgeText, title, b
           <!-- Footer -->
           <tr>
             <td style="padding:24px 40px 32px;text-align:center;">
-              <p style="font-size:12px;color:#8896a7;margin:0 0 6px;">Gouravi Dental Clinic · Mama's Joint Road, Davanagere, Karnataka</p>
-              <p style="font-size:12px;color:#8896a7;margin:0 0 6px;">📞 +91 98765 43210 · 📧 info@smilecare.in</p>
+              <p style="font-size:12px;color:#8896a7;margin:0 0 6px;">${esc(clinic.clinicName)} · ${esc(clinic.address)}</p>
+              <p style="font-size:12px;color:#8896a7;margin:0 0 6px;">📞 ${esc(clinic.phone)} · 📧 ${esc(clinic.email)}</p>
               <p style="font-size:11px;color:#aab4be;margin:16px 0 0;">${footer}</p>
             </td>
           </tr>
@@ -130,11 +137,9 @@ const appointmentTable = ({ doctorName, niceDate, timeSlot, treatmentType, appoi
 
 // ─── Confirmation Email ───────────────────────────────────────────────────────
 const sendConfirmationEmail = async (appointment) => {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
-    console.warn('SMTP not configured. Skipping email.');
-    return;
-  }
-  const { patientName, patientEmail, doctorName, date, timeSlot, treatmentType, id } = appointment;
+  const clinic = await getSettings();
+  if (!ready() || clinic.emailConfirmations !== '1') return;
+  const { patientName, patientEmail, doctorName, date, timeSlot, treatmentType, id } = safe(appointment);
   if (!patientEmail) { console.warn('Confirmation email skipped: no patientEmail'); return; }
 
   const niceDate = formatDisplayDate(date);
@@ -142,7 +147,7 @@ const sendConfirmationEmail = async (appointment) => {
   const body = `
     <h2 style="margin:20px 0 6px;font-size:22px;font-weight:800;color:#0f172a;">Hello, ${patientName}! 👋</h2>
     <p style="margin:0 0 20px;color:#475569;font-size:14px;line-height:1.7;">
-      Great news! Your dental appointment at <strong>Gouravi Dental Clinic</strong> has been confirmed. 
+      Great news! Your dental appointment at <strong>${clinic.clinicName}</strong> has been confirmed. 
       We're looking forward to welcoming you.
     </p>
     ${appointmentTable({ doctorName, niceDate, timeSlot, treatmentType, appointmentId: id })}
@@ -155,25 +160,26 @@ const sendConfirmationEmail = async (appointment) => {
       </ul>
     </div>
     <p style="font-size:13px;color:#64748b;line-height:1.7;margin:16px 0 0;">
-      Need to reschedule? Call us at <strong>+91 98765 43210</strong> or reply to this email at least 24 hours in advance.
+      Need to reschedule? Call us at <strong>${clinic.phone}</strong> or reply to this email at least 24 hours in advance.
     </p>
   `;
 
   const html = baseTemplate({
+    clinic,
     headerColor: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
     headerIcon: '🦷',
     badgeColor: { bg: '#dcfce7', text: '#15803d' },
     badgeText: 'Appointment Confirmed',
     title: 'Appointment Confirmed',
     body,
-    footer: `© ${new Date().getFullYear()} Gouravi Dental Clinic. This email was sent because you booked an appointment with us.`,
+    footer: `© ${new Date().getFullYear()} ${clinic.clinicName}. This email was sent because you booked an appointment with us.`,
   });
 
   const mailOptions = {
-    from: process.env.SMTP_FROM || `"Gouravi Dental Clinic" <${process.env.SMTP_USER}>`,
-    to: patientEmail,
-    subject: `✅ Appointment Confirmed — ${niceDate} at ${timeSlot}`,
-    text: `Hello ${patientName}, your appointment is confirmed.\nDoctor: ${doctorName}\nDate: ${niceDate}\nTime: ${timeSlot}\nTreatment: ${treatmentType}\n\nPlease arrive 10 minutes early.\n\nGouravi Dental Clinic - +91 98765 43210`,
+    from: process.env.SMTP_FROM || `"${clinic.clinicName}" <${process.env.SMTP_USER}>`,
+    to: appointment.patientEmail,
+    subject: line(`✅ Appointment Confirmed — ${niceDate} at ${timeSlot}`),
+    text: `Hello ${patientName}, your appointment is confirmed.\nDoctor: ${doctorName}\nDate: ${niceDate}\nTime: ${timeSlot}\nTreatment: ${treatmentType}\n\nPlease arrive 10 minutes early.\n\n${clinic.clinicName} - ${clinic.phone}`,
     html,
   };
 
@@ -187,64 +193,12 @@ const sendConfirmationEmail = async (appointment) => {
   }
 };
 
-// ─── Reminder Email ───────────────────────────────────────────────────────────
-const sendReminderEmail = async (appointment) => {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
-
-  const { patientName, patientEmail, doctorName, date, timeSlot, treatmentType } = appointment;
-  const niceDate = formatDisplayDate(date);
-
-  const body = `
-    <h2 style="margin:20px 0 6px;font-size:22px;font-weight:800;color:#0f172a;">Reminder: Tomorrow's Appointment 🔔</h2>
-    <p style="margin:0 0 20px;color:#475569;font-size:14px;line-height:1.7;">
-      Hi <strong>${patientName}</strong>! Just a friendly reminder — your dental appointment is scheduled for <strong>tomorrow</strong>.
-    </p>
-    ${appointmentTable({ doctorName, niceDate, timeSlot, treatmentType })}
-    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:16px 20px;margin:20px 0;">
-      <p style="margin:0;font-size:13px;color:#92400e;font-weight:600;">⚠️ Before Your Visit</p>
-      <ul style="margin:8px 0 0;padding-left:18px;color:#78350f;font-size:13px;line-height:1.8;">
-        <li>Avoid eating 2 hours before if receiving anaesthesia</li>
-        <li>Bring a valid ID and your insurance card (if applicable)</li>
-        <li>Arrive 10–15 minutes early for paperwork</li>
-      </ul>
-    </div>
-    <p style="font-size:13px;color:#64748b;line-height:1.7;margin:16px 0 0;">
-      Can't make it? Please call us ASAP at <strong>+91 98765 43210</strong> so we can reschedule.
-    </p>
-  `;
-
-  const html = baseTemplate({
-    headerColor: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
-    headerIcon: '⏰',
-    badgeColor: { bg: '#fffbeb', text: '#92400e' },
-    badgeText: 'Appointment Tomorrow',
-    title: 'Appointment Reminder',
-    body,
-    footer: `© ${new Date().getFullYear()} Gouravi Dental Clinic. You're receiving this because you have an upcoming appointment.`,
-  });
-
-  const mailOptions = {
-    from: process.env.SMTP_FROM || `"Gouravi Dental Clinic" <${process.env.SMTP_USER}>`,
-    to: patientEmail,
-    subject: `⏰ Reminder: Your Appointment Tomorrow at ${timeSlot} — Gouravi Dental`,
-    text: `Hi ${patientName}, reminder for your dental appointment tomorrow.\nDoctor: ${doctorName}\nDate: ${niceDate}\nTime: ${timeSlot}\n\nPlease arrive 10 minutes early or call +91 98765 43210 to reschedule.`,
-    html,
-  };
-
-  try {
-    const info = await sendWithFallback(mailOptions);
-    console.log('smtp.status: Reminder email sent:', info.messageId);
-    return info;
-  } catch (error) {
-    console.error('smtp.error: failed to send reminder email:', error.message);
-  }
-};
-
 // ─── Clinic Staff Notification Email ─────────────────────────────────────────
 const sendClinicNotificationEmail = async (appointment) => {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+  const clinic = await getSettings();
+  if (!ready() || clinic.emailClinicAlerts !== '1') return;
 
-  const { id, patientName, patientEmail, patientPhone, doctorName, date, timeSlot, treatmentType } = appointment;
+  const { id, patientName, patientEmail, patientPhone, doctorName, date, timeSlot, treatmentType } = safe(appointment);
   const niceDate = formatDisplayDate(date);
   const toEmail = process.env.CLINIC_NOTIFY_EMAIL || process.env.SMTP_USER;
 
@@ -268,6 +222,7 @@ const sendClinicNotificationEmail = async (appointment) => {
   `;
 
   const html = baseTemplate({
+    clinic,
     headerColor: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
     headerIcon: '📌',
     badgeColor: { bg: '#eff6ff', text: '#1d4ed8' },
@@ -281,7 +236,7 @@ const sendClinicNotificationEmail = async (appointment) => {
     await sendWithFallback({
       from: process.env.SMTP_FROM || `"SmileCare Portal" <${process.env.SMTP_USER}>`,
       to: toEmail,
-      subject: `📌 New Booking #${id} — ${patientName} with ${doctorName} on ${niceDate}`,
+      subject: line(`📌 New Booking #${id} — ${patientName} with ${doctorName} on ${niceDate}`),
       text: `New booking: ID: ${id}\nPatient: ${patientName}\nPhone: ${patientPhone || '-'}\nEmail: ${patientEmail || '-'}\nDoctor: ${doctorName}\nDate: ${niceDate}\nTime: ${timeSlot}\nTreatment: ${treatmentType}`,
       html,
     });
@@ -292,9 +247,10 @@ const sendClinicNotificationEmail = async (appointment) => {
 
 // ─── 1-Hour Slot Reminder Email ──────────────────────────────────────────────
 const sendOneHourReminderEmail = async (appointment) => {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return;
+  const clinic = await getSettings();
+  if (!ready()) return false;
 
-  const { patientName, patientEmail, timeSlot } = appointment;
+  const { patientName, patientEmail, timeSlot } = safe(appointment);
   
   const body = `
     <h2 style="margin:20px 0 6px;font-size:22px;font-weight:800;color:#0f172a;">Quick Reminder: Your Slot is Soon! 🚨</h2>
@@ -304,7 +260,7 @@ const sendOneHourReminderEmail = async (appointment) => {
     </p>
     <div style="background:#f1f5f9;border-radius:12px;padding:16px 20px;margin:20px 0;border-left:4px solid #3b82f6;">
       <p style="margin:0;font-size:13px;color:#1e293b;font-weight:600;">📍 Clinic Address</p>
-      <p style="margin:4px 0 0;font-size:13px;color:#475569;">Gouravi Dental Clinic · Mama's Joint Road, Davanagere, Karnataka</p>
+      <p style="margin:4px 0 0;font-size:13px;color:#475569;">${esc(clinic.clinicName)} · ${esc(clinic.address)}</p>
     </div>
     <p style="font-size:13px;color:#64748b;line-height:1.7;margin:16px 0 0;">
       If you're already on your way, safely navigate to the clinic. See you shortly!
@@ -312,20 +268,21 @@ const sendOneHourReminderEmail = async (appointment) => {
   `;
 
   const html = baseTemplate({
+    clinic,
     headerColor: 'linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)',
     headerIcon: '🏥',
     badgeColor: { bg: '#eff6ff', text: '#1d4ed8' },
     badgeText: 'Priority Reminder',
     title: 'Appointment Soon',
     body,
-    footer: `© ${new Date().getFullYear()} Gouravi Dental Clinic. Automated 1-hour prior reminder.`,
+    footer: `© ${new Date().getFullYear()} ${clinic.clinicName}. Automated 1-hour prior reminder.`,
   });
 
   const mailOptions = {
-    from: process.env.SMTP_FROM || `"Gouravi Dental Clinic" <${process.env.SMTP_USER}>`,
-    to: patientEmail,
-    subject: `🚨 Urgent: Your Slot at ${timeSlot} — Gouravi Dental`,
-    text: `Hello ${patientName}, the slot booked for ${timeSlot} is scheduled in 1 hour. Please be in the clinic as soon as possible.\n\nAddress: Mama's Joint Road, Davanagere, Karnataka`,
+    from: process.env.SMTP_FROM || `"${clinic.clinicName}" <${process.env.SMTP_USER}>`,
+    to: appointment.patientEmail,
+    subject: line(`🚨 Urgent: Your Slot at ${timeSlot} — ${clinic.clinicName}`),
+    text: `Hello ${patientName}, the slot booked for ${timeSlot} is scheduled in 1 hour. Please be in the clinic as soon as possible.\n\nAddress: ${clinic.address}`,
     html,
   };
 
@@ -338,9 +295,21 @@ const sendOneHourReminderEmail = async (appointment) => {
   }
 };
 
-module.exports = { 
+// ─── Website contact form ────────────────────────────────────────────────────
+const sendContactEmail = async (entry) => {
+  const clinic = await getSettings();
+  if (!ready() || clinic.emailClinicAlerts !== '1') return;
+  await sendWithFallback({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    to: process.env.CLINIC_NOTIFY_EMAIL || process.env.SMTP_USER,
+    subject: line(`Website message from ${entry.name}${entry.subject ? `: ${entry.subject}` : ''}`),
+    text: `Name: ${entry.name}\nPhone: ${entry.phone || '-'}\nEmail: ${entry.email || '-'}\n\n${entry.message}`,
+  });
+};
+
+module.exports = {
+  sendContactEmail, 
   sendConfirmationEmail, 
-  sendReminderEmail, 
   sendClinicNotificationEmail,
   sendOneHourReminderEmail 
 };

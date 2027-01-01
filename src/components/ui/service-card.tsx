@@ -35,7 +35,7 @@ export function ServiceCard({
         className={cn(
           "group block p-6 md:p-8 rounded-2xl transition-all duration-500 h-full relative overflow-hidden",
           variant === "default" && "glass-card-strong hover:shadow-3d",
-          variant === "featured" && "bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-3d"
+          variant === "featured" && "bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-3d"
         )}
       >
         {/* Animated glow overlay */}

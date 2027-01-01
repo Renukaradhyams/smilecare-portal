@@ -1,271 +1,134 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
-  CalendarDays, Clock, User, LogOut, FileText, History, X, 
-  Calendar, CheckCircle, XCircle, RefreshCw, 
-  Activity, Shield, HeartPulse, ChevronRight, LayoutDashboard, Search, Stethoscope
-} from "lucide-react";
+import { CalendarDays, CalendarPlus, FileText, HeartPulse, LogOut, Receipt, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { ChangePassword } from "@/components/ChangePassword";
 import { SEOHead } from "@/components/SEOHead";
 import { useToast } from "@/hooks/use-toast";
-import { GlassCard } from "@/components/ui/GlassCard";
+import { getStatusColor } from "@/config/treatmentColors";
 import { api } from "@/lib/api";
+import { clinic, telLink } from "@/lib/clinic";
+import { doctorTitle, rupees, todayIST } from "@/lib/dates";
+import { clearSession } from "@/lib/session";
 
-const statusColors: Record<string, string> = {
-  Scheduled: "bg-primary/10 text-primary border-primary/20",
-  Confirmed: "bg-primary/10 text-primary border-primary/20",
-  Completed: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
-  cancelled: "bg-destructive/10 text-destructive border-destructive/20",
-  Rescheduled: "bg-warning/10 text-warning border-warning/20",
-};
+const TABS = [
+  { id: "visits", label: "Appointments", icon: CalendarDays }, { id: "prescriptions", label: "Prescriptions", icon: FileText },
+  { id: "bills", label: "Bills", icon: Receipt }, { id: "medical", label: "Medical records", icon: HeartPulse }, { id: "account", label: "My details", icon: UserRound },
+];
+const card = "bg-card border rounded-2xl p-5";
+const Empty = ({ children }: { children: string }) => <p className="bg-card border rounded-2xl p-10 text-center text-muted-foreground">{children}</p>;
 
 export default function PatientDashboard() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<"upcoming" | "history" | "medical">("upcoming");
-  const [appointments, setAppointments] = useState<any[]>([]);
-  const [medicalHistory, setMedicalHistory] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [auth, setAuth] = useState<any>(null);
+  const [tab, setTab] = useState("visits");
+  const [record, setRecord] = useState<any>(null);
+  const [error, setError] = useState("");
 
-  useEffect(() => {
-    const storedAuth = localStorage.getItem("patientAuth");
-    if (!storedAuth) {
-      navigate("/patient/login");
-      return;
-    }
-    const parsedAuth = JSON.parse(storedAuth);
-    setAuth(parsedAuth);
+  const load = useCallback(() => api.getMyRecord().then(setRecord).catch((err) => setError(err.message)), []);
+  useEffect(() => { load(); }, [load]);
 
-    const fetchData = async () => {
-      try {
-        setIsLoading(true);
-        // Assuming the auth object has the patient ID
-        const patientId = parsedAuth.id || "p1"; 
-        const [appts, history] = await Promise.all([
-          api.getAppointments(), // Ideally filter by patientId on backend
-          api.getPatientMedicalHistory(patientId)
-        ]);
-        
-        // Filter locally for demo if backend doesn't filter
-        const myAppts = (Array.isArray(appts) ? appts : []).filter((a: any) => a.patientId === patientId || a.patientPhone === parsedAuth.phone);
-        setAppointments(myAppts);
-        setMedicalHistory(history);
-      } catch (err) {
-        console.error("Dashboard data fetch failed:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [navigate]);
-
-  const handleLogout = () => {
-    localStorage.removeItem("patientAuth");
-    navigate("/patient/login");
+  const cancel = async (a: any) => {
+    if (!confirm(`Cancel your appointment on ${a.date}, ${a.timeSlot}?`)) return;
+    try { await api.cancelMyAppointment(a.id); toast({ title: "Appointment cancelled" }); load(); }
+    catch (err: any) { toast({ title: "Not cancelled", description: err.message, variant: "destructive" }); }
   };
 
-  const upcoming = (Array.isArray(appointments) ? appointments : []).filter((a) => a.status === "Scheduled" || a.status === "Confirmed");
-  const history = (Array.isArray(appointments) ? appointments : []).filter((a) => a.status === "Completed" || a.status === "cancelled");
+  if (!record) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">{error || "Loading..."}</div>;
 
-  const stats = [
-    { label: "Upcoming", value: upcoming.length, icon: CalendarDays, color: "text-primary", bg: "bg-primary/15" },
-    { label: "Completed", value: (Array.isArray(history) ? history : []).filter(a => a.status === 'Completed').length, icon: CheckCircle, color: "text-emerald-500", bg: "bg-emerald-500/15" },
-    { label: "Health Records", value: (Array.isArray(medicalHistory) ? medicalHistory : []).length, icon: HeartPulse, color: "text-rose-500", bg: "bg-rose-500/15" },
-    { label: "Total Visits", value: appointments.length, icon: Activity, color: "text-violet-500", bg: "bg-violet-500/15" },
-  ];
+  const { patient, appointments, prescriptions, invoices, medicalHistory } = record;
+  const active = (a: any) => ["Scheduled", "Waiting", "In Progress"].includes(a.status) && a.date >= todayIST();
+  const upcoming = appointments.filter(active).reverse();
+  const past = appointments.filter((a: any) => !active(a));
+  const due = invoices.filter((i: any) => i.status === "Pending").reduce((s: number, i: any) => s + i.amount, 0);
+
+  const visit = (a: any) => {
+    const c = getStatusColor(a.status);
+    return (
+      <article key={a.id} className={`${card} flex flex-wrap items-center gap-4`}>
+        <div className="flex-1 min-w-[200px]">
+          <p className="font-semibold">{a.treatmentType}</p>
+          <p className="text-sm text-muted-foreground">{doctorTitle(a.doctorName)} · {a.id}</p>
+          <p className="text-sm">{a.date}, {a.timeSlot}</p>
+        </div>
+        {a.tokenNumber && a.status !== "Completed" && <p className="font-bold text-primary">Token {a.tokenNumber}</p>}
+        <span className={`text-sm font-medium rounded-lg px-2.5 py-1 ${c.bg} ${c.text}`}>{a.status}</span>
+        {a.status === "Scheduled" && active(a) && <Button size="sm" variant="outline" className="rounded-lg text-destructive" onClick={() => cancel(a)}>Cancel</Button>}
+      </article>
+    );
+  };
 
   return (
-    <div className="min-h-screen bg-background selection:bg-primary/20">
-      <SEOHead title="Patient Dashboard | SmileCare" description="Access your dental records and manage appointments" />
-
-      {/* Modern Header */}
-      <header className="sticky top-0 z-50 bg-background/60 backdrop-blur-xl border-b border-border/50">
-        <div className="container-custom flex h-20 items-center justify-between">
-          <Link to="/" className="flex items-center gap-3 group">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground font-black shadow-lg shadow-primary/20 group-hover:scale-105 transition-transform">S</div>
-            <div>
-               <span className="font-black text-xl tracking-tight text-foreground block leading-none">SmileCare</span>
-               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary opacity-80">Patient Portal</span>
-            </div>
-          </Link>
-          
-          <div className="flex items-center gap-6">
-            <div className="hidden md:flex items-center gap-3 px-4 py-2 rounded-2xl bg-muted/50 border border-border/50">
-               <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
-                  <User className="h-4 w-4" />
-               </div>
-               <div className="text-left">
-                  <p className="text-xs font-black text-foreground leading-none">{auth?.name}</p>
-                  <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-wider mt-0.5">Verified Patient</p>
-               </div>
-            </div>
-            <Button variant="ghost" size="icon" onClick={handleLogout} className="rounded-2xl hover:bg-destructive/10 hover:text-destructive transition-colors border border-transparent hover:border-destructive/20">
-              <LogOut className="h-5 w-5" />
-            </Button>
-          </div>
+    <div className="min-h-screen bg-background">
+      <SEOHead title="My dashboard" description="Your appointments, prescriptions and bills" />
+      <header className="bg-card border-b sticky top-0 z-40">
+        <div className="container-custom h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="font-bold truncate">{clinic.clinicName}</Link>
+          <Button variant="ghost" onClick={() => { clearSession("patient"); navigate("/patient/login"); }}><LogOut className="w-4 h-4 mr-2" /> Log out</Button>
         </div>
       </header>
-
-      <main className="container-custom py-12">
-        {/* Welcome Hero */}
-        <div className="mb-12 relative">
-           <div className="absolute -left-20 -top-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl opacity-50" />
-           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="relative z-10">
-              <Badge className="mb-4 bg-primary/10 text-primary border-primary/20 font-black uppercase tracking-widest px-4 py-1 rounded-full">Dashboard Overview</Badge>
-              <h1 className="text-4xl md:text-5xl font-black text-foreground tracking-tight leading-tight">
-                Welcome Back, <span className="text-primary italic">{auth?.name?.split(" ")[0]}</span>
-              </h1>
-              <p className="text-muted-foreground mt-3 text-lg font-medium max-w-2xl">
-                Your oral health journey is our priority. Monitor your treatments and upcoming visits in real-time.
-              </p>
-           </motion.div>
+      <main className="container-custom py-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div><h1 className="text-2xl md:text-3xl font-bold">Hello, {patient.name}</h1><p className="text-muted-foreground">Patient ID {patient.id}</p></div>
+          <Link to="/appointment"><Button className="rounded-xl h-11"><CalendarPlus className="w-4 h-4 mr-2" /> Book appointment</Button></Link>
         </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {stats.map((stat, i) => (
-            <GlassCard key={stat.label} delay={i * 0.1} className="hover-lift">
-              <div className={`w-12 h-12 rounded-2xl ${stat.bg} ${stat.color} flex items-center justify-center mb-4 shadow-sm`}>
-                <stat.icon className="h-6 w-6" />
-              </div>
-              <p className="text-3xl font-black text-foreground tracking-tighter">{isLoading ? "..." : stat.value}</p>
-              <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mt-1">{stat.label}</p>
-            </GlassCard>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          {[["Upcoming", upcoming.length], ["Visits done", past.filter((a: any) => a.status === "Completed").length], ["Prescriptions", prescriptions.length], ["To pay", rupees(due)]].map(([l, v]) => (
+            <div key={l} className={card}><p className="text-sm text-muted-foreground">{l}</p><p className="text-2xl font-bold">{v}</p></div>
+          ))}
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-2 mb-4">
+          {TABS.map((t) => (
+            <button key={t.id} onClick={() => setTab(t.id)} className={`flex items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium ${tab === t.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+              <t.icon className="w-4 h-4" /> {t.label}
+            </button>
           ))}
         </div>
 
-        {/* Dynamic Navigation */}
-        <div className="flex flex-col xl:flex-row gap-10">
-           {/* Sidebar Component */}
-           <div className="xl:w-80 flex-shrink-0 space-y-6">
-              <GlassCard className="p-3 border-transparent bg-muted/30">
-                 <div className="space-y-1">
-                    {[
-                      { id: "upcoming", label: "Upcoming visits", icon: CalendarDays },
-                      { id: "medical", label: "Medical records", icon: Shield },
-                      { id: "history", label: "Visit history", icon: History },
-                    ].map((tab) => (
-                      <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id as any)}
-                        className={`w-full flex items-center justify-between p-4 rounded-2xl transition-all font-black text-[11px] uppercase tracking-widest ${
-                          activeTab === tab.id 
-                          ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20" 
-                          : "hover:bg-background/50 text-muted-foreground"
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                           <tab.icon className="h-4 w-4" />
-                           {tab.label}
-                        </div>
-                        <ChevronRight className={`h-4 w-4 transition-transform ${activeTab === tab.id ? "rotate-90" : ""}`} />
-                      </button>
-                    ))}
-                 </div>
-              </GlassCard>
-
-              <Link to="/appointment" className="block">
-                <Button className="w-full h-16 rounded-2xl bg-gradient-to-r from-primary to-accent border-0 font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:shadow-2xl hover:scale-[1.02] active:scale-95 transition-all">
-                  <Calendar className="h-5 w-5 mr-3" /> Book Appointment
-                </Button>
-              </Link>
-           </div>
-
-           {/* Content Area */}
-           <div className="flex-1">
-              <AnimatePresence mode="wait">
-                 <motion.div
-                   key={activeTab}
-                   initial={{ opacity: 0, y: 10 }}
-                   animate={{ opacity: 1, y: 0 }}
-                   exit={{ opacity: 0, y: -10 }}
-                   className="space-y-6"
-                 >
-                    {activeTab === 'medical' ? (
-                      <div className="space-y-4">
-                         <div className="flex items-center justify-between mb-2">
-                            <h2 className="text-xl font-black text-foreground uppercase tracking-tight">Clinical Records</h2>
-                            <Badge variant="outline" className="rounded-full px-3">{medicalHistory.length} Entries</Badge>
-                         </div>
-                         {medicalHistory.length === 0 ? (
-                           <GlassCard className="py-20 text-center">
-                              <HeartPulse className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-20" />
-                              <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">No clinical alerts recorded</p>
-                           </GlassCard>
-                         ) : (
-                           medicalHistory.map((record, i) => (
-                             <GlassCard key={i} delay={i * 0.05} className="p-6 border-l-4 border-l-rose-500">
-                                <div className="flex justify-between items-start mb-2">
-                                   <h4 className="font-black text-foreground uppercase tracking-tight">{record.condition}</h4>
-                                   <span className="text-[10px] font-black text-muted-foreground">{record.date}</span>
-                                </div>
-                                <p className="text-sm text-muted-foreground font-medium">{record.notes}</p>
-                             </GlassCard>
-                           ))
-                         )}
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between mb-2">
-                            <h2 className="text-xl font-black text-foreground uppercase tracking-tight">
-                               {activeTab === 'upcoming' ? 'Queue Status' : 'Past Consultations'}
-                            </h2>
-                            <Badge variant="outline" className="rounded-full px-3">
-                               {activeTab === 'upcoming' ? upcoming.length : history.length} Items
-                            </Badge>
-                         </div>
-
-                        {(activeTab === 'upcoming' ? upcoming : history).length === 0 ? (
-                          <GlassCard className="py-20 text-center">
-                             <Search className="h-12 w-12 mx-auto mb-4 text-muted-foreground opacity-20" />
-                             <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">No data available</p>
-                          </GlassCard>
-                        ) : (
-                          (activeTab === 'upcoming' ? upcoming : history).map((apt, i) => (
-                            <GlassCard key={apt.id} delay={i * 0.05} className="group hover-lift">
-                               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                                  <div className="flex items-start gap-5">
-                                     <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all shadow-inner">
-                                        <Stethoscope className="h-7 w-7" />
-                                     </div>
-                                     <div>
-                                        <div className="flex items-center gap-3 mb-1">
-                                           <h3 className="text-lg font-black text-foreground tracking-tight uppercase">{apt.treatmentType}</h3>
-                                           <Badge className={`${statusColors[apt.status] || 'bg-muted'} rounded-full text-[9px] font-black uppercase tracking-widest px-3 py-0.5 border-0`}>
-                                              {apt.status}
-                                           </Badge>
-                                        </div>
-                                        <p className="text-sm font-bold text-muted-foreground">Dr. {apt.doctorName}</p>
-                                        <div className="flex items-center gap-4 mt-3 text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
-                                           <span className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5 text-primary" /> {apt.date}</span>
-                                           <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-primary" /> {apt.timeSlot}</span>
-                                        </div>
-                                     </div>
-                                  </div>
-                                  <div className="flex items-center gap-3">
-                                     {apt.status === "Scheduled" && (
-                                       <Button variant="ghost" className="h-12 w-12 rounded-2xl text-destructive hover:bg-destructive/10 border border-transparent hover:border-destructive/20 transition-all">
-                                          <XCircle className="h-5 w-5" />
-                                       </Button>
-                                     )}
-                                     <Button variant="outline" className="h-12 px-6 rounded-2xl font-black text-[10px] uppercase tracking-widest border-border/50 hover:bg-muted/50">
-                                        View Details
-                                     </Button>
-                                  </div>
-                               </div>
-                            </GlassCard>
-                          ))
-                        )}
-                      </div>
-                    )}
-                 </motion.div>
-              </AnimatePresence>
-           </div>
-        </div>
+        {tab === "visits" && <div className="space-y-3">
+          <h2 className="text-lg font-semibold">Upcoming</h2>
+          {upcoming.length ? upcoming.map(visit) : <Empty>No upcoming appointments</Empty>}
+          <h2 className="text-lg font-semibold pt-4">Past</h2>
+          {past.length ? past.map(visit) : <Empty>No past visits yet</Empty>}
+        </div>}
+        {tab === "prescriptions" && <div className="space-y-3">
+          {prescriptions.map((rx: any) => (
+            <article key={rx.id} className={card}>
+              <p className="font-semibold">{doctorTitle(rx.doctorName)} · {rx.date}</p>
+              {rx.diagnosis && <p className="text-sm mt-2"><span className="text-muted-foreground">Diagnosis:</span> {rx.diagnosis}</p>}
+              {rx.treatmentPlan && <p className="text-sm mt-1"><span className="text-muted-foreground">Treatment plan:</span> {rx.treatmentPlan}</p>}
+              {!!rx.medicines.length && <ul className="mt-3 divide-y border rounded-xl">
+                {rx.medicines.map((m: any, i: number) => <li key={i} className="px-4 py-2 text-sm flex justify-between gap-4"><span className="font-medium">{m.name}</span><span className="text-muted-foreground text-right">{[m.dosage, m.duration].filter(Boolean).join(", ")}</span></li>)}
+              </ul>}
+            </article>
+          ))}
+          {!prescriptions.length && <Empty>No prescriptions yet</Empty>}
+        </div>}
+        {tab === "bills" && <div className="space-y-3">
+          {invoices.map((i: any) => (
+            <article key={i.id} className={`${card} flex flex-wrap items-center gap-4`}>
+              <div className="flex-1 min-w-[200px]"><p className="font-semibold">{i.description}</p><p className="text-sm text-muted-foreground">{i.id} · {i.date}</p></div>
+              <p className="font-bold">{rupees(i.amount)}</p><span className="text-sm rounded-lg bg-muted px-2.5 py-1">{i.status}</span>
+            </article>
+          ))}
+          {!invoices.length && <Empty>No bills</Empty>}
+        </div>}
+        {tab === "medical" && <div className="space-y-3">
+          {medicalHistory.map((r: any) => <article key={r.id} className={card}><p className="font-semibold">{r.condition}</p><p className="text-sm text-muted-foreground">{r.date}</p>{r.notes && <p className="text-sm mt-2">{r.notes}</p>}</article>)}
+          {!medicalHistory.length && <Empty>No medical records yet</Empty>}
+        </div>}
+        {tab === "account" && <div className="grid md:grid-cols-2 gap-4">
+          <section className={card}>
+            <h2 className="text-lg font-semibold mb-3">My details</h2>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+              {[["Phone", patient.phone], ["Email", patient.email], ["Age", patient.age], ["Gender", patient.gender], ["Blood group", patient.bloodGroup], ["Address", patient.address]].map(([l, v]) => (
+                <div key={l} className="contents"><dt className="text-muted-foreground">{l}</dt><dd className="break-words">{v || "Not given"}</dd></div>
+              ))}
+            </dl>
+            <p className="text-sm text-muted-foreground mt-4">Something wrong? Call <a href={telLink()} className="text-primary">{clinic.phone}</a> and we will correct it.</p>
+          </section>
+          <section className={card}><h2 className="text-lg font-semibold mb-4">Change password</h2><ChangePassword role="patient" /></section>
+        </div>}
       </main>
     </div>
   );

@@ -1,3 +1,4 @@
+import { clinic, clinicHours } from "@/lib/clinic";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
@@ -54,7 +55,7 @@ export function SmartHeader() {
       >
         {/* Top bar */}
         <motion.div 
-          className="hidden md:block bg-gradient-to-r from-primary via-primary to-accent text-primary-foreground"
+          className="hidden md:block bg-gradient-to-r from-primary via-primary to-secondary text-primary-foreground"
           initial={{ opacity: 1 }}
           animate={{ 
             opacity: isScrolled ? 0 : 1,
@@ -67,16 +68,16 @@ export function SmartHeader() {
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2">
                   <Phone className="h-4 w-4" />
-                  <span>+91 98765 43210</span>
+                  <span>{clinic.phone}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="h-4 w-4" />
-                  <span>2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004</span>
+                  <span>{clinic.address}</span>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4" />
-                <span>Mon - Sat: 9:00 AM - 8:00 PM</span>
+                <span>Mon - Sat: {clinicHours()}</span>
               </div>
             </div>
           </div>
@@ -100,7 +101,7 @@ export function SmartHeader() {
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               >
                 <motion.div 
-                  className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground font-bold text-lg md:text-xl shadow-lg"
+                  className="flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-foreground font-bold text-lg md:text-xl shadow-lg"
                   whileHover={{ scale: 1.1, rotate: 5 }}
                   transition={{ type: "spring", stiffness: 300 }}
                 >
@@ -117,7 +118,7 @@ export function SmartHeader() {
               </Link>
 
               {/* Desktop navigation */}
-              <div className="hidden lg:flex lg:items-center lg:gap-1">
+              <div className="hidden xl:flex xl:items-center xl:gap-1">
                 {navigation.map((item) => (
                   <Link
                     key={item.name}
@@ -157,7 +158,7 @@ export function SmartHeader() {
                 </div>
                 <Link to="/appointment">
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                    <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+                    <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
                       Book Appointment
                     </Button>
                   </motion.div>
@@ -167,7 +168,7 @@ export function SmartHeader() {
               {/* Mobile menu button */}
               <motion.button
                 type="button"
-                className="lg:hidden p-2 rounded-xl hover:bg-primary/10 transition-colors"
+                className="xl:hidden p-2 rounded-xl hover:bg-primary/10 transition-colors"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 whileTap={{ scale: 0.95 }}
               >
@@ -207,7 +208,7 @@ export function SmartHeader() {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b shadow-3d overflow-hidden z-50"
+                className="xl:hidden absolute top-full left-0 right-0 bg-background/95 backdrop-blur-xl border-b shadow-3d overflow-hidden z-50"
               >
                 <div className="container-custom py-4 space-y-2">
                   {navigation.map((item, index) => (
@@ -250,7 +251,7 @@ export function SmartHeader() {
                     className="pt-2"
                   >
                     <Link to="/appointment" onClick={() => setMobileMenuOpen(false)}>
-                      <Button className="w-full btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+                      <Button className="w-full btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
                         Book Appointment
                       </Button>
                     </Link>

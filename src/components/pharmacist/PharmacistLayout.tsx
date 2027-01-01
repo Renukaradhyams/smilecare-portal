@@ -8,6 +8,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { cn } from "@/lib/utils";
+import { clearSession, getProfile } from "@/lib/session";
 import { SEOHead } from "@/components/SEOHead";
 
 interface PharmacistLayoutProps {
@@ -28,11 +29,10 @@ export function PharmacistLayout({ children, title, subtitle }: PharmacistLayout
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const auth = JSON.parse(localStorage.getItem("pharmacistAuth") || '{"name":"Pharmacy Admin"}');
+  const auth = getProfile("pharmacist") || {};
 
   const handleLogout = () => {
-    localStorage.removeItem("pharmacistAuth");
-    localStorage.removeItem("pharmacistAuthToken");
+    clearSession("pharmacist");
     navigate("/pharmacist/login");
   };
 
@@ -55,15 +55,15 @@ export function PharmacistLayout({ children, title, subtitle }: PharmacistLayout
 
   return (
     <div className="min-h-screen bg-dashboard-gradient flex">
-      <SEOHead title={`${title} — Pharmacist`} description="Pharmacist portal - DentalCare Pro" />
+      <SEOHead title={`${title} — Pharmacist`} description="Pharmacist portal - SmileCare" />
 
       <aside className="hidden lg:flex w-[260px] flex-col bg-card border-r min-h-screen sticky top-0">
         <div className="p-5 border-b">
           <Link to="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">💊</div>
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-lg shadow-md">💊</div>
             <div>
-              <span className="font-bold text-foreground text-sm tracking-tight">DentalCare Pro</span>
-              <p className="text-[11px] text-muted-foreground">Pharmacy</p>
+              <span className="font-bold text-foreground text-sm ">SmileCare</span>
+              <p className="text-xs text-muted-foreground">Pharmacy</p>
             </div>
           </Link>
         </div>
@@ -88,10 +88,10 @@ export function PharmacistLayout({ children, title, subtitle }: PharmacistLayout
               className="fixed left-0 top-0 bottom-0 w-[260px] bg-card border-r z-50 lg:hidden shadow-xl">
               <div className="p-5 border-b flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-lg shadow-md">💊</div>
+                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-lg shadow-md">💊</div>
                   <div>
-                    <span className="font-bold text-foreground text-sm">DentalCare Pro</span>
-                    <p className="text-[11px] text-muted-foreground">Pharmacy</p>
+                    <span className="font-bold text-foreground text-sm">SmileCare</span>
+                    <p className="text-xs text-muted-foreground">Pharmacy</p>
                   </div>
                 </div>
                 <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>
@@ -118,18 +118,18 @@ export function PharmacistLayout({ children, title, subtitle }: PharmacistLayout
           <div className="flex-1 max-w-sm">
             <div className="relative">
               <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search medicines..." className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />
+              <Input aria-label="Search" placeholder="Search medicines..." onKeyDown={(e) => { if (e.key === "Enter") navigate(`/pharmacist/medicines?q=${encodeURIComponent(e.currentTarget.value.trim())}`); }} className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
             <div className="flex items-center gap-2.5 pl-3 border-l ml-1">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-sm font-semibold text-primary-foreground shadow-sm">
                 {(auth.name || "P")[0]}
               </div>
               <div className="hidden sm:block">
                 <p className="text-sm font-semibold text-foreground leading-tight">{auth.name || "Pharmacist"}</p>
-                <p className="text-[11px] text-muted-foreground leading-tight">Pharmacist</p>
+                <p className="text-xs text-muted-foreground leading-tight">Pharmacist</p>
               </div>
             </div>
             <button onClick={handleLogout}

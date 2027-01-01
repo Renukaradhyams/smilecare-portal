@@ -44,7 +44,7 @@ const testimonials = [
     name: "Sneha Patel",
     location: "Pune",
     rating: 5,
-    text: "I was terrified of root canals, but Dr. Kumar made the entire process completely painless. The technology they use is truly world-class. The anesthesia was gentle and I didn't feel a thing during the procedure. Thank you Gouravi for changing my perception of dental treatments!",
+    text: "I was terrified of root canals, but Dr. Kumar made the entire process completely painless. The technology they use is truly world-class. The anesthesia was gentle and I didn't feel a thing during the procedure. Thank you GowraVi for changing my perception of dental treatments!",
   },
   {
     name: "Amit Singh",
@@ -68,13 +68,13 @@ const testimonials = [
     name: "Meera Krishnan",
     location: "Chennai",
     rating: 5,
-    text: "Completed my smile makeover at Gouravi and I couldn't be happier! The cosmetic dentistry team understood exactly what I wanted and delivered beyond my expectations. The veneers look so natural that no one can tell they're not my real teeth.",
+    text: "Completed my smile makeover at GowraVi and I couldn't be happier! The cosmetic dentistry team understood exactly what I wanted and delivered beyond my expectations. The veneers look so natural that no one can tell they're not my real teeth.",
   },
   {
     name: "Arjun Sharma",
     location: "Ahmedabad",
     rating: 5,
-    text: "I've been coming to Gouravi for regular check-ups for the past 3 years. Their preventive care approach has helped me maintain excellent oral health. The staff remembers me by name and the appointments are always on time. Five stars!",
+    text: "I've been coming to GowraVi for regular check-ups for the past 3 years. Their preventive care approach has helped me maintain excellent oral health. The staff remembers me by name and the appointments are always on time. Five stars!",
   },
   {
     name: "Kavitha Menon",
@@ -91,7 +91,7 @@ const testimonials = [
 ];
 
 const stats = [
-  { icon: Users, value: 50000, suffix: "+", label: "Happy Patients", color: "from-primary to-accent" },
+  { icon: Users, value: 50000, suffix: "+", label: "Happy Patients", color: "from-primary to-secondary" },
   { icon: Star, value: 4.9, suffix: "/5", label: "Average Rating", color: "from-accent to-success", isDecimal: true },
   { icon: Award, value: 99, suffix: "%", label: "Would Recommend", color: "from-success to-primary" },
   { icon: MessageSquare, value: 2000, suffix: "+", label: "Google Reviews", color: "from-warning to-destructive" },
@@ -107,7 +107,7 @@ export default function Testimonials() {
     <Layout>
       <SEOHead 
         title="Patient Testimonials"
-        description="Read what our patients say about their experience at Gouravi Dental Clinic. Real reviews from real patients."
+        description="Read what our patients say about their experience at GowraVi Facio-Dental Clinic. Real reviews from real patients."
       />
 
       {/* Dark Premium Hero */}

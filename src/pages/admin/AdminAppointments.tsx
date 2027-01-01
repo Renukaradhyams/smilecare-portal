@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
-import { Edit, Trash2, Clock, CheckCircle, XCircle, CalendarDays, LayoutList } from "lucide-react";
+import { UserCheck, Trash2, Clock, CheckCircle, XCircle, CalendarDays, LayoutList } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import InteractiveCalendar from "@/components/calendar/InteractiveCalendar";
 import { api, Appointment } from "@/lib/api";
@@ -20,11 +20,6 @@ export default function AdminAppointments() {
   const [viewMode, setViewMode] = useState<"table" | "calendar">("calendar");
 
   useEffect(() => {
-    if (!localStorage.getItem("adminAuthToken")) {
-      navigate("/admin/login");
-      return;
-    }
-
     const fetchAppointments = async () => {
       try {
         const data = await api.getAdminAppointments();
@@ -49,17 +44,17 @@ export default function AdminAppointments() {
       setAppointments((prev) => prev.map((a) => a.id === id ? { ...a, status: newStatus } : a));
       toast({ title: "Status Updated", description: `Appointment status changed to ${newStatus}` });
     } catch (err) {
-      toast({ title: "Update Failed", description: "Failed to update appointment status", variant: "destructive" });
+      toast({ title: "Update Failed", description: (err as any).message, variant: "destructive" });
     }
   };
 
   const statusCounts = {
     all: Array.isArray(appointments) ? appointments.length : 0,
-    scheduled: Array.isArray(appointments) ? appointments.filter((a) => a.status === "Scheduled" || a.status === "scheduled").length : 0,
+    scheduled: Array.isArray(appointments) ? appointments.filter((a) => a.status === "Scheduled").length : 0,
     waiting: Array.isArray(appointments) ? appointments.filter((a) => a.status === "Waiting").length : 0,
     inProgress: Array.isArray(appointments) ? appointments.filter((a) => a.status === "In Progress").length : 0,
-    completed: Array.isArray(appointments) ? appointments.filter((a) => a.status === "Completed" || a.status === "completed").length : 0,
-    cancelled: Array.isArray(appointments) ? appointments.filter((a) => a.status === "cancelled").length : 0,
+    completed: Array.isArray(appointments) ? appointments.filter((a) => a.status === "Completed").length : 0,
+    cancelled: Array.isArray(appointments) ? appointments.filter((a) => a.status === "Cancelled").length : 0,
   };
 
   return (
@@ -90,7 +85,7 @@ export default function AdminAppointments() {
               { key: "Waiting", label: "Waiting", count: statusCounts.waiting },
               { key: "In Progress", label: "In Progress", count: statusCounts.inProgress },
               { key: "Completed", label: "Completed", count: statusCounts.completed },
-              { key: "cancelled", label: "Cancelled", count: statusCounts.cancelled },
+              { key: "Cancelled", label: "Cancelled", count: statusCounts.cancelled },
             ].map((tab) => {
               const isActive = filterStatus === tab.key;
               const sc = tab.key ? getStatusColor(tab.key) : null;
@@ -113,14 +108,14 @@ export default function AdminAppointments() {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/30">
-                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">ID</TableHead>
-                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Patient</TableHead>
-                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Doctor</TableHead>
-                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Date</TableHead>
-                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Time</TableHead>
-                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Treatment</TableHead>
-                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Status</TableHead>
-                    <TableHead className="text-xs font-semibold uppercase text-muted-foreground">Actions</TableHead>
+                    <TableHead className="text-xs font-semibold  text-muted-foreground">ID</TableHead>
+                    <TableHead className="text-xs font-semibold  text-muted-foreground">Patient</TableHead>
+                    <TableHead className="text-xs font-semibold  text-muted-foreground">Doctor</TableHead>
+                    <TableHead className="text-xs font-semibold  text-muted-foreground">Date</TableHead>
+                    <TableHead className="text-xs font-semibold  text-muted-foreground">Time</TableHead>
+                    <TableHead className="text-xs font-semibold  text-muted-foreground">Treatment</TableHead>
+                    <TableHead className="text-xs font-semibold  text-muted-foreground">Status</TableHead>
+                    <TableHead className="text-xs font-semibold  text-muted-foreground">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -130,10 +125,10 @@ export default function AdminAppointments() {
                     return (
                       <motion.tr key={apt.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: index * 0.03 }}
                         className="hover:bg-muted/30 transition-colors border-b">
-                        <TableCell className="font-mono text-[10px] text-muted-foreground">{apt.id}</TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">{apt.id}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-[10px] font-bold">
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-xs font-bold">
                               {apt.patientName.split(" ").map((n) => n[0]).join("")}
                             </div>
                             <span className="font-medium text-sm">{apt.patientName}</span>
@@ -149,14 +144,14 @@ export default function AdminAppointments() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant="secondary" className={`${statColor.bg} ${statColor.text} rounded-full text-[10px] px-2.5 py-0.5 font-medium border-0`}>
+                          <Badge variant="secondary" className={`${statColor.bg} ${statColor.text} rounded-full text-xs px-2.5 py-0.5 font-medium border-0`}>
                             <div className={`w-1.5 h-1.5 rounded-full ${statColor.dot} mr-1`} />
                             {apt.status}
                           </Badge>
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
-                            {(apt.status === "Scheduled" || apt.status === "scheduled" || apt.status === "Waiting") && (
+                            {(apt.status === "Scheduled" || apt.status === "Waiting") && (
                               <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-sky-50 hover:text-sky-600"
                                 onClick={() => updateStatus(apt.id, "In Progress")} title="Start Treatment">
                                 <Clock className="h-3.5 w-3.5" />
@@ -168,12 +163,15 @@ export default function AdminAppointments() {
                                 <CheckCircle className="h-3.5 w-3.5" />
                               </Button>
                             )}
-                            <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-primary/10 hover:text-primary">
-                              <Edit className="h-3.5 w-3.5" />
-                            </Button>
-                            {apt.status !== "cancelled" && (
+                            {apt.status === "Scheduled" && (
+                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-amber-50 hover:text-amber-600"
+                                onClick={() => updateStatus(apt.id, "Waiting")} title="Patient arrived">
+                                <UserCheck className="h-3.5 w-3.5" />
+                              </Button>
+                            )}
+                            {["Scheduled", "Waiting"].includes(apt.status) && (
                               <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-destructive/10 hover:text-destructive"
-                                onClick={() => updateStatus(apt.id, "cancelled")} title="Cancel">
+                                onClick={() => updateStatus(apt.id, "Cancelled")} title="Cancel">
                                 <XCircle className="h-3.5 w-3.5" />
                               </Button>
                             )}

@@ -1,5 +1,5 @@
 # Gouravi Dental Clinic - Robots.txt
-# https://www.smilecare.in
+# https://aradhyanextgenlabs.online
 
 User-agent: Googlebot
 Allow: /
@@ -17,7 +17,7 @@ User-agent: *
 Allow: /
 
 # Sitemap location
-Sitemap: https://www.smilecare.in/sitemap.xml
+Sitemap: https://aradhyanextgenlabs.online/sitemap.xml
 
 # Allow crawling of all pages
 Allow: /

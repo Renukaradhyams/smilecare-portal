@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search, Eye, Edit2, Trash2, UserPlus, Save } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -17,7 +17,9 @@ import { api } from "@/lib/api";
 export default function AdminPatients() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") || "");
+  useEffect(() => { setSearch(params.get("q") || ""); }, [params]);
   const [filterDoctor, setFilterDoctor] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -43,15 +45,11 @@ export default function AdminPatients() {
   };
 
   useEffect(() => {
-    if (!localStorage.getItem("adminAuthToken")) {
-      navigate("/admin/login");
-      return;
-    }
     fetchData();
   }, [navigate]);
 
   const filtered = Array.isArray(patients) ? patients.filter((p) => {
-    const matchSearch = p.name?.toLowerCase().includes(search.toLowerCase()) || p.id?.toString().toLowerCase().includes(search.toLowerCase());
+    const matchSearch = p.name?.toLowerCase().includes(search.toLowerCase()) || p.id?.toString().toLowerCase().includes(search.toLowerCase()) || p.phone?.replace(/\s/g, "").includes(search);
     const matchDoc = !filterDoctor || p.assignedDoctor === filterDoctor;
     const matchStatus = !filterStatus || p.status === filterStatus;
     return matchSearch && matchDoc && matchStatus;
@@ -116,7 +114,7 @@ export default function AdminPatients() {
             <option value="Pending">Pending</option>
           </select>
           <Button 
-            className="rounded-xl bg-gradient-to-r from-primary to-accent border-0"
+            className="rounded-xl bg-gradient-to-r from-primary to-secondary border-0"
             onClick={() => navigate("/staff/add-patient")}
           >
             <UserPlus className="h-4 w-4 mr-1" /> Add Patient
@@ -144,7 +142,7 @@ export default function AdminPatients() {
                     <TableCell><span className="font-mono text-xs text-muted-foreground">{patient.id}</span></TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-sm font-medium">
+                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-sm font-medium">
                           {patient.name.split(" ").map((n) => n[0]).join("")}
                         </div>
                         <div>
@@ -242,7 +240,7 @@ export default function AdminPatients() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setEditPatient(null)} className="rounded-xl">Cancel</Button>
-            <Button onClick={handleEditSave} className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+            <Button onClick={handleEditSave} className="rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
               <Save className="w-4 h-4 mr-1" /> Save Changes
             </Button>
           </DialogFooter>

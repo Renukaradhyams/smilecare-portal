@@ -5,7 +5,6 @@ import InteractiveCalendar from "@/components/calendar/InteractiveCalendar";
 
 export default function StaffAppointmentScheduler() {
   const navigate = useNavigate();
-  useEffect(() => { if (!localStorage.getItem("staffAuthToken")) navigate("/staff/login"); }, [navigate]);
 
   return (
     <StaffLayout title="Appointment Scheduler" subtitle="Manage and book appointments">

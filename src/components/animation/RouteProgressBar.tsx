@@ -44,7 +44,7 @@ export function RouteProgressBar() {
           exit={{ opacity: 0 }}
         >
           <motion.div
-            className="h-full bg-gradient-to-r from-primary via-primary to-accent"
+            className="h-full bg-gradient-to-r from-primary via-primary to-secondary"
             initial={{ width: "0%" }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.1, ease: "linear" }}

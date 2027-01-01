@@ -164,7 +164,7 @@ export default function Services() {
     <Layout>
       <SEOHead 
         title="Our Services"
-        description="Comprehensive dental services at Gouravi - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
+        description="Comprehensive dental services at GowraVi - general dentistry, root canals, implants, braces, cosmetic dentistry, and more."
       />
 
       {/* Hero */}
@@ -254,7 +254,7 @@ export default function Services() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-foreground/20 to-transparent" />
                     <div className="absolute top-4 left-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-lg backdrop-blur-sm">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-lg backdrop-blur-sm">
                         <service.icon className="h-6 w-6" />
                       </div>
                     </div>
@@ -291,7 +291,7 @@ export default function Services() {
                     </div>
                   </div>
                   <Link to="/appointment">
-                    <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+                    <Button className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
                       Book Consultation
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -310,7 +310,7 @@ export default function Services() {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative bg-gradient-to-r from-primary via-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d text-center"
+            className="relative bg-gradient-to-r from-primary via-primary to-secondary rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d text-center"
           >
             <div className="absolute inset-0 opacity-[0.04]">
               <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--primary-foreground)) 1px, transparent 0)', backgroundSize: '32px 32px' }} />

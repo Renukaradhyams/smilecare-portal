@@ -66,7 +66,7 @@ const certifications = [
 ];
 
 const milestones = [
-  { year: "1999", title: "Foundation", description: "Gouravi was established with a vision to provide world-class dental care." },
+  { year: "1999", title: "Foundation", description: "GowraVi Facio-Dental Clinic was established with a vision to provide world-class dental care." },
   { year: "2005", title: "Expansion", description: "Opened our second clinic and introduced specialized departments." },
   { year: "2012", title: "Technology Upgrade", description: "Invested in state-of-the-art digital imaging and CAD/CAM systems." },
   { year: "2018", title: "NABH Accreditation", description: "Became one of the first dental hospitals in the region to receive NABH." },
@@ -78,7 +78,7 @@ export default function About() {
     <Layout>
       <SEOHead 
         title="About Us"
-        description="Learn about Gouravi Dental Clinic's 25+ years of excellence in dental care."
+        description="Learn about GowraVi Facio-Dental Clinic's 25+ years of excellence in dental care."
       />
 
       {/* Hero */}
@@ -105,13 +105,13 @@ export default function About() {
             className="max-w-3xl mx-auto text-center"
           >
             <span className="inline-block px-5 py-2 bg-gradient-to-r from-primary/10 to-accent/10 text-primary rounded-full text-sm font-semibold mb-6 border border-primary/20">
-              About Gouravi
+              About GowraVi
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
               Caring for Your Smile <span className="gradient-text">Since 1999</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              For over 25 years, Gouravi Dental Clinic has been at the forefront of 
+              For over 25 years, GowraVi Facio-Dental Clinic has been at the forefront of 
               dental excellence, combining advanced technology with compassionate care.
             </p>
           </motion.div>
@@ -131,7 +131,7 @@ export default function About() {
                 transition={{ duration: 0.4, delay: index * 0.08 }}
                 className="glass-card-strong rounded-2xl p-5 text-center shadow-soft hover:shadow-3d transition-shadow duration-300"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground mx-auto mb-3 shadow-md">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground mx-auto mb-3 shadow-md">
                   <stat.icon className="h-5 w-5" />
                 </div>
                 <p className="text-2xl md:text-3xl font-bold gradient-text">
@@ -157,7 +157,7 @@ export default function About() {
               <SectionHeader badge="Our Story" title="A Legacy of Excellence in Dental Care" align="left" />
               <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  Gouravi Dental Clinic was founded in 1999 by Dr. Vikram Shah with a simple 
+                  GowraVi Facio-Dental Clinic was founded in 1999 by Dr. Vikram Shah with a simple 
                   yet powerful vision: to provide world-class dental care that is accessible, 
                   comfortable, and transformative.
                 </p>
@@ -173,7 +173,7 @@ export default function About() {
               </div>
               <div className="mt-8">
                 <Link to="/appointment">
-                  <Button size="lg" className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+                  <Button size="lg" className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
                     Schedule a Visit
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
@@ -189,7 +189,7 @@ export default function About() {
               className="grid grid-cols-2 gap-4"
             >
               {[
-                { src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&h=500&fit=crop&q=70", alt: "Gouravi Clinic" },
+                { src: "https://images.unsplash.com/photo-1629909613654-28e377c37b09?w=400&h=500&fit=crop&q=70", alt: "GowraVi Clinic" },
                 { src: "https://images.unsplash.com/photo-1606265752439-1f18756aa5fc?w=400&h=500&fit=crop&q=70", alt: "Dental Equipment", offset: true },
                 { src: "https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=400&h=500&fit=crop&q=70", alt: "Treatment Room" },
                 { src: "https://images.unsplash.com/photo-1598256989800-fe5f95da9787?w=400&h=500&fit=crop&q=70", alt: "Reception Area", offset: true },
@@ -243,7 +243,7 @@ export default function About() {
           <SectionHeader
             badge="Our Values"
             title="What Drives Us Every Day"
-            description="Core values that guide everything we do at Gouravi."
+            description="Core values that guide everything we do at GowraVi."
           />
           <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {values.map((value, index) => (
@@ -268,7 +268,7 @@ export default function About() {
 
       {/* Infrastructure */}
       <section className="section-padding relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-accent" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-secondary" />
         <div className="absolute inset-0 opacity-[0.04]">
           <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--primary-foreground)) 1px, transparent 0)', backgroundSize: '32px 32px' }} />
         </div>
@@ -330,8 +330,8 @@ export default function About() {
                 transition={{ duration: 0.4, delay: index * 0.08 }}
                 className="relative pl-8 pb-8 last:pb-0"
               >
-                <div className="absolute left-0 top-0 w-px h-full bg-gradient-to-b from-primary to-accent">
-                  <div className="absolute left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-primary to-accent border-3 border-background shadow-md" />
+                <div className="absolute left-0 top-0 w-px h-full bg-gradient-to-b from-primary to-secondary">
+                  <div className="absolute left-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-primary to-secondary border-3 border-background shadow-md" />
                 </div>
                 <div className="ml-6 glass-card-strong p-5 rounded-2xl hover:shadow-3d transition-shadow duration-300">
                   <span className="text-sm font-semibold gradient-text">{milestone.year}</span>
@@ -373,14 +373,14 @@ export default function About() {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative bg-gradient-to-r from-primary via-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d text-center"
+            className="relative bg-gradient-to-r from-primary via-primary to-secondary rounded-3xl overflow-hidden p-8 md:p-12 lg:p-16 shadow-3d text-center"
           >
             <div className="absolute inset-0 opacity-[0.04]">
               <div className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, hsl(var(--primary-foreground)) 1px, transparent 0)', backgroundSize: '32px 32px' }} />
             </div>
             <div className="relative z-10">
               <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
-                Ready to Experience the Gouravi Difference?
+                Ready to Experience the GowraVi Difference?
               </h2>
               <p className="text-base md:text-lg text-primary-foreground/80 mb-8 max-w-2xl mx-auto">
                 Book your appointment today and discover why thousands of patients trust us.

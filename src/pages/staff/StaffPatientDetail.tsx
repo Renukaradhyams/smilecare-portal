@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
+import { PortalLoginCard } from "@/components/staff/PortalLoginCard";
 import { cn } from "@/lib/utils";
 
 const initialToothData = Array.from({ length: 32 }, (_, i) => {
@@ -60,7 +61,7 @@ export default function StaffPatientDetail() {
         api.getDentalChart(patientId)
       ]);
       
-      const flatPatient = pData.data || pData;
+      const flatPatient = pData;
       setPatient(flatPatient);
       setEditForm(flatPatient);
       setHistory(hData);
@@ -81,7 +82,6 @@ export default function StaffPatientDetail() {
   };
 
   useEffect(() => {
-    if (!localStorage.getItem("staffAuthToken")) navigate("/staff/login");
     fetchData();
   }, [patientId]);
 
@@ -197,7 +197,7 @@ export default function StaffPatientDetail() {
           <path d="M20 48 C15 48 10 45 8 38 C6 31 6 22 10 15 C14 8 18 4 20 2 C22 4 26 8 30 15 C34 22 34 31 32 38 C30 45 25 48 20 48 Z" strokeWidth="2.5" />
         )}
       </svg>
-      <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[8px] font-bold text-muted-foreground">{tooth.id}</span>
+      <span className="absolute -bottom-4 left-1/2 -translate-x-1/2 text-xs font-bold text-muted-foreground">{tooth.id}</span>
     </motion.button>
   );
 
@@ -216,7 +216,7 @@ export default function StaffPatientDetail() {
       <div className="flex flex-col gap-6">
         {/* Top Header Card */}
         <div className="bg-card rounded-2xl border p-6 flex flex-col md:flex-row gap-6 items-start">
-          <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-3xl font-bold uppercase shrink-0">
+          <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-3xl font-bold  shrink-0">
             {patient?.name?.split(" ").map((n: string) => n[0]).join("")}
           </div>
           
@@ -246,21 +246,21 @@ export default function StaffPatientDetail() {
             
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Patient ID</p>
+                <p className="text-xs text-muted-foreground  ">Patient ID</p>
                 <p className="text-sm font-medium font-mono">{patient?.id}</p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Status</p>
+                <p className="text-xs text-muted-foreground  ">Status</p>
                 <Badge variant={patient?.status === "Active" ? "default" : "secondary"} className="rounded-lg">
                   {patient?.status || "Active"}
                 </Badge>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Registered On</p>
+                <p className="text-xs text-muted-foreground  ">Registered On</p>
                 <p className="text-sm font-medium">{patient?.registeredDate || "N/A"}</p>
               </div>
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground uppercase tracking-wider">Assigned Doctor</p>
+                <p className="text-xs text-muted-foreground  ">Assigned Doctor</p>
                 <p className="text-sm font-medium">{patient?.doctorName || "Unassigned"}</p>
               </div>
             </div>
@@ -368,7 +368,7 @@ export default function StaffPatientDetail() {
                 <div className="flex items-center justify-between">
                    <h3 className="text-lg font-bold flex items-center gap-2"><AlertCircle className="h-5 w-5 text-destructive" /> Clinical Safety</h3>
                    <div className="flex items-center gap-2 bg-destructive/5 px-3 py-1.5 rounded-xl border border-destructive/10">
-                      <span className="text-[10px] font-bold text-destructive uppercase tracking-tighter">Sentinel Alert</span>
+                      <span className="text-xs font-bold text-destructive  ">Medical alert</span>
                       <input 
                         type="checkbox" 
                         checked={!!editForm.isSentinel}
@@ -379,9 +379,10 @@ export default function StaffPatientDetail() {
                    </div>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Activating the <strong>Sentinel Alert</strong> will place a high-priority red pulsing warning on every dashboard view for this patient. Use this for critical allergies or heart conditions.
+                  Activating the <strong>Medical alert</strong> will place a high-priority red pulsing warning on every dashboard view for this patient. Use this for critical allergies or heart conditions.
                 </p>
               </div>
+              {patient && <PortalLoginCard key={patient.id} patient={patient} />}
             </div>
           </TabsContent>
 
@@ -391,7 +392,7 @@ export default function StaffPatientDetail() {
               <div className="bg-card rounded-2xl border overflow-hidden">
                 <div className="p-4 border-b bg-muted/30 flex items-center justify-between">
                   <h3 className="font-bold flex items-center gap-2 text-sm"><AlertCircle className="h-4 w-4 text-primary" /> Medical Profile / Conditions</h3>
-                  <Button variant="ghost" size="sm" onClick={() => handleOpenHistoryModal()} className="h-7 text-[10px] font-bold uppercase tracking-wider rounded-lg border border-primary/20 text-primary">
+                  <Button variant="ghost" size="sm" onClick={() => handleOpenHistoryModal()} className="h-7 text-xs font-bold   rounded-lg border border-primary/20 text-primary">
                     <Plus className="h-3 w-3 mr-1" /> Add Record
                   </Button>
                 </div>
@@ -405,7 +406,7 @@ export default function StaffPatientDetail() {
                             <p className="text-xs text-muted-foreground">{item.notes || "No additional notes"}</p>
                           </div>
                           <div className="flex items-center gap-4">
-                            <p className="text-[10px] font-mono text-muted-foreground">{item.date}</p>
+                            <p className="text-xs font-mono text-muted-foreground">{item.date}</p>
                             <div className="flex items-center gap-1">
                               <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/5"
                                 onClick={() => handleOpenHistoryModal(item)}>
@@ -463,9 +464,9 @@ export default function StaffPatientDetail() {
                       {history.prescriptions.map((pr: any) => (
                         <div key={pr.id} className="p-4 space-y-3">
                           <div className="flex items-center justify-between">
-                            <p className="text-xs font-mono text-muted-foreground uppercase">{pr.id}</p>
-                            <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-                              <span className="font-bold">Dr. {pr.doctorName}</span> • <span>{pr.date}</span>
+                            <p className="text-xs font-mono text-muted-foreground ">{pr.id}</p>
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <span className="font-bold">{pr.doctorName}</span> • <span>{pr.date}</span>
                             </div>
                           </div>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -493,23 +494,23 @@ export default function StaffPatientDetail() {
             <div className="grid lg:grid-cols-3 gap-6">
               <div className="lg:col-span-1 space-y-6">
                 <div className="bg-card rounded-2xl border p-6 space-y-4">
-                  <h3 className="font-bold text-sm uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                  <h3 className="font-bold text-sm   text-muted-foreground flex items-center gap-2">
                     <Activity className="h-4 w-4 text-primary" /> Visual Legend
                   </h3>
                   <div className="flex items-center justify-between py-2">
-                    <div className="text-center"><p className="text-[10px] text-muted-foreground uppercase mb-1 font-bold">Healthy</p>
+                    <div className="text-center"><p className="text-xs text-muted-foreground  mb-1 font-bold">Healthy</p>
                       <span className="text-xs font-bold">{(Array.isArray(teeth) ? teeth : []).filter(t => t.status === "normal").length}</span></div>
                     <div className="w-px h-8 bg-border/40" />
-                    <div className="text-center"><p className="text-[10px] text-muted-foreground uppercase mb-1 font-bold">Treated</p>
+                    <div className="text-center"><p className="text-xs text-muted-foreground  mb-1 font-bold">Treated</p>
                       <span className="text-xs font-bold">{(Array.isArray(teeth) ? teeth : []).filter(t => t.status === "treated").length}</span></div>
                     <div className="w-px h-8 bg-border/40" />
-                    <div className="text-center"><p className="text-[10px] text-muted-foreground uppercase mb-1 font-bold">Pending</p>
+                    <div className="text-center"><p className="text-xs text-muted-foreground  mb-1 font-bold">Pending</p>
                       <span className="text-xs font-bold">{(Array.isArray(teeth) ? teeth : []).filter(t => t.status === "pending").length}</span></div>
                   </div>
                 </div>
 
                 <div className="bg-primary/5 rounded-2xl border border-primary/20 p-6">
-                  <h4 className="text-xs font-black uppercase text-primary mb-2">Staff Manual Entry</h4>
+                  <h4 className="text-xs font-bold  text-primary mb-2">Staff Manual Entry</h4>
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Click on a tooth in the chart to record findings, treatments, or status updates assigned by the doctor.
                   </p>
@@ -524,7 +525,7 @@ export default function StaffPatientDetail() {
                     <div className="flex gap-1.5 items-end">{(Array.isArray(teeth) ? teeth : []).filter(t => t.id.startsWith("2")).map(t => <ToothSVG key={t.id} tooth={t} isUpper />)}</div>
                   </div>
                   <div className="w-full h-px border-t border-dashed border-border relative">
-                    <span className="absolute left-1/2 -top-2.5 -translate-x-1/2 bg-card px-3 text-[9px] font-black uppercase text-muted-foreground tracking-widest">Occlusal Plan</span>
+                    <span className="absolute left-1/2 -top-2.5 -translate-x-1/2 bg-card px-3 text-xs font-bold  text-muted-foreground ">Occlusal Plan</span>
                   </div>
                   <div className="flex gap-4 justify-center items-start">
                     <div className="flex gap-1.5 items-start">{(Array.isArray(teeth) ? teeth : []).filter(t => t.id.startsWith("4")).map(t => <ToothSVG key={t.id} tooth={t} isUpper={false} />)}</div>
@@ -545,7 +546,7 @@ export default function StaffPatientDetail() {
                       </div>
                       <div>
                          <h3 className="text-lg font-bold">WhatsApp Integration</h3>
-                         <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium">One-Click Communications</p>
+                         <p className="text-xs text-muted-foreground   font-medium">One-Click Communications</p>
                       </div>
                    </div>
 
@@ -553,7 +554,7 @@ export default function StaffPatientDetail() {
                       {[
                         { 
                           title: "Appointment Reminder", 
-                          msg: `Hi ${patient?.name}, this is a reminder for your appointment at Gouravi Dental Clinic scheduled for tomorrow. See you then!`,
+                          msg: `Hi ${patient?.name}, this is a reminder for your appointment at GowraVi Facio-Dental Clinic scheduled for tomorrow. See you then!`,
                           icon: Send
                         },
                         { 
@@ -575,7 +576,7 @@ export default function StaffPatientDetail() {
                               <Button 
                                 size="sm" 
                                 variant="outline"
-                                className="h-7 text-[10px] gap-1 rounded-lg border-green-500/30 text-green-600 hover:bg-green-500 hover:text-white"
+                                className="h-7 text-xs gap-1 rounded-lg border-green-500/30 text-green-600 hover:bg-green-500 hover:text-white"
                                 onClick={() => {
                                   window.open(`https://wa.me/${patient?.phone?.replace(/\s+/g, '')}?text=${encodeURIComponent(tmpl.msg)}`, '_blank');
                                 }}
@@ -597,7 +598,7 @@ export default function StaffPatientDetail() {
                       <h4 className="font-bold">Email Reminder Logs</h4>
                       <p className="text-xs text-muted-foreground">Automated 1-hour reminders are sent to {patient?.email || "N/A"}</p>
                    </div>
-                   <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-widest px-3">Status: Monitoring Appts</Badge>
+                   <Badge variant="outline" className="text-xs  font-bold  px-3">Status: Monitoring Appts</Badge>
                 </div>
              </div>
           </TabsContent>
@@ -613,7 +614,7 @@ export default function StaffPatientDetail() {
           <div className="space-y-4 py-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Status</label>
+                <label className="text-xs font-bold  text-muted-foreground ">Status</label>
                 <select 
                   value={toothStatus} 
                   onChange={(e) => setToothStatus(e.target.value)}
@@ -625,7 +626,7 @@ export default function StaffPatientDetail() {
                 </select>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Procedure</label>
+                <label className="text-xs font-bold  text-muted-foreground ">Procedure</label>
                 <select 
                   value={toothTreatment} 
                   onChange={(e) => setToothTreatment(e.target.value)}
@@ -641,7 +642,7 @@ export default function StaffPatientDetail() {
               </div>
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Manual Entry Notes</label>
+              <label className="text-xs font-bold  text-muted-foreground ">Manual Entry Notes</label>
               <Textarea 
                 value={toothNotes} 
                 onChange={(e) => setToothNotes(e.target.value)}
@@ -653,7 +654,7 @@ export default function StaffPatientDetail() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setShowToothModal(false)} className="rounded-xl font-bold">Cancel</Button>
-            <Button disabled={isSavingTooth} onClick={handleSaveTooth} className="rounded-xl flex-1 bg-primary text-primary-foreground font-bold uppercase tracking-widest">
+            <Button disabled={isSavingTooth} onClick={handleSaveTooth} className="rounded-xl flex-1 bg-primary text-primary-foreground font-bold  ">
               {isSavingTooth ? "Saving..." : "Update Chart"}
             </Button>
           </DialogFooter>
@@ -669,7 +670,7 @@ export default function StaffPatientDetail() {
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Medical Condition</label>
+              <label className="text-xs font-bold  text-muted-foreground ">Medical Condition</label>
               <Input 
                 value={historyForm.condition} 
                 onChange={(e) => setHistoryForm({...historyForm, condition: e.target.value})}
@@ -678,7 +679,7 @@ export default function StaffPatientDetail() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Date Reported</label>
+              <label className="text-xs font-bold  text-muted-foreground ">Date Reported</label>
               <Input 
                 type="date"
                 value={historyForm.date} 
@@ -687,7 +688,7 @@ export default function StaffPatientDetail() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-[10px] font-bold uppercase text-muted-foreground tracking-widest">Clinical Notes</label>
+              <label className="text-xs font-bold  text-muted-foreground ">Clinical Notes</label>
               <Textarea 
                 value={historyForm.notes} 
                 onChange={(e) => setHistoryForm({...historyForm, notes: e.target.value})}
@@ -699,7 +700,7 @@ export default function StaffPatientDetail() {
           </div>
           <DialogFooter className="gap-2">
             <Button variant="ghost" onClick={() => setShowHistoryModal(false)} className="rounded-xl font-bold">Cancel</Button>
-            <Button disabled={isSavingHistory} onClick={handleSaveHistory} className="rounded-xl flex-1 bg-primary text-primary-foreground font-bold uppercase tracking-widest">
+            <Button disabled={isSavingHistory} onClick={handleSaveHistory} className="rounded-xl flex-1 bg-primary text-primary-foreground font-bold  ">
               {isSavingHistory ? "Saving..." : (selectedHistory ? "Update Record" : "Add Record")}
             </Button>
           </DialogFooter>

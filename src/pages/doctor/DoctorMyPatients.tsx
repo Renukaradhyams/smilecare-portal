@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Search, Calendar, FileText, User, Activity, Clock, ChevronRight } from "lucide-react";
 import { DoctorLayout } from "@/components/doctor/DoctorLayout";
 import { Input } from "@/components/ui/input";
@@ -9,10 +9,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
+import { ageGender } from "@/lib/dates";
+import { getProfile } from "@/lib/session";
 
 export default function DoctorMyPatients() {
   const navigate = useNavigate();
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") || "");
+  useEffect(() => { setSearch(params.get("q") || ""); }, [params]);
   const [selectedPatientId, setSelectedPatientId] = useState<string | null>(null);
   const [assignedPatients, setAssignedPatients] = useState<any[]>([]);
   const [allPatients, setAllPatients] = useState<any[]>([]);
@@ -20,7 +24,7 @@ export default function DoctorMyPatients() {
   const [loading, setLoading] = useState(true);
   const [patientDetail, setPatientDetail] = useState<any>(null);
 
-  const auth = JSON.parse(localStorage.getItem("doctorAuth") || '{}');
+  const auth = (getProfile("doctor") || {});
   const doctorId = auth.id;
 
   const fetchData = async () => {
@@ -28,7 +32,7 @@ export default function DoctorMyPatients() {
     try {
       setLoading(true);
       const [statsResp, allResp] = await Promise.all([
-        api.getDoctorStats(doctorId),
+        api.getDoctorStats(),
         api.getPatients() // This will now work for doctors too
       ]);
       
@@ -55,7 +59,6 @@ export default function DoctorMyPatients() {
   };
 
   useEffect(() => {
-    if (!localStorage.getItem("doctorAuthToken")) navigate("/doctor/login");
     fetchData();
   }, [navigate]);
 
@@ -119,17 +122,17 @@ export default function DoctorMyPatients() {
                   )}
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-sm font-bold shrink-0 uppercase">
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-sm font-bold shrink-0 ">
                       {patient.name?.split(" ").map((n: string) => n[0]).join("")}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
                         <h3 className="font-semibold text-foreground text-sm truncate">{patient.name}</h3>
-                        <Badge variant="outline" className={cn("rounded-lg text-[10px] shrink-0 ml-1",
+                        <Badge variant="outline" className={cn("rounded-lg text-xs shrink-0 ml-1",
                           patient.status === "Active" ? "bg-success/10 text-success border-success/20" : "bg-muted text-muted-foreground"
                         )}>{patient.status || 'Active'}</Badge>
                       </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">{patient.age}y • {patient.gender} • {patient.bloodGroup || 'N/A'}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{ageGender(patient)} • {patient.bloodGroup || 'N/A'}</p>
                     </div>
                     {isSelected && <ChevronRight className="h-4 w-4 text-primary shrink-0 hidden lg:block" />}
                   </div>
@@ -165,12 +168,12 @@ export default function DoctorMyPatients() {
                   ← Back to list
                 </button>
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-xl font-bold shadow-md">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-xl font-bold shadow-md">
                     {selectedPatient.name.split(" ").map((n) => n[0]).join("")}
                   </div>
                   <div className="flex-1">
                     <h2 className="text-xl font-bold text-foreground">{selectedPatient.name}</h2>
-                    <p className="text-sm text-muted-foreground">{selectedPatient.age} years • {selectedPatient.gender} • Blood: {selectedPatient.bloodGroup}</p>
+                    <p className="text-sm text-muted-foreground">{ageGender(selectedPatient)} • Blood: {selectedPatient.bloodGroup}</p>
                     <p className="text-xs text-muted-foreground mt-0.5">{selectedPatient.phone} • {selectedPatient.email}</p>
                   </div>
                   <motion.button
@@ -180,7 +183,7 @@ export default function DoctorMyPatients() {
                     className="flex flex-col items-center gap-1 p-3 rounded-2xl bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-all group"
                   >
                     <FileText className="h-5 w-5 group-hover:rotate-12 transition-transform" />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Dental Chart</span>
+                    <span className="text-xs font-bold  ">Dental Chart</span>
                   </motion.button>
                 </div>
               </div>
@@ -211,7 +214,7 @@ export default function DoctorMyPatients() {
                         { label: "Address", value: selectedPatient.address },
                       ].map((item) => (
                         <div key={item.label} className="p-3 rounded-xl bg-muted/50">
-                          <p className="text-[11px] text-muted-foreground uppercase tracking-wider">{item.label}</p>
+                          <p className="text-xs text-muted-foreground  ">{item.label}</p>
                           <p className="text-sm font-medium text-foreground mt-1">{item.value}</p>
                         </div>
                       ))}
@@ -219,20 +222,17 @@ export default function DoctorMyPatients() {
 
                     <div>
                       <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                        <Activity className="h-4 w-4 text-primary" /> Active Treatments
+                        <Activity className="h-4 w-4 text-primary" /> Upcoming visits
                       </h3>
                       <div className="space-y-2">
-                        {(Array.isArray(selectedPatient?.treatments) ? selectedPatient.treatments : []).filter((t: any) => t.status !== "Completed").map((t: any) => (
-                          <div key={t.id} className="p-3 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className="w-2 h-2 rounded-full bg-orange-500" />
-                              <span className="text-sm font-medium">{t.name || t.type}</span>
-                            </div>
-                            <Badge variant="outline" className="text-[10px] bg-white">{t.status}</Badge>
+                        {(patientDetail?.appointments || []).filter((a: any) => ["Scheduled", "Waiting", "In Progress"].includes(a.status)).map((a: any) => (
+                          <div key={a.id} className="p-3 rounded-xl bg-muted/50 border flex items-center justify-between gap-3">
+                            <span className="text-sm font-medium">{a.treatmentType}, {a.date}</span>
+                            <Badge variant="outline">{a.status}</Badge>
                           </div>
                         ))}
-                        {(Array.isArray(selectedPatient?.treatments) ? selectedPatient.treatments : []).filter((t: any) => t.status !== "Completed").length === 0 && (
-                          <p className="text-center py-4 text-xs text-muted-foreground">No pending treatments</p>
+                        {!(patientDetail?.appointments || []).some((a: any) => ["Scheduled", "Waiting", "In Progress"].includes(a.status)) && (
+                          <p className="text-center py-4 text-sm text-muted-foreground">No upcoming visits</p>
                         )}
                       </div>
                     </div>
@@ -262,9 +262,9 @@ export default function DoctorMyPatients() {
                       {(Array.isArray(patientDetail?.prescriptions) ? patientDetail.prescriptions : []).map((rx: any) => (
                         <div key={rx.id} className="p-4 rounded-xl border bg-card flex items-center justify-between group hover:border-primary/30 transition-all">
                           <div>
-                            <p className="font-bold text-foreground">Prescription #{rx.id.toString().substring(0, 8)}</p>
-                            <p className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mt-1 opacity-70">
-                              {rx.date} • {Array.isArray(JSON.parse(rx.medicines)) ? JSON.parse(rx.medicines).length : 0} Medications
+                            <p className="font-bold text-foreground">Prescription #{rx.id}</p>
+                            <p className="text-xs text-muted-foreground  font-bold  mt-1 opacity-70">
+                              {rx.date} • {rx.medicines.length} Medications
                             </p>
                           </div>
                           <Button size="sm" variant="ghost" className="rounded-xl h-9 px-4 gap-2 text-primary hover:bg-primary/10 font-bold"
@@ -284,16 +284,14 @@ export default function DoctorMyPatients() {
                   <TabsContent value="notes" className="mt-0">
                     <h3 className="font-semibold text-foreground mb-3">Treatment Notes</h3>
                     <div className="space-y-3">
-                      {(selectedPatient.treatments || []).map((t: any) => (
-                        <div key={t.id} className="p-4 rounded-xl border bg-card">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Calendar className="h-4 w-4 text-primary" />
-                            <span className="text-sm font-medium text-foreground">{t.procedure}</span>
-                            <span className="text-xs text-muted-foreground ml-auto">{t.date}</span>
-                          </div>
-                          <p className="text-sm text-muted-foreground">{t.notes || "No notes available"}</p>
+                      {(patientDetail?.prescriptions || []).filter((t: any) => t.diagnosis || t.treatmentPlan).map((t: any) => (
+                        <div key={t.id} className="p-4 rounded-xl border bg-card space-y-1">
+                          <p className="text-sm text-muted-foreground">{t.date} · {t.doctorName}</p>
+                          {t.diagnosis && <p className="text-sm"><strong>Diagnosis:</strong> {t.diagnosis}</p>}
+                          {t.treatmentPlan && <p className="text-sm"><strong>Plan:</strong> {t.treatmentPlan}</p>}
                         </div>
                       ))}
+                      {!(patientDetail?.prescriptions || []).some((t: any) => t.diagnosis || t.treatmentPlan) && <p className="text-sm text-muted-foreground text-center py-6">No notes yet</p>}
                     </div>
                   </TabsContent>
                 </div>

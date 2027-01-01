@@ -1,116 +1,129 @@
 const express = require('express');
-const publicRoutes = require('./publicRoutes');
-const authRoutes = require('./authRoutes');
-const patientRoutes = require('./patientRoutes');
-const staffRoutes = require('./staffRoutes');
-const pharmacistRoutes = require('./pharmacistRoutes');
-const doctorPortalRoutes = require('./doctorPortalRoutes');
-const notificationRoutes = require('./notificationRoutes');
-const { pool } = require('../config/db');
+const { authenticate, allow } = require('../middleware/auth');
+const { rateLimit } = require('../middleware/rateLimit');
+const auth = require('../controllers/authController');
+const appts = require('../controllers/appointmentsController');
+const patients = require('../controllers/patientsController');
+const doctors = require('../controllers/doctorsController');
+const pharmacy = require('../controllers/pharmacistController');
+const billing = require('../controllers/billingController');
+const admin = require('../controllers/adminController');
+const notes = require('../controllers/notificationController');
 
-const apiRouter = express.Router();
+const api = express.Router();
+const MINUTE = 60 * 1000;
+const wait = 'Too many tries. Please wait a few minutes and try again.';
 
-apiRouter.get('/health', (_req, res) => {
-  res.json({ 
-    status: 'ok', 
-    message: 'SmileCare API is running',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    env: process.env.NODE_ENV || 'production'
-  });
+const loginLimit = rateLimit({
+  windowMs: 15 * MINUTE, max: 10, message: wait, countOnly: (res) => res.statusCode === 401,
+  key: (req) => `${req.ip}|${String(req.body?.email || '').toLowerCase().slice(0, 190)}`,
 });
+const loginIpLimit = rateLimit({ windowMs: 15 * MINUTE, max: 60, message: wait, countOnly: (res) => res.statusCode === 401 });
+const formLimit = rateLimit({ windowMs: 60 * MINUTE, max: 20, message: wait, countOnly: (res) => res.statusCode < 400 });
+const lookupLimit = rateLimit({ windowMs: 10 * MINUTE, max: 30, message: wait });
 
-apiRouter.get('/db-verify', async (_req, res) => {
-  try {
-    const [tables] = await pool.query('SHOW TABLES');
-    const [doctorsCount] = await pool.query('SELECT COUNT(*) as count FROM doctors');
-    const [appointmentsCount] = await pool.query('SELECT COUNT(*) as count FROM appointments');
-    
-    res.json({
-      success: true,
-      database: 'connected',
-      tables: tables.map(t => Object.values(t)[0]),
-      counts: {
-        doctors: doctorsCount[0].count,
-        appointments: appointmentsCount[0].count
-      }
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Database verification failed',
-      error: error.message,
-      code: error.code
-    });
-  }
-});
+// ---------- Open to everyone ----------
+api.get('/health', (_req, res) => res.json({ status: 'ok' }));
+api.get('/clinic', admin.readPublicSettings);
+api.get('/doctors', appts.getDoctors);
+api.get('/available-slots', appts.getAvailableSlots);
+api.get('/appointments/track/:id', lookupLimit, appts.trackAppointment);
+api.post('/appointments', formLimit, appts.createAppointment);
+api.post('/contact', formLimit, admin.submitContact);
+api.post('/login', loginIpLimit, loginLimit, auth.login);
+api.post('/register', formLimit, auth.registerPatientAccount);
+api.get('/demo-login/:role', auth.demoUsername);
 
-// One-time prescription seed endpoint (safe - uses INSERT IGNORE)
-apiRouter.post('/admin/seed-prescriptions', async (_req, res) => {
-  try {
-    const [patients] = await pool.query('SELECT id, name FROM patients LIMIT 5');
-    const [doctors] = await pool.query('SELECT id, name FROM doctors LIMIT 2');
+// ---------- Everything below needs a login ----------
+api.use(authenticate);
 
-    if (patients.length === 0 || doctors.length === 0) {
-      return res.json({ success: false, message: 'No patients or doctors found to seed prescriptions for.' });
-    }
+api.get('/tv/queue', allow('display', 'staff', 'admin'), appts.getTvQueue);
+api.use((req, res, next) => (req.user.role === 'display' ? res.status(403).json({ success: false, message: 'Not allowed' }) : next()));
+api.post('/tv/token', allow('staff', 'admin'), auth.createTvToken);
+api.post('/change-password', loginLimit, auth.changePassword);
 
-    const sampleMeds = [
-      [{ name: 'Amoxicillin 500mg', dosage: '1 tablet 3x daily', duration: '5 days', quantity: 15, price: 8 }],
-      [{ name: 'Ibuprofen 400mg', dosage: '1 tablet after meals', duration: '3 days', quantity: 9, price: 5 }, { name: 'Paracetamol 500mg', dosage: '1 tablet if needed', duration: '3 days', quantity: 9, price: 3 }],
-      [{ name: 'Chlorhexidine Mouthwash', dosage: 'Rinse 30ml twice daily', duration: '7 days', quantity: 1, price: 85 }],
-      [{ name: 'Metronidazole 400mg', dosage: '1 tablet 2x daily', duration: '5 days', quantity: 10, price: 6 }, { name: 'Vitamin C 500mg', dosage: '1 tablet daily', duration: '30 days', quantity: 30, price: 2 }],
-      [{ name: 'Diclophenac Gel', dosage: 'Apply on affected area 3x daily', duration: '5 days', quantity: 1, price: 85 }],
-    ];
+// Patient portal
+api.get('/patient/me', allow('patient'), patients.getMyRecord);
+api.post('/patient/appointments', allow('patient'), appts.createAppointment);
+api.post('/patient/appointments/:id/cancel', allow('patient'), appts.cancelOwn);
 
-    const statuses = ['Pending', 'Prepared', 'Dispensed', 'Pending', 'Dispensed'];
-    const now = new Date();
-    let seeded = 0;
+const clinical = allow('admin', 'staff', 'doctor');
+const desk = allow('admin', 'staff');
+const onlyAdmin = allow('admin');
 
-    for (let idx = 0; idx < sampleMeds.length; idx++) {
-      const meds = sampleMeds[idx];
-      const patient = patients[idx % patients.length];
-      const doctor = doctors[idx % doctors.length];
-      const date = new Date(now);
-      date.setDate(date.getDate() - idx * 3);
-      const dateStr = date.toISOString().split('T')[0];
-      const totalAmount = meds.reduce((sum, m) => sum + m.quantity * m.price, 0);
+// Appointments and queue
+api.get('/admin/appointments', clinical, appts.listAppointments);
+api.post('/admin/appointments', clinical, appts.createAppointment);
+api.patch('/admin/appointments/:id/status', clinical, appts.updateAppointmentStatus);
+api.patch('/admin/appointments/:id/reschedule', clinical, appts.rescheduleAppointment);
+api.post('/admin/appointments/:id/call', clinical, appts.callPatient);
+api.get('/staff/live-queue', clinical, appts.getLiveQueue);
+api.get('/staff/dashboard-stats', desk, appts.getStaffDashboardStats);
 
-      await pool.query(
-        `INSERT IGNORE INTO prescriptions 
-         (id, patientId, patientName, doctorId, doctorName, date, medicines, totalAmount, status, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          `rx-seed-${idx + 1}`,
-          patient.id, patient.name,
-          doctor.id, doctor.name,
-          dateStr,
-          JSON.stringify(meds),
-          totalAmount,
-          statuses[idx],
-          `Prescribed after dental procedure - ${meds.map(m => m.name).join(', ')}`,
-        ]
-      );
-      seeded++;
-    }
+// Patient records
+api.get('/admin/patients', clinical, patients.getAllPatients);
+api.post('/admin/patients', desk, patients.registerPatient);
+api.get('/admin/patients/:id', clinical, patients.getPatientById);
+api.patch('/admin/patients/:id', desk, patients.updatePatient);
+api.delete('/admin/patients/:id', onlyAdmin, patients.deletePatient);
+api.post('/admin/patients/:id/portal-login', desk, patients.setPortalLogin);
+api.get('/admin/patients/:id/full-history', clinical, patients.getFullHistory);
+api.get('/admin/patients/:patientId/dental-chart', clinical, patients.getDentalChart);
+api.post('/admin/patients/:patientId/dental-chart', clinical, patients.updateDentalChart);
+api.get('/admin/patients/:patientId/medical-history', clinical, patients.getMedicalHistory);
+api.post('/admin/patients/:patientId/medical-history', clinical, patients.addMedicalHistory);
+api.patch('/admin/medical-history/:id', clinical, patients.updateMedicalHistory);
+api.delete('/admin/medical-history/:id', clinical, patients.deleteMedicalHistory);
 
-    return res.json({ success: true, message: `Seeded ${seeded} prescriptions successfully.` });
-  } catch (error) {
-    console.error('seed.error:', error.message);
-    return res.status(500).json({ success: false, message: error.message });
-  }
-});
+// Doctor
+api.get('/doctor/dashboard-stats', allow('doctor'), doctors.getDoctorDashboardStats);
+api.post('/doctor/prescription', allow('doctor'), doctors.createPrescription);
 
-apiRouter.use(publicRoutes);
-apiRouter.use(authRoutes);
-apiRouter.use('/admin', patientRoutes);
-apiRouter.use('/staff', staffRoutes);
-apiRouter.use('/pharmacist', pharmacistRoutes);
-apiRouter.use('/doctor', doctorPortalRoutes);
-apiRouter.use('/notifications', notificationRoutes);
+// Pharmacy
+const pharma = allow('admin', 'pharmacist');
+api.get('/pharmacist/medicines', allow('admin', 'pharmacist', 'doctor'), pharmacy.getMedicines);
+api.post('/pharmacist/medicines', pharma, pharmacy.createMedicine);
+api.patch('/pharmacist/medicines/:id', pharma, pharmacy.updateMedicine);
+api.post('/pharmacist/medicines/:id/stock', pharma, pharmacy.adjustStock);
+api.delete('/pharmacist/medicines/:id', pharma, pharmacy.deleteMedicine);
+api.get('/pharmacist/prescriptions', pharma, pharmacy.getAllPrescriptions);
+api.patch('/pharmacist/prescriptions/:id/status', pharma, pharmacy.updatePrescriptionStatus);
 
-apiRouter.use((req, res) => {
-  res.status(404).json({ success: false, message: `API route not found: ${req.method} ${req.originalUrl}` });
-});
+// Billing
+api.get('/billing', desk, billing.listInvoices);
+api.post('/billing', desk, billing.addInvoice);
+api.post('/billing/:id/pay', desk, billing.payInvoice);
+api.post('/billing/:id/cancel', desk, billing.cancelInvoice);
 
-module.exports = apiRouter;
+// Messages from the website
+api.get('/messages', desk, admin.listMessages);
+api.patch('/messages/:id', desk, admin.handleMessage);
+
+// Notifications (always the logged-in person's own)
+const staffOnly = allow('admin', 'staff', 'doctor', 'pharmacist');
+api.get('/notifications', staffOnly, notes.getNotifications);
+api.post('/notifications', staffOnly, notes.sendMessage);
+api.patch('/notifications/read-all', staffOnly, notes.markAllRead);
+api.patch('/notifications/clear-all', staffOnly, notes.clearAll);
+api.patch('/notifications/:id/read', staffOnly, notes.markAsRead);
+
+// Admin only
+api.get('/admin/dashboard-stats', onlyAdmin, admin.getDashboardStats);
+api.get('/admin/appointment-trends', onlyAdmin, admin.getAppointmentTrends);
+api.get('/admin/low-stock', onlyAdmin, admin.getLowStockMedicines);
+api.get('/admin/reports', onlyAdmin, admin.getReports);
+api.get('/admin/receptionists', desk, admin.getAllReceptionists);
+api.get('/admin/doctors', desk, doctors.listDoctors);
+api.post('/admin/doctors', onlyAdmin, doctors.createDoctor);
+api.patch('/admin/doctors/:id', onlyAdmin, doctors.updateDoctor);
+api.delete('/admin/doctors/:id', onlyAdmin, doctors.deleteDoctor);
+api.get('/admin/credentials', onlyAdmin, admin.getAllCredentials);
+api.post('/admin/credentials', onlyAdmin, admin.upsertCredentials);
+api.get('/admin/credentials/users', onlyAdmin, admin.getUsersForCredentials);
+api.delete('/admin/credentials/:id', onlyAdmin, admin.deleteCredentials);
+api.get('/admin/settings', onlyAdmin, admin.readSettings);
+api.put('/admin/settings', onlyAdmin, admin.writeSettings);
+
+api.use((_req, res) => res.status(404).json({ success: false, message: 'Not found' }));
+
+module.exports = api;

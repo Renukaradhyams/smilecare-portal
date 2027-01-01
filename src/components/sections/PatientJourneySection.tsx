@@ -91,7 +91,7 @@ export function PatientJourneySection() {
                     {/* Mobile Icon (since absolute absolute breaks flex flow) */}
                     <div className={`sm:hidden w-14 h-14 rounded-full ${step.color} shadow-md flex items-center justify-center text-white mb-4 relative`}>
                        <step.icon className="w-6 h-6" />
-                       <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-background border border-current text-foreground text-[10px] font-bold flex items-center justify-center">
+                       <div className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-background border border-current text-foreground text-xs font-bold flex items-center justify-center">
                         {index + 1}
                       </div>
                     </div>

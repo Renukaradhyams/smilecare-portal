@@ -1,70 +1,42 @@
-const configuredApiBaseUrl = ((import.meta as any).env.VITE_API_BASE_URL ?? '').trim();
+import { clearSession, clearTvToken, getToken, getTvToken, roleFromPath, type Role } from "@/lib/session";
 
-const normalizeBaseUrl = (url: string) => url.replace(/\/$/, '');
+const base = (((import.meta as any).env.VITE_API_BASE_URL ?? "") as string).trim().replace(/\/$/, "") || "/api";
 
-const getCandidateApiBaseUrls = () => {
-  const urls: string[] = [];
-  if (configuredApiBaseUrl) urls.push(configuredApiBaseUrl);
-  if (typeof window !== 'undefined') urls.push(`${window.location.origin}/api`);
-  const isLocal = typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-  if (isLocal) {
-    urls.push('http://localhost:3000/api');
-    urls.push('http://127.0.0.1:3000/api');
+export class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
+interface Options { method?: string; body?: unknown; role?: Role | null; token?: string }
+
+const request = async (path: string, { method = "GET", body, role = roleFromPath(), token }: Options = {}) => {
+  const auth = token ?? (role ? getToken(role) : "");
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, {
+      method,
+      headers: { "Content-Type": "application/json", ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError("Could not reach the server. Check your internet connection.", 0);
   }
-  return [...new Set(urls.map(normalizeBaseUrl))];
-};
-
-const getAuthHeaders = () => {
-  const token = localStorage.getItem('adminAuthToken') ||
-    localStorage.getItem('staffAuthToken') ||
-    localStorage.getItem('doctorAuthToken') ||
-    localStorage.getItem('pharmacistAuthToken');
-  return {
-    'Content-Type': 'application/json',
-    'Authorization': token ? `Bearer ${token}` : '',
-  };
-};
-
-const parseResponseBody = async (res: Response) => {
-  const text = await res.text();
-  if (!text) return null;
-  try { return JSON.parse(text); } catch { return null; }
-};
-
-const requestJson = async (path: string, options?: RequestInit) => {
-  const apiBases = getCandidateApiBaseUrls();
-  let lastError: Error | null = null;
-  for (const baseUrl of apiBases) {
-    const url = `${baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
-    try {
-      const res = await fetch(url, options);
-      const data = await parseResponseBody(res);
-      if (!res.ok) {
-        if (apiBases.length > 1 && res.status === 404 && baseUrl !== apiBases[apiBases.length - 1]) continue;
-        
-        let message = `API Error: ${res.status} ${res.statusText}`;
-        if (data) {
-          if (data.error) {
-            message = data.error;
-          } else if (data.message) {
-            message = data.message;
-            if (data.details) {
-              message += `: ${data.details}`;
-            }
-          }
-        }
-        console.error(`[API FAIL] ${options?.method || 'GET'} ${url}`, { status: res.status, data });
-        throw new Error(message);
-      }
-      return data;
-    } catch (error) {
-      console.error(`[API ERROR] ${options?.method || 'GET'} ${path}`, error);
-      lastError = error instanceof Error ? error : new Error('Request failed');
-    }
+  const data = await res.json().catch(() => null);
+  if (res.ok) return data;
+  if (res.status === 401 && auth && !token && role) {
+    clearSession(role);
+    if (roleFromPath() === role && !window.location.pathname.endsWith("/login")) window.location.assign(`/${role}/login`);
   }
-  throw lastError || new Error('Request failed');
+  throw new ApiError(data?.message || "Something went wrong. Please try again.", res.status);
 };
+
+const list = async (path: string) => {
+  const res = await request(path);
+  return Array.isArray(res?.data) ? res.data : [];
+};
+const post = (path: string, body?: unknown) => request(path, { method: "POST", body: body ?? {} });
+const patch = (path: string, body?: unknown) => request(path, { method: "PATCH", body: body ?? {} });
+const remove = (path: string) => request(path, { method: "DELETE" });
+const id = encodeURIComponent;
 
 export interface Doctor {
   id: string;
@@ -107,241 +79,100 @@ export interface Patient {
 }
 
 export const api = {
-  // Public
-  getDoctors: (): Promise<Doctor[]> => requestJson('/doctors'),
-
-  getAvailableSlots: async (date: string, doctorId: string) => {
-    const data = await requestJson(`/available-slots?date=${date}&doctorId=${doctorId}`);
-    return data.slots;
+  // Open to everyone
+  getDoctors: (): Promise<Doctor[]> => request("/doctors"),
+  getAvailableSlots: async (date: string, doctorId: string): Promise<{ time: string; isAvailable: boolean }[]> =>
+    (await request(`/available-slots?date=${id(date)}&doctorId=${id(doctorId)}`)).slots,
+  trackAppointment: (code: string) => request(`/appointments/track/${id(code.trim())}`),
+  sendContact: (data: any) => post("/contact", data),
+  // Staff book for a patient; a logged-in patient books for themself; anyone else books as a guest.
+  bookAppointment: (data: any) => {
+    const role = roleFromPath();
+    if (role && role !== "patient") return post("/admin/appointments", data);
+    if (getToken("patient")) return request("/patient/appointments", { method: "POST", body: data, role: "patient" });
+    return post("/appointments", data);
   },
 
-  bookAppointment: (data: any) => requestJson('/appointments', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
-  }),
+  // Login
+  login: (email: string, password: string, role: Role) => request("/login", { method: "POST", body: { email, password, role }, role: null }),
+  registerAccount: (data: any) => request("/register", { method: "POST", body: data, role: null }),
+  getDemoUsername: async (role: Role): Promise<string | null> => (await request(`/demo-login/${role}`, { role: null })).username,
+  changePassword: (currentPassword: string, newPassword: string) => post("/change-password", { currentPassword, newPassword }),
 
-  trackAppointment: (id: string) => requestJson(`/appointments/track/${id}`),
+  // Patient portal
+  getMyRecord: () => request("/patient/me"),
+  cancelMyAppointment: (code: string) => post(`/patient/appointments/${id(code)}/cancel`),
 
-  // Auth
-  login: (email: string, password: string, role: string) => requestJson('/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password, role }),
-  }),
-
-  // Admin / General Appts
-  getAppointments: async (): Promise<Appointment[]> => {
-    const res = await requestJson('/admin/appointments', { headers: getAuthHeaders() });
-    return Array.isArray(res.data) ? res.data : [];
+  // Appointments and queue
+  getAppointments: (): Promise<Appointment[]> => list("/admin/appointments"),
+  getAdminAppointments: (): Promise<Appointment[]> => list("/admin/appointments"),
+  updateAppointmentStatus: (code: string, status: string) => patch(`/admin/appointments/${id(code)}/status`, { status }),
+  rescheduleAppointment: (code: string, date: string, timeSlot: string) => patch(`/admin/appointments/${id(code)}/reschedule`, { date, timeSlot }),
+  callPatient: (code: string) => post(`/admin/appointments/${id(code)}/call`),
+  getLiveQueue: (): Promise<any[]> => list("/staff/live-queue"),
+  getStaffStats: () => request("/staff/dashboard-stats"),
+  createTvToken: async (): Promise<string> => (await request("/tv/token", { method: "POST", body: {}, role: getToken("staff") ? "staff" : "admin" })).token,
+  getTvQueue: async () => {
+    try { return await request("/tv/queue", { token: getTvToken() }); }
+    catch (err) { if (err instanceof ApiError && err.status === 401) clearTvToken(); throw err; }
   },
-
-  getAdminAppointments: function () { return this.getAppointments(); },
-
-  updateAppointmentStatus: (id: string, status: string) => requestJson(`/admin/appointments/${id}/status`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify({ status }),
-  }),
-
-  rescheduleAppointment: (id: string, date: string, timeSlot: string) => requestJson(`/admin/appointments/${id}/reschedule`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify({ date, timeSlot }),
-  }),
 
   // Patients
-  getPatients: async (): Promise<Patient[]> => {
-    const res = await requestJson('/admin/patients', { headers: getAuthHeaders() });
-    return Array.isArray(res.data) ? res.data : [];
-  },
+  getPatients: (): Promise<Patient[]> => list("/admin/patients"),
+  getPatientById: async (code: string): Promise<Patient> => (await request(`/admin/patients/${id(code)}`)).data,
+  registerPatient: (data: any) => post("/admin/patients", data),
+  updatePatient: (code: string, data: any) => patch(`/admin/patients/${id(code)}`, data),
+  deletePatient: (code: string) => remove(`/admin/patients/${id(code)}`),
+  setPortalLogin: (code: string, username: string, password: string) => post(`/admin/patients/${id(code)}/portal-login`, { username, password }),
+  getFullPatientHistory: (code: string) => request(`/admin/patients/${id(code)}/full-history`),
+  getMedicalHistory: (code: string) => list(`/admin/patients/${id(code)}/medical-history`),
+  addMedicalHistory: (code: string, data: any) => post(`/admin/patients/${id(code)}/medical-history`, data),
+  updateMedicalHistory: (record: string, data: any) => patch(`/admin/medical-history/${id(record)}`, data),
+  deleteMedicalHistory: (record: string) => remove(`/admin/medical-history/${id(record)}`),
+  getDentalChart: (code: string) => request(`/admin/patients/${id(code)}/dental-chart`),
+  updateDentalChart: (code: string, data: any) => post(`/admin/patients/${id(code)}/dental-chart`, data),
 
-  getPatient: (id: string): Promise<Patient> => requestJson(`/admin/patients/${id}`, { headers: getAuthHeaders() }),
-  getPatientById: function (id: string) { return this.getPatient(id); },
+  // Doctor
+  getDoctorStats: () => request("/doctor/dashboard-stats"),
+  createPrescription: (data: any) => post("/doctor/prescription", data),
 
-  registerPatient: (data: any) => requestJson('/admin/patients', {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
+  // Pharmacy
+  getMedicines: (): Promise<any[]> => list("/pharmacist/medicines"),
+  addMedicine: (data: any) => post("/pharmacist/medicines", data),
+  updateMedicine: (code: string, data: any) => patch(`/pharmacist/medicines/${id(code)}`, data),
+  adjustStock: (code: string, change: number) => post(`/pharmacist/medicines/${id(code)}/stock`, { change }),
+  deleteMedicine: (code: string) => remove(`/pharmacist/medicines/${id(code)}`),
+  getAllPrescriptions: (): Promise<any[]> => list("/pharmacist/prescriptions"),
+  updatePrescriptionStatus: (code: string, status: string) => patch(`/pharmacist/prescriptions/${id(code)}/status`, { status }),
 
-  updatePatient: (id: string, data: any) => requestJson(`/admin/patients/${id}`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
+  // Billing
+  getInvoices: (): Promise<any[]> => list("/billing"),
+  createInvoice: (data: any) => post("/billing", data),
+  payInvoice: (code: string, method: string) => post(`/billing/${id(code)}/pay`, { method }),
+  cancelInvoice: (code: string) => post(`/billing/${id(code)}/cancel`),
 
-  deletePatient: (id: string) => requestJson(`/admin/patients/${id}`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  }),
+  // Admin
+  getDashboardStats: () => request("/admin/dashboard-stats"),
+  getAppointmentTrends: (): Promise<{ day: string; count: number }[]> => list("/admin/appointment-trends"),
+  getLowStockMedicines: (): Promise<any[]> => list("/admin/low-stock"),
+  getReports: () => request("/admin/reports"),
+  getAdminDoctors: (): Promise<any[]> => list("/admin/doctors"),
+  addDoctor: (data: any) => post("/admin/doctors", data),
+  updateDoctor: (code: string, data: any) => patch(`/admin/doctors/${id(code)}`, data),
+  deleteDoctor: (code: string) => remove(`/admin/doctors/${id(code)}`),
+  getCredentials: (): Promise<any[]> => list("/admin/credentials"),
+  getUsersForCredentials: (): Promise<any[]> => list("/admin/credentials/users"),
+  upsertCredentials: (data: any) => post("/admin/credentials", data),
+  deleteCredentials: (code: number) => remove(`/admin/credentials/${code}`),
+  getSettings: async () => (await request("/admin/settings")).data,
+  saveSettings: async (data: any) => (await request("/admin/settings", { method: "PUT", body: data })).data,
+  getMessages: (): Promise<any[]> => list("/messages"),
+  markMessage: (code: number, isHandled: boolean) => patch(`/messages/${code}`, { isHandled }),
 
-  // Clinical / History
-  getMedicalHistory: async (patientId: string) => {
-    const res = await requestJson(`/admin/patients/${patientId}/medical-history`, { headers: getAuthHeaders() });
-    return Array.isArray(res.data) ? res.data : [];
-  },
-
-  getPatientMedicalHistory: function (id: string) { return this.getMedicalHistory(id); },
-
-  addMedicalHistory: (patientId: string, data: any) => requestJson(`/admin/patients/${patientId}/medical-history`, {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
-
-  updateMedicalHistory: (id: string, data: any) => requestJson(`/admin/medical-history/${id}`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
-
-  deleteMedicalHistory: (id: string) => requestJson(`/admin/medical-history/${id}`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  }),
-
-  getDentalChart: (patientId: string) => requestJson(`/admin/patients/${patientId}/dental-chart`, { headers: getAuthHeaders() }),
-
-  updateDentalChart: (patientId: string, chartData: any) => requestJson(`/admin/patients/${patientId}/dental-chart`, {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(chartData),
-  }),
-
-  getFullPatientHistory: async (patientId: string) => {
-    const isDoctor = !!localStorage.getItem('doctorAuthToken');
-    const path = isDoctor ? `/doctor/patient/${patientId}` : `/admin/patients/${patientId}/full-history`;
-    return requestJson(path, { headers: getAuthHeaders() });
-  },
-
-  // Doctors (Admin Management)
-  getAdminDoctors: async () => {
-    const res = await requestJson('/admin/doctors', { headers: getAuthHeaders() });
-    return Array.isArray(res.data) ? res.data : [];
-  },
-
-  addDoctor: (data: any) => requestJson('/admin/doctors', {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
-
-  updateDoctor: (id: string, data: any) => requestJson(`/admin/doctors/${id}`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
-
-  deleteDoctor: (id: string) => requestJson(`/admin/doctors/${id}`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  }),
-
-  // Credentials
-  getCredentials: () => requestJson("/admin/credentials", { headers: getAuthHeaders() }),
-  upsertCredentials: (data: any) => requestJson("/admin/credentials", {
-    method: "POST",
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data)
-  }),
-  deleteCredentials: (id: number) => requestJson(`/admin/credentials/${id}`, {
-    method: "DELETE",
-    headers: getAuthHeaders()
-  }),
-  getUsersForCredentials: () => requestJson("/admin/credentials/users", { headers: getAuthHeaders() }),
-
-  // Dashboard Stats
-  getDashboardStats: async () => {
-    const res = await requestJson('/admin/dashboard-stats', { headers: getAuthHeaders() });
-    return res.data || res || {};
-  },
-  getAppointmentTrends: async () => {
-    const res = await requestJson('/admin/appointment-trends', { headers: getAuthHeaders() });
-    return { success: res.success, data: Array.isArray(res.data) ? res.data : [] };
-  },
-  getLowStockMedicines: async () => {
-    const res = await requestJson('/admin/low-stock', { headers: getAuthHeaders() });
-    return { success: res.success, data: Array.isArray(res.data) ? res.data : [] };
-  },
-
-  getStaffStats: () => requestJson('/staff/dashboard-stats', { headers: getAuthHeaders() }),
-
-  getDoctorStats: (doctorId: string) => requestJson(`/doctor/dashboard-stats/${doctorId}`, { headers: getAuthHeaders() }),
-
-  // Staff / Nurse
-  getReceptionists: async () => {
-    const res = await requestJson('/admin/receptionists', { headers: getAuthHeaders() });
-    return Array.isArray(res.data) ? res.data : [];
-  },
-
-  getLiveQueue: async () => {
-    const res = await requestJson('/staff/live-queue', { headers: getAuthHeaders() });
-    return { ...res, data: Array.isArray(res?.data) ? res.data : [] };
-  },
-
-  // Pharmacist
-  getMedicines: async () => {
-    const res = await requestJson('/pharmacist/medicines', { headers: getAuthHeaders() });
-    return { ...res, data: Array.isArray(res?.data) ? res.data : [] };
-  },
-
-  addMedicine: (data: any) => requestJson('/pharmacist/medicines', {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
-
-  updateMedicine: (id: string, data: any) => requestJson(`/pharmacist/medicines/${id}`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
-
-  deleteMedicine: (id: string) => requestJson(`/pharmacist/medicines/${id}`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  }),
-
-  getAllPrescriptions: async () => {
-    const res = await requestJson('/pharmacist/prescriptions', { headers: getAuthHeaders() });
-    return { ...res, data: Array.isArray(res?.data) ? res.data : [] };
-  },
-
-  updatePrescriptionStatus: (id: string, status: string) => requestJson(`/pharmacist/prescriptions/${id}/status`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-    body: JSON.stringify({ status }),
-  }),
-
-  // Doctor Actions
-  createPrescription: (data: any) => requestJson('/doctor/prescription', {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
-
-  // Notifications
-  getNotifications: async (userId: string, role: string) => {
-    const res = await requestJson(`/notifications/${userId}/${role}`, {
-      headers: getAuthHeaders(),
-    });
-    return Array.isArray(res?.data) ? res.data : Array.isArray(res) ? res : [];
-  },
-
-  createNotification: (data: any) => requestJson('/notifications', {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  }),
-
-  markNotificationRead: (id: number) => requestJson(`/notifications/${id}/read`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-  }),
-
-  markAllNotificationsRead: (userId: string, role: string) => requestJson(`/notifications/mark-all-read/${userId}/${role}`, {
-    method: 'PATCH',
-    headers: getAuthHeaders(),
-  }),
+  // Notifications (always your own)
+  getNotifications: (): Promise<any[]> => list("/notifications"),
+  sendMessage: (data: any) => post("/notifications", data),
+  markNotificationRead: (code: string | number) => patch(`/notifications/${code}/read`),
+  markAllNotificationsRead: () => patch("/notifications/read-all"),
+  clearNotifications: () => patch("/notifications/clear-all"),
 };

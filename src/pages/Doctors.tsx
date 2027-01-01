@@ -45,7 +45,7 @@ const doctors = [
     experience: "25+ Years",
     availability: "Mon-Sat: 10AM-4PM",
     image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=500&fit=crop&q=70",
-    bio: "Dr. Vikram Shah is the founder of Gouravi and a leading prosthodontist.",
+    bio: "Dr. Vikram Shah is the founder of GowraVi and a leading prosthodontist.",
   },
   {
     name: "Dr. Meera Nair",
@@ -92,7 +92,7 @@ export default function Doctors() {
     <Layout>
       <SEOHead 
         title="Our Doctors"
-        description="Meet our team of expert dentists at Gouravi Dental Clinic."
+        description="Meet our team of expert dentists at GowraVi Facio-Dental Clinic."
       />
 
       {/* Hero */}
@@ -209,7 +209,7 @@ export default function Doctors() {
               Book an appointment with the specialist best suited for your needs.
             </p>
             <Link to="/appointment">
-              <Button size="lg" className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+              <Button size="lg" className="btn-shine btn-glow rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
                 Book Appointment
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>

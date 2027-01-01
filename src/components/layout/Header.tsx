@@ -1,3 +1,4 @@
+import { clinic, clinicHours } from "@/lib/clinic";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, Phone, Clock, MapPin } from "lucide-react";
@@ -27,16 +28,16 @@ export function Header() {
             <div className="flex items-center gap-6">
               <div className="flex items-center gap-2">
                 <Phone className="h-4 w-4" />
-                <span>+91 98765 43210</span>
+                <span>{clinic.phone}</span>
               </div>
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                <span>2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004</span>
+                <span>{clinic.address}</span>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4" />
-              <span>Mon - Sat: 9:00 AM - 8:00 PM</span>
+              <span>Mon - Sat: {clinicHours()}</span>
             </div>
           </div>
         </div>

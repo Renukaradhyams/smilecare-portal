@@ -8,8 +8,8 @@ import {
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { clearSession, getProfile } from "@/lib/session";
 import { SEOHead } from "@/components/SEOHead";
-import { mockDoctors } from "@/data/mockData";
 
 interface DoctorLayoutProps {
   children: ReactNode;
@@ -29,12 +29,11 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const auth = JSON.parse(localStorage.getItem("doctorAuth") || '{"name":"Doctor","id":"unknown"}');
-  const doctor = mockDoctors.find((d) => d.id === auth.id) || { name: auth.name, specialization: "Dentist", id: auth.id };
+  const auth = getProfile("doctor") || {};
+  const doctor = { name: auth.name || "Doctor", specialization: auth.specialization || "Dentist" };
 
   const handleLogout = () => {
-    localStorage.removeItem("doctorAuth");
-    localStorage.removeItem("doctorAuthToken");
+    clearSession("doctor");
     navigate("/doctor/login");
   };
 
@@ -57,15 +56,15 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
 
   return (
     <div className="min-h-screen bg-dashboard-gradient flex">
-      <SEOHead title={`${title} — Doctor Portal`} description="Doctor portal - DentalCare Pro" />
+      <SEOHead title={`${title} — Doctor Portal`} description="Doctor portal - SmileCare" />
 
       <aside className="hidden lg:flex w-[260px] flex-col bg-card border-r min-h-screen sticky top-0">
         <div className="p-5 border-b">
           <Link to="/" className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md">🦷</div>
             <div>
-              <span className="font-bold text-foreground text-sm tracking-tight">DentalCare Pro</span>
-              <p className="text-[11px] text-muted-foreground">Doctor Portal</p>
+              <span className="font-bold text-foreground text-sm ">SmileCare</span>
+              <p className="text-xs text-muted-foreground">Doctor Portal</p>
             </div>
           </Link>
         </div>
@@ -92,8 +91,8 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-lg shadow-md">🦷</div>
                   <div>
-                    <span className="font-bold text-foreground text-sm">DentalCare Pro</span>
-                    <p className="text-[11px] text-muted-foreground">Doctor Portal</p>
+                    <span className="font-bold text-foreground text-sm">SmileCare</span>
+                    <p className="text-xs text-muted-foreground">Doctor Portal</p>
                   </div>
                 </div>
                 <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>
@@ -120,7 +119,7 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
           <div className="flex-1 max-w-sm">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search patients..." className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />
+              <Input aria-label="Search" placeholder="Search patients..." onKeyDown={(e) => { if (e.key === "Enter") navigate(`/doctor/patients?q=${encodeURIComponent(e.currentTarget.value.trim())}`); }} className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -131,7 +130,7 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
               </div>
               <div className="hidden sm:block">
                 <p className="text-sm font-semibold text-foreground leading-tight">{doctor.name}</p>
-                <p className="text-[11px] text-muted-foreground leading-tight">{doctor.specialization}</p>
+                <p className="text-xs text-muted-foreground leading-tight">{doctor.specialization}</p>
               </div>
             </div>
           </div>

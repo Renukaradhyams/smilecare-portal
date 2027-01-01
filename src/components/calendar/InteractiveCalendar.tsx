@@ -4,7 +4,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { treatmentTypes, type Appointment } from "@/data/mockData";
+import { treatmentTypes } from "@/config/treatments";
+import { slotsFor, slotStart } from "@/lib/slots";
+import { todayIST } from "@/lib/dates";
+import { format } from "date-fns";
 import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
@@ -32,18 +35,6 @@ interface InteractiveCalendarProps {
   /** View mode: 'week' or 'day' */
   defaultView?: "week" | "day";
 }
-
-const TIME_SLOTS = [
-  "04:30 PM - 05:00 PM",
-  "05:00 PM - 05:30 PM",
-  "05:30 PM - 06:00 PM",
-  "06:00 PM - 06:30 PM",
-  "06:30 PM - 07:00 PM",
-  "07:00 PM - 07:30 PM",
-  "07:30 PM - 08:00 PM",
-  "08:00 PM - 08:30 PM",
-  "08:30 PM - 09:00 PM",
-];
 
 const WEEK_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -107,8 +98,8 @@ export default function InteractiveCalendar({
     fetchAppointments();
   }, [fetchInitialData, fetchAppointments]);
 
-  const formatDate = (d: Date) => d.toISOString().split("T")[0];
-  const isToday = (d: Date) => formatDate(d) === formatDate(new Date());
+  const formatDate = (d: Date) => format(d, "yyyy-MM-dd");
+  const isToday = (d: Date) => formatDate(d) === todayIST();
 
   const getViewDates = (): Date[] => {
     if (view === "day") return [new Date(currentDate)];
@@ -125,15 +116,23 @@ export default function InteractiveCalendar({
 
   const viewDates = getViewDates();
 
+  // Rows cover the working hours on show, plus any visit already booked outside them.
+  const shownDoctors = doctorsList.filter((d) => !doctorId || d.id === doctorId);
+  const dayKeys = viewDates.map(formatDate);
+  const timeSlots = [...new Set([
+    ...shownDoctors.flatMap((d) => slotsFor(d)),
+    ...appointments.filter((a) => dayKeys.includes(a.date) && a.status !== "Cancelled" && (!doctorId || a.doctorId === doctorId)).map((a) => a.timeSlot),
+  ])].sort((a, b) => slotStart(a) - slotStart(b));
+
   const getAptsForSlot = (date: Date, timeSlot: string) => {
     const dateStr = formatDate(date);
     const fromMock = (Array.isArray(appointments) ? appointments : []).filter(
-      (a) => a.date === dateStr && (a.timeSlot === timeSlot || a.time === timeSlot) && a.status !== "cancelled" && (!doctorId || a.doctorId === doctorId)
+      (a) => a.date === dateStr && (a.timeSlot === timeSlot || a.time === timeSlot) && !["Cancelled", "No Show"].includes(a.status) && (!doctorId || a.doctorId === doctorId)
     );
     const fromBooked = (Array.isArray(bookedSlots) ? bookedSlots : []).filter(
       (b) => b.date === dateStr && b.time === timeSlot && (!doctorId || b.doctorId === doctorId)
     );
-    return { mock: fromMock, booked: fromBooked, isBooked: fromMock.length > 0 || fromBooked.length > 0 };
+    return { mock: fromMock, booked: fromBooked, isBooked: doctorId ? fromMock.length > 0 : shownDoctors.length > 0 && fromMock.length >= shownDoctors.length };
   };
 
   const handleSlotClick = (date: Date, time: string) => {
@@ -143,9 +142,25 @@ export default function InteractiveCalendar({
       toast({ title: "🔒 Slot Unavailable", description: "This time slot is already booked.", variant: "destructive" });
       return;
     }
+    if (formatDate(date) < todayIST()) {
+      toast({ title: "That day has passed", variant: "destructive" });
+      return;
+    }
     setSelectedSlot({ date: formatDate(date), time });
     setShowModal(true);
   };
+
+  // Free times for the chosen doctor and day, straight from the server.
+  const [freeTimes, setFreeTimes] = useState<string[]>([]);
+  const slotDate = selectedSlot?.date;
+  useEffect(() => {
+    if (!showModal || !selectedDoctor || !slotDate) { setFreeTimes([]); return; }
+    let current = true;
+    api.getAvailableSlots(slotDate, selectedDoctor)
+      .then((slots) => { if (current) setFreeTimes(slots.filter((x) => x.isAvailable).map((x) => x.time)); })
+      .catch(() => { if (current) setFreeTimes([]); });
+    return () => { current = false; };
+  }, [showModal, selectedDoctor, slotDate, appointments]);
 
   const handleBook = async () => {
     if (!selectedPatient || !selectedDoctor || !appointmentType || !selectedSlot) return;
@@ -206,13 +221,6 @@ export default function InteractiveCalendar({
     const targetKey = `${targetDate}-${targetTime}`;
     if (dragItem.source === targetKey) return;
 
-    const targetApts = (Array.isArray(appointments) ? appointments : []).filter((a) => a.date === targetDate && a.timeSlot === targetTime && a.status !== "Cancelled");
-    if (targetApts.length > 0) {
-      toast({ title: "🔒 Cannot Reschedule", description: "Target slot is already booked.", variant: "destructive" });
-      setDragItem(null);
-      return;
-    }
-
     try {
       await api.rescheduleAppointment(dragItem.id, targetDate, targetTime);
       toast({ title: "📅 Rescheduled", description: `Appointment moved to ${targetTime} on ${targetDate}` });
@@ -260,14 +268,14 @@ export default function InteractiveCalendar({
         )}
         <div className="flex items-center gap-1 mb-0.5">
           <div className={`w-1.5 h-1.5 rounded-full ${color.dot} flex-shrink-0`} />
-          <p className={`font-semibold text-[10px] ${color.text} truncate leading-tight`}>{apt.patientName}</p>
+          <p className={`font-semibold text-xs ${color.text} truncate leading-tight`}>{apt.patientName}</p>
         </div>
-        <p className="text-[9px] text-muted-foreground truncate leading-tight">{apt.treatmentType}</p>
+        <p className="text-xs text-muted-foreground truncate leading-tight">{apt.treatmentType}</p>
         {apt.doctorName && view === "day" && (
-          <p className="text-[9px] text-muted-foreground truncate leading-tight">{apt.doctorName}</p>
+          <p className="text-xs text-muted-foreground truncate leading-tight">{apt.doctorName}</p>
         )}
         <div className="flex items-center gap-0.5 mt-0.5">
-          <div className={`inline-flex items-center gap-0.5 px-1 py-0 rounded text-[8px] font-medium ${status.bg} ${status.text}`}>
+          <div className={`inline-flex items-center gap-0.5 px-1 py-0 rounded text-xs font-medium ${status.bg} ${status.text}`}>
             <div className={`w-1 h-1 rounded-full ${status.dot}`} />
             {apt.status}
           </div>
@@ -289,7 +297,7 @@ export default function InteractiveCalendar({
                   <CheckCircle className="w-2.5 h-2.5" />
                 </button>
               )}
-              {apt.status !== "Completed" && apt.status !== "completed" && apt.status !== "cancelled" && (
+              {apt.status !== "Completed" && apt.status !== "completed" && apt.status !== "Cancelled" && (
                 <button
                   onClick={(e) => { e.stopPropagation(); updateAptStatus(apt.id, "Cancelled"); }}
                   className="p-0.5 rounded hover:bg-red-100 text-red-600" title="Cancel"
@@ -337,13 +345,13 @@ export default function InteractiveCalendar({
               {COLOR_LEGEND.map((item) => (
                 <div key={item.label} className="flex items-center gap-1.5">
                   <div className={`w-2.5 h-2.5 rounded-full ${item.color}`} />
-                  <span className="text-[10px] text-muted-foreground">{item.label}</span>
+                  <span className="text-xs text-muted-foreground">{item.label}</span>
                 </div>
               ))}
             </div>
             {canBook && (
               <Button
-                onClick={() => { setSelectedSlot(null); setShowModal(true); }}
+                onClick={() => { setSelectedSlot({ date: todayIST(), time: "" }); setShowModal(true); }}
                 className="rounded-xl bg-gradient-to-r from-primary to-secondary text-primary-foreground border-0 h-9 text-sm shadow-sm"
               >
                 <Plus className="w-4 h-4 mr-1" /> New Appointment
@@ -357,7 +365,7 @@ export default function InteractiveCalendar({
       {canDragDrop && (
         <div className="flex items-center gap-2 mb-3 px-1">
           <GripVertical className="w-3.5 h-3.5 text-muted-foreground" />
-          <span className="text-[11px] text-muted-foreground">Drag appointments to reschedule • Click empty slots to book</span>
+          <span className="text-xs text-muted-foreground">Drag appointments to reschedule • Click empty slots to book</span>
         </div>
       )}
 
@@ -366,10 +374,10 @@ export default function InteractiveCalendar({
         <div className={view === "day" ? "min-w-[400px]" : "min-w-[800px]"}>
           {/* Header row */}
           <div className={`grid ${gridCols} gap-1.5 mb-3`}>
-            <div className="text-[11px] font-medium text-muted-foreground py-2 text-center">Time</div>
+            <div className="text-xs font-medium text-muted-foreground py-2 text-center">Time</div>
             {viewDates.map((date, i) => (
               <div key={i} className={`text-center py-2 rounded-xl transition-colors ${isToday(date) ? "bg-primary/10" : ""}`}>
-                <p className="text-[10px] text-muted-foreground uppercase">{WEEK_DAYS[date.getDay()]}</p>
+                <p className="text-xs text-muted-foreground ">{WEEK_DAYS[date.getDay()]}</p>
                 <p className={`text-sm font-bold ${isToday(date) ? "text-primary" : "text-foreground"}`}>{date.getDate()}</p>
               </div>
             ))}
@@ -377,9 +385,9 @@ export default function InteractiveCalendar({
 
           {/* Time slots */}
           <div className="space-y-1">
-            {TIME_SLOTS.map((time) => (
+            {timeSlots.map((time) => (
               <div key={time} className={`grid ${gridCols} gap-1.5`}>
-                <div className="flex items-center justify-center text-[11px] text-muted-foreground font-medium">{time}</div>
+                <div className="flex items-center justify-center text-xs text-muted-foreground font-medium">{time}</div>
                 {viewDates.map((date, i) => {
                   const { mock, booked, isBooked } = getAptsForSlot(date, time);
                   const dateStr = formatDate(date);
@@ -393,7 +401,7 @@ export default function InteractiveCalendar({
                       onDragOver={(e) => handleDragOver(e, slotKey)}
                       onDragLeave={() => setDragOver(null)}
                       onDrop={(e) => handleDrop(e, dateStr, time)}
-                      className={`min-h-[56px] p-1.5 rounded-lg border transition-all text-[10px] ${
+                      className={`min-h-[56px] p-1.5 rounded-lg border transition-all text-xs ${
                         isDragTarget && !isBooked
                           ? "border-primary border-dashed bg-primary/10 scale-[1.02]"
                           : isBooked
@@ -429,35 +437,41 @@ export default function InteractiveCalendar({
                   </button>
                 </div>
                 <div className="space-y-4">
-                  {selectedSlot && (
-                    <div className="p-3 rounded-xl bg-primary/5 border border-primary/15 flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                        <Clock className="w-5 h-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">{selectedSlot.time}</p>
-                        <p className="text-xs text-muted-foreground">{selectedSlot.date}</p>
-                      </div>
-                    </div>
-                  )}
                   <div>
-                    <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Select Patient</Label>
+                    <Label className="text-xs font-semibold text-muted-foreground  ">Select Patient</Label>
                     <select value={selectedPatient} onChange={(e) => setSelectedPatient(e.target.value)}
                       className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                       <option value="">Choose a patient...</option>
-                      {(Array.isArray(patients) ? patients : []).map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
+                      {(Array.isArray(patients) ? patients : []).map((p: any) => <option key={p.id} value={p.id}>{p.name} ({p.id})</option>)}
                     </select>
                   </div>
                   <div>
-                    <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Select Doctor</Label>
+                    <Label className="text-xs font-semibold text-muted-foreground  ">Select Doctor</Label>
                     <select value={selectedDoctor} onChange={(e) => setSelectedDoctor(e.target.value)} disabled={!!doctorId}
                       className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60">
                       <option value="">Choose a doctor...</option>
                       {(Array.isArray(doctorsList) ? doctorsList : []).map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
                     </select>
                   </div>
+                  {selectedSlot && (
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="cal-date">Date</Label>
+                        <input id="cal-date" type="date" min={todayIST()} value={selectedSlot.date} onChange={(e) => setSelectedSlot({ ...selectedSlot, date: e.target.value })}
+                          className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-sm" />
+                      </div>
+                      <div>
+                        <Label htmlFor="cal-time">Time</Label>
+                        <select id="cal-time" value={freeTimes.includes(selectedSlot.time) ? selectedSlot.time : ""} onChange={(e) => setSelectedSlot({ ...selectedSlot, time: e.target.value })}
+                          className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-sm">
+                          <option value="">{selectedDoctor ? "Choose a time..." : "Choose a doctor first"}</option>
+                          {freeTimes.map((t) => <option key={t} value={t}>{t}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                  )}
                   <div>
-                    <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Appointment Type</Label>
+                    <Label className="text-xs font-semibold text-muted-foreground  ">Appointment Type</Label>
                     <select value={appointmentType} onChange={(e) => setAppointmentType(e.target.value)}
                       className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                       <option value="">Select type...</option>
@@ -473,7 +487,7 @@ export default function InteractiveCalendar({
                 </div>
                 <div className="flex gap-3 mt-6">
                   <Button variant="outline" onClick={() => setShowModal(false)} className="flex-1 rounded-xl h-10">Cancel</Button>
-                  <Button onClick={handleBook} disabled={!selectedPatient || !selectedDoctor || !appointmentType}
+                  <Button onClick={handleBook} disabled={!selectedPatient || !selectedDoctor || !appointmentType || !selectedSlot || !freeTimes.includes(selectedSlot.time)}
                     className="flex-1 rounded-xl bg-gradient-to-r from-primary to-secondary text-primary-foreground border-0 h-10 shadow-sm">
                     Book Appointment
                   </Button>

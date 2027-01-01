@@ -99,7 +99,7 @@ export function NotificationBell() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0 }}
-              className="absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center px-1 shadow-sm"
+              className="absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] rounded-full bg-destructive text-destructive-foreground text-xs font-bold flex items-center justify-center px-1 shadow-sm"
             >
               {unreadCount}
             </motion.span>
@@ -120,7 +120,7 @@ export function NotificationBell() {
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-foreground text-sm">Notifications</h3>
                 {unreadCount > 0 && (
-                  <span className="bg-destructive/10 text-destructive text-[10px] font-bold px-2 py-0.5 rounded-full">{unreadCount} new</span>
+                  <span className="bg-destructive/10 text-destructive text-xs font-bold px-2 py-0.5 rounded-full">{unreadCount} new</span>
                 )}
               </div>
               <div className="flex items-center gap-1">
@@ -182,8 +182,8 @@ export function NotificationBell() {
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.message}</p>
                         <div className="flex items-center gap-2 mt-1.5">
-                          <span className="text-[10px] font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">{n.fromUser}</span>
-                          <span className="text-[10px] text-muted-foreground">{timeAgo(n.createdAt)}</span>
+                          <span className="text-xs font-medium text-muted-foreground bg-muted px-1.5 py-0.5 rounded">{n.fromUser}</span>
+                          <span className="text-xs text-muted-foreground">{timeAgo(n.createdAt)}</span>
                         </div>
                       </div>
                     </motion.div>

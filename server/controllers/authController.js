@@ -1,84 +1,93 @@
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
+const { sign } = require('../middleware/auth');
+const { HttpError, handle, clean, phoneKey } = require('../utils/http');
+const { createPatient, findByContact } = require('../services/patientService');
+const { DEMO_USERNAMES, demoPassword } = require('../config/demoAccounts');
 
-/**
- * Enhanced login using centralized user_credentials table
- */
-const login = async (req, res) => {
-  const { email, password, role } = req.body;
+const ROLES = ['admin', 'doctor', 'staff', 'pharmacist', 'patient'];
+const PROFILE_SQL = {
+  admin: 'SELECT id, name, email FROM admins WHERE id = ?',
+  doctor: 'SELECT id, name, specialization, email FROM doctors WHERE id = ?',
+  staff: 'SELECT id, name, role, email FROM receptionists WHERE id = ?',
+  pharmacist: 'SELECT id, name, email FROM pharmacists WHERE id = ?',
+  patient: 'SELECT id, name, email, phone FROM patients WHERE id = ?',
+};
+// Compared against when the username is unknown, so both cases take the same time.
+const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 10);
 
-  if (!email || !password || !role) {
-    console.warn('auth.warn: Missing login fields:', { hasEmail: !!email, hasPassword: !!password, hasRole: !!role });
-    return res.status(400).json({ success: false, message: 'Email, password, and role are required' });
-  }
-
-  try {
-    // Standardize role for lookup
-    const lookupRole = role.toLowerCase() === 'staff' ? 'staff' : role.toLowerCase();
-
-    // Use the centralized user_credentials table
-    const [rows] = await pool.query(
-      'SELECT * FROM user_credentials WHERE username = ? AND role = ? LIMIT 1',
-      [email, lookupRole]
-    );
-
-    if (rows.length === 0) {
-      console.warn('auth.warn: User not found in credentials table:', { email, lookupRole });
-      
-      // Secondary check: does the email exist for ANY role?
-      const [allRoles] = await pool.query('SELECT role FROM user_credentials WHERE username = ?', [email]);
-      const rolesFound = allRoles.map(r => r.role).join(', ');
-      
-      const errorMessage = allRoles.length > 0 
-        ? `User found but not as '${lookupRole}'. Roles found for this email: ${rolesFound}`
-        : `User not found: ${email}`;
-        
-      return res.status(400).json({ success: false, message: errorMessage });
-    }
-
-    const cred = rows[0];
-    
-    // Compare password
-    const isMatch = await bcrypt.compare(password, cred.password);
-    if (!isMatch) {
-      return res.status(400).json({ success: false, message: 'Invalid credentials' });
-    }
-
-    // Fetch user profile based on role
-    let profile = { id: cred.userId, name: cred.username, email: cred.username };
-    
-    if (lookupRole === 'admin') {
-      const [p] = await pool.query('SELECT * FROM admins WHERE id = ?', [cred.userId]);
-      if (p.length > 0) profile = p[0];
-    } else if (lookupRole === 'doctor') {
-      const [p] = await pool.query('SELECT * FROM doctors WHERE id = ?', [cred.userId]);
-      if (p.length > 0) profile = p[0];
-    } else if (lookupRole === 'staff') {
-      const [p] = await pool.query('SELECT * FROM receptionists WHERE id = ?', [cred.userId]);
-      if (p.length > 0) profile = p[0];
-    } else if (lookupRole === 'pharmacist') {
-      const [p] = await pool.query('SELECT * FROM pharmacists WHERE id = ?', [cred.userId]);
-      if (p.length > 0) profile = p[0];
-    }
-
-    const token = jwt.sign(
-      { id: cred.userId, role: cred.role, username: cred.username },
-      process.env.JWT_SECRET || 'secret',
-      { expiresIn: '24h' }
-    );
-
-    const roleKey = role === 'staff' ? 'staff' : role;
-    
-    return res.json({
-      success: true,
-      token,
-      [roleKey]: profile
-    });
-  } catch (error) {
-    console.error(`auth.error: ${role} login failed:`, error);
-    return res.status(500).json({ success: false, message: `Internal login error: ${error.message}` });
-  }
+const checkPassword = (password) => {
+  if (typeof password !== 'string' || password.length < 8) throw new HttpError(400, 'Password must be at least 8 characters');
+  if (password.length > 72) throw new HttpError(400, 'Password is too long');
 };
 
-module.exports = { login };
+const session = (cred, profile) => ({
+  success: true,
+  token: sign({ cid: cred.id, v: cred.tokenVersion, name: profile.name }, '12h'),
+  role: cred.role,
+  [cred.role]: profile,
+});
+
+const login = handle(async (req, res) => {
+  const username = clean(req.body?.email);
+  const { password } = req.body || {};
+  const role = String(req.body?.role || '').toLowerCase();
+  if (!username || typeof password !== 'string' || !password || !ROLES.includes(role)) {
+    throw new HttpError(400, 'Enter your email and password');
+  }
+  const [rows] = await pool.query('SELECT * FROM user_credentials WHERE username = ? AND role = ? LIMIT 1', [username, role]);
+  const ok = await bcrypt.compare(password, rows[0]?.password || DUMMY_HASH);
+  if (!rows.length || !ok) throw new HttpError(401, 'Wrong email or password');
+  const [profiles] = await pool.query(PROFILE_SQL[role], [rows[0].userId]);
+  if (!profiles.length) throw new HttpError(401, 'Wrong email or password');
+  res.json(session(rows[0], profiles[0]));
+});
+
+const registerPatientAccount = handle(async (req, res) => {
+  const name = clean(req.body?.name, 120);
+  const email = clean(req.body?.email);
+  const phone = clean(req.body?.phone, 30);
+  if (!name || name.length < 2) throw new HttpError(400, 'Enter your full name');
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address');
+  if (phoneKey(phone).length !== 10) throw new HttpError(400, 'Enter a valid 10-digit phone number');
+  checkPassword(req.body?.password);
+
+  const [used] = await pool.query('SELECT 1 FROM user_credentials WHERE username = ?', [email]);
+  // An existing record holds medical details, so knowing its phone number must not be enough to open it.
+  if (used.length || await findByContact(phone, email)) {
+    throw new HttpError(409, 'We already have a record with this phone or email. Log in, or ask reception to set up your login.');
+  }
+  const id = await createPatient({ name, email, phone });
+  const [result] = await pool.query(
+    "INSERT INTO user_credentials (userId, username, password, role) VALUES (?, ?, ?, 'patient')",
+    [id, email, await bcrypt.hash(req.body.password, 10)]
+  );
+  res.status(201).json(session({ id: result.insertId, tokenVersion: 1, role: 'patient' }, { id, name, email, phone }));
+});
+
+const changePassword = handle(async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  checkPassword(newPassword);
+  const [[cred]] = await pool.query('SELECT * FROM user_credentials WHERE id = ?', [req.user.credentialId]);
+  if (cred.isDemo) throw new HttpError(400, 'The demo password is set on the server and cannot be changed here');
+  if (!await bcrypt.compare(String(currentPassword || ''), cred.password)) throw new HttpError(400, 'Current password is wrong');
+  await pool.query('UPDATE user_credentials SET password = ?, tokenVersion = tokenVersion + 1 WHERE id = ?',
+    [await bcrypt.hash(newPassword, 10), cred.id]);
+  res.json({
+    success: true, message: 'Password changed',
+    token: sign({ cid: cred.id, v: cred.tokenVersion + 1, name: req.user.name }, '12h'),
+  });
+});
+
+// A long-lived pass for the waiting-room screen. It can only read the public queue board.
+const createTvToken = handle(async (req, res) => {
+  const [[cred]] = await pool.query('SELECT id, tokenVersion FROM user_credentials WHERE id = ?', [req.user.credentialId]);
+  res.json({ success: true, token: sign({ cid: cred.id, v: cred.tokenVersion, name: 'TV', display: true }, '180d') });
+});
+
+const demoUsername = (req, res) => {
+  const username = demoPassword() ? DEMO_USERNAMES[req.params.role] : null;
+  res.json({ success: true, username: username || null });
+};
+
+module.exports = { ROLES, checkPassword, login, registerPatientAccount, changePassword, createTvToken, demoUsername };

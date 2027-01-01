@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { motion } from "framer-motion";
 import * as React from "react";
 import { ReactNode } from "react";
@@ -46,7 +47,7 @@ export function StaggerGrid({ children, className }: StaggerGridProps) {
   );
 }
 
-export function StaggerItem({ children, className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+export function StaggerItem({ children, className, ...props }: ComponentProps<typeof motion.div>) {
   return (
     <motion.div variants={staggerItemVariants} className={className} {...props}>
       {children}

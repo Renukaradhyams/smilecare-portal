@@ -3,11 +3,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, UserPlus, Clock, Users,
-  LogOut, Menu, X, ChevronRight, Search, Power,
+  LogOut, Menu, X, ChevronRight, Search, Power, Receipt, Mail
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { clearSession, getProfile } from "@/lib/session";
 import { SEOHead } from "@/components/SEOHead";
 
 interface StaffLayoutProps {
@@ -21,7 +22,9 @@ const sidebarLinks = [
   { label: "Patients", href: "/staff/patients", icon: Users },
   { label: "Add Patient", href: "/staff/add-patient", icon: UserPlus },
   { label: "Appointments", href: "/staff/appointments", icon: CalendarDays },
-  { label: "Visit Status", href: "/staff/status", icon: Clock },
+  { label: "Billing", href: "/staff/billing", icon: Receipt },
+  { label: "Website Messages", href: "/staff/messages", icon: Mail },
+  { label: "Queue", href: "/staff/status", icon: Clock },
 ];
 
 export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
@@ -29,11 +32,10 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const auth = JSON.parse(localStorage.getItem("staffAuth") || '{"name":"Meera K.","staffId":"s1"}');
+  const auth = getProfile("staff") || {};
 
   const handleLogout = () => {
-    localStorage.removeItem("staffAuth");
-    localStorage.removeItem("staffAuthToken");
+    clearSession("staff");
     navigate("/staff/login");
   };
 
@@ -56,15 +58,15 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
 
   return (
     <div className="min-h-screen bg-dashboard-gradient flex">
-      <SEOHead title={`${title} — Staff`} description="Staff portal - DentalCare Pro" />
+      <SEOHead title={`${title} — Staff`} description="Staff portal - SmileCare" />
 
       <aside className="hidden lg:flex w-[280px] flex-col bg-card border-r min-h-screen sticky top-0 z-40">
         <div className="p-6 border-b">
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-xl shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">🦷</div>
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-xl shadow-lg shadow-primary/20 transition-transform group-hover:scale-105">🦷</div>
             <div className="overflow-hidden">
-              <span className="font-black text-foreground text-sm tracking-tighter block truncate uppercase">SmileCare Portal</span>
-              <p className="text-[10px] font-black uppercase tracking-widest text-primary opacity-60">Admin Desk</p>
+              <span className="font-bold text-foreground text-sm  block truncate ">SmileCare Portal</span>
+              <p className="text-xs font-bold   text-primary opacity-60">Reception</p>
             </div>
           </Link>
         </div>
@@ -99,10 +101,10 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
             >
               <div className="p-6 border-b flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-xl shadow-lg shadow-primary/20">🦷</div>
+                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-xl shadow-lg shadow-primary/20">🦷</div>
                   <div>
-                    <span className="font-black text-foreground text-sm tracking-tighter block uppercase">SmileCare</span>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-primary leading-tight">Mobile Desk</p>
+                    <span className="font-bold text-foreground text-sm  block ">SmileCare</span>
+                    <p className="text-xs font-bold   text-primary leading-tight">Reception</p>
                   </div>
                 </div>
                 <button onClick={() => setSidebarOpen(false)} className="p-2 rounded-xl hover:bg-muted transition-colors"><X className="h-5 w-5" /></button>
@@ -129,18 +131,18 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
           <div className="flex-1 max-w-sm">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input placeholder="Search records..." className="pl-10 rounded-xl bg-muted/30 border-0 h-10 text-sm focus-visible:ring-primary/20" />
+              <Input aria-label="Search" placeholder="Search patients..." onKeyDown={(e) => { if (e.key === "Enter") navigate(`/staff/patients?q=${encodeURIComponent(e.currentTarget.value.trim())}`); }} className="pl-10 rounded-xl bg-muted/30 border-0 h-10 text-sm focus-visible:ring-primary/20" />
             </div>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
             <div className="flex items-center gap-3 pl-3 border-l ml-2">
               <div className="flex flex-col items-end hidden xs:flex">
-                <p className="text-sm font-bold text-foreground leading-tight">{auth.name || "Meera K."}</p>
-                <p className="text-[10px] font-black uppercase tracking-widest text-primary leading-tight mt-0.5">Receptionist</p>
+                <p className="text-sm font-bold text-foreground leading-tight">{auth.name || "Reception"}</p>
+                <p className="text-xs font-bold   text-primary leading-tight mt-0.5">Receptionist</p>
               </div>
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 border border-white/20">
-                {(auth.name || "M")[0]}
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-sm font-bold text-primary-foreground shadow-lg shadow-primary/20 border border-white/20">
+                {(auth.name || "R")[0]}
               </div>
             </div>
             <button
@@ -165,9 +167,9 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
               <div className="mb-8">
                 <div className="flex items-center gap-2 mb-1">
                    <div className="w-1 h-3 rounded-full bg-primary" />
-                   <p className="text-[10px] font-black uppercase tracking-widest text-primary opacity-80">Clinic Operations</p>
+                   <p className="text-xs font-bold   text-primary opacity-80">Reception</p>
                 </div>
-                <h1 className="text-2xl md:text-3xl font-black text-foreground tracking-tight">{title}</h1>
+                <h1 className="text-2xl md:text-3xl font-bold text-foreground ">{title}</h1>
                 {subtitle && <p className="text-sm text-muted-foreground mt-1 font-medium">{subtitle}</p>}
               </div>
               {children}

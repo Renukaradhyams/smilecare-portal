@@ -1,3 +1,4 @@
+import { clinic } from "@/lib/clinic";
 import { Helmet } from "react-helmet-async";
 
 interface SEOHeadProps {
@@ -63,8 +64,8 @@ export function SEOHead({
           name: "GowraVi Facio-Dental Clinic",
           image,
           url,
-          telephone: "+91-98765-43210",
-          email: "info@aradhyanextgenlabs.online",
+          telephone: clinic.phone,
+          email: clinic.email,
           address: {
             "@type": "PostalAddress",
             streetAddress: "2nd Main 3rd Cross Rd, MCC B Block, Kuvempu Nagar",

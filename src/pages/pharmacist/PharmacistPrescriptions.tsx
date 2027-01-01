@@ -20,9 +20,7 @@ export default function PharmacistPrescriptions() {
 
   const fetchPrescriptions = async () => {
     try {
-      const res = await api.getAllPrescriptions();
-      const list = Array.isArray(res?.data) ? res.data : [];
-      setPrescriptions(list);
+      setPrescriptions(await api.getAllPrescriptions());
     } catch (err) {
       console.error("Pharmacist: failed to fetch prescriptions:", err);
       setPrescriptions([]);
@@ -32,7 +30,6 @@ export default function PharmacistPrescriptions() {
   };
 
   useEffect(() => { 
-    if (!localStorage.getItem("pharmacistAuthToken")) navigate("/pharmacist/login");
     fetchPrescriptions();
   }, [navigate]);
 
@@ -120,8 +117,9 @@ export default function PharmacistPrescriptions() {
                 <div><p className="text-xs text-muted-foreground">Patient</p><p className="text-sm font-medium text-foreground">{viewRx.patientName}</p></div>
                 <div><p className="text-xs text-muted-foreground">Doctor</p><p className="text-sm font-medium text-foreground">{viewRx.doctorName}</p></div>
               </div>
+              {viewRx.diagnosis && <p className="text-sm"><span className="text-muted-foreground">Diagnosis:</span> {viewRx.diagnosis}</p>}
               <div className="space-y-2">
-                {viewRx.medicines && JSON.parse(viewRx.medicines).map((med: any, i: number) => (
+                {viewRx.medicines && viewRx.medicines.map((med: any, i: number) => (
                   <div key={i} className="flex items-center justify-between p-3 rounded-xl border">
                     <div>
                       <p className="text-sm font-medium text-foreground">{med.name}</p>

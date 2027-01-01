@@ -41,11 +41,6 @@ export default function DoctorDentalChart() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!localStorage.getItem("doctorAuthToken")) {
-      navigate("/doctor/login");
-      return;
-    }
-
     const fetchData = async () => {
       if (!patientId) return;
       try {
@@ -136,7 +131,7 @@ export default function DoctorDentalChart() {
             <path d="M20 48 C15 48 10 45 8 38 C6 31 6 22 10 15 C14 8 18 4 20 2 C22 4 26 8 30 15 C34 22 34 31 32 38 C30 45 25 48 20 48 Z" strokeWidth="2.5" />
           )}
         </svg>
-        <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[9px] font-black group-hover:text-primary transition-colors text-muted-foreground opacity-60 tracking-tighter">{tooth.id}</span>
+        <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs font-bold group-hover:text-primary transition-colors text-muted-foreground opacity-60 ">{tooth.id}</span>
       </motion.button>
     );
   };
@@ -161,7 +156,7 @@ export default function DoctorDentalChart() {
           {/* Dashboard Panel */}
           <div className="space-y-6">
             <GlassCard delay={0.1} className="p-6">
-               <h3 className="text-lg font-black text-foreground mb-4 uppercase tracking-tight flex items-center gap-2">
+               <h3 className="text-lg font-bold text-foreground mb-4   flex items-center gap-2">
                  <Activity className="w-5 h-5 text-primary" /> Visual Legend
                </h3>
                <div className="space-y-4">
@@ -175,14 +170,14 @@ export default function DoctorDentalChart() {
                         <div className={`w-5 h-5 rounded-full border-2 ${item.color} shadow-sm group-hover:scale-110 transition-transform`} />
                         <span className="text-xs font-bold text-muted-foreground group-hover:text-foreground transition-colors">{item.label}</span>
                       </div>
-                      <span className="text-xs font-black text-primary bg-primary/10 px-2 py-0.5 rounded-lg">{item.count}</span>
+                      <span className="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-lg">{item.count}</span>
                     </div>
                   ))}
                </div>
             </GlassCard>
 
             <GlassCard delay={0.2} className="bg-primary/5 border-primary/20">
-               <h4 className="text-xs font-black uppercase tracking-widest text-primary mb-3">Clinical Action</h4>
+               <h4 className="text-xs font-bold   text-primary mb-3">Clinical Action</h4>
                <p className="text-xs text-muted-foreground font-medium leading-relaxed mb-4">Click on any tooth to view history or record new treatment findings.</p>
                <Button onClick={() => navigate(-1)} variant="outline" className="w-full h-10 rounded-xl border-primary/20 text-xs font-bold gap-2">
                   <ChevronLeft className="w-4 h-4" /> Back to Dashboard
@@ -195,8 +190,8 @@ export default function DoctorDentalChart() {
              <div className="relative w-translate-y-8">
                 {/* Visual labels */}
                 <div className="absolute -left-12 top-0 bottom-0 flex flex-col justify-between py-12 pointer-events-none">
-                   <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/40 -rotate-90">Upper Maxilla</p>
-                   <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/40 -rotate-90">Mandible</p>
+                   <p className="text-xs font-bold   text-muted-foreground/40 -rotate-90">Upper Maxilla</p>
+                   <p className="text-xs font-bold   text-muted-foreground/40 -rotate-90">Mandible</p>
                 </div>
 
                 <div className="space-y-16">
@@ -212,7 +207,7 @@ export default function DoctorDentalChart() {
                   {/* Divider */}
                   <div className="relative py-4">
                      <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-dashed border-border" /></div>
-                     <div className="relative flex justify-center"><span className="bg-background px-4 text-[10px] font-black uppercase tracking-widest text-muted-foreground/40">Occlusal Plane</span></div>
+                     <div className="relative flex justify-center"><span className="bg-background px-4 text-xs font-bold   text-muted-foreground/40">Occlusal Plane</span></div>
                   </div>
 
                   {/* Lower Jaw */}
@@ -233,14 +228,14 @@ export default function DoctorDentalChart() {
         <Dialog open={showModal} onOpenChange={setShowModal}>
           <DialogContent className="rounded-3xl border-primary/20 shadow-2xl glass-card-strong max-w-md">
             <DialogHeader className="mb-6">
-               <Badge className="w-fit mb-2 bg-primary/20 text-primary border-0 font-black">TOOTH {selectedTooth?.id}</Badge>
-               <DialogTitle className="text-2xl font-black text-foreground tracking-tight">{selectedTooth?.name}</DialogTitle>
+               <Badge className="w-fit mb-2 bg-primary/20 text-primary border-0 font-bold">TOOTH {selectedTooth?.id}</Badge>
+               <DialogTitle className="text-2xl font-bold text-foreground ">{selectedTooth?.name}</DialogTitle>
             </DialogHeader>
             
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Current State</Label>
+                  <Label className="text-xs font-bold   text-muted-foreground">Current State</Label>
                   <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)}
                     className="w-full border border-border/60 rounded-xl px-3 py-2.5 text-sm bg-background/50 font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all">
                     <option value="normal">Healthy / Normal</option>
@@ -249,7 +244,7 @@ export default function DoctorDentalChart() {
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Last Procedure</Label>
+                  <Label className="text-xs font-bold   text-muted-foreground">Last Procedure</Label>
                   <select value={treatment} onChange={(e) => setTreatment(e.target.value)}
                     className="w-full border border-border/60 rounded-xl px-3 py-2.5 text-sm bg-background/50 font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all">
                     <option value="">None / Routine</option>
@@ -263,14 +258,14 @@ export default function DoctorDentalChart() {
               </div>
               
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Clinical Observations</Label>
+                <Label className="text-xs font-bold   text-muted-foreground">Clinical Observations</Label>
                 <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Enter detailed findings..." className="rounded-2xl border-border/60 bg-background/50 font-medium placeholder:font-normal" rows={4} />
               </div>
             </div>
 
             <DialogFooter className="mt-8 gap-3 sm:gap-0">
               <Button variant="ghost" onClick={() => setShowModal(false)} className="rounded-xl font-bold">Cancel</Button>
-              <Button disabled={isSaving} onClick={handleSave} className="bg-primary text-primary-foreground font-black uppercase tracking-widest rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl transition-all h-11 flex-1">
+              <Button disabled={isSaving} onClick={handleSave} className="bg-primary text-primary-foreground font-bold   rounded-xl shadow-lg shadow-primary/20 hover:shadow-xl transition-all h-11 flex-1">
                 {isSaving ? "Saving Clinical Site..." : <><Save className="w-4 h-4 mr-2" /> Sync Dental Chart</>}
               </Button>
             </DialogFooter>

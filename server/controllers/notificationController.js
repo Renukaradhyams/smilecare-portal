@@ -1,66 +1,47 @@
 const { pool } = require('../config/db');
 const notificationService = require('../services/notificationService');
+const { HttpError, handle, clean } = require('../utils/http');
 
-const getNotifications = async (req, res) => {
-  const { userId, role } = req.params;
-  try {
-    const [rows] = await pool.query(
-      `SELECT * FROM notifications 
-       WHERE (toUser = ? OR toUser = 'all') 
-       AND (targetRole = ? OR targetRole = 'all') 
-       ORDER BY createdAt DESC LIMIT 50`,
-      [userId, role]
-    );
-    return res.json({ success: true, data: rows });
-  } catch (error) {
-    console.error('notifications.get.error:', error);
-    return res.status(500).json({ success: false, message: 'Failed to fetch notifications' });
-  }
-};
+const userKey = (user) => `${user.role}:${user.id}`;
+const VISIBLE = "(n.toUser = ? OR n.toUser = 'all') AND (n.targetRole = ? OR n.targetRole = 'all')";
 
-const createNotification = async (req, res) => {
-  const result = await notificationService.create(req.body);
-  if (result.success) {
-    return res.json({ success: true, message: 'Notification created' });
-  } else {
-    return res.status(500).json({ success: false, message: 'Failed to create notification' });
-  }
-};
+// Read and cleared marks are per person, so one admin reading a notice does not hide it from the others.
+const getNotifications = handle(async (req, res) => {
+  const [rows] = await pool.query(
+    `SELECT n.id, n.type, n.title, n.message, n.fromUser, n.toUser, n.targetRole, n.priority, n.createdAt, (r.notificationId IS NOT NULL) AS isRead
+     FROM notifications n LEFT JOIN notification_reads r ON r.notificationId = n.id AND r.userKey = ?
+     WHERE ${VISIBLE} AND COALESCE(r.cleared, 0) = 0 ORDER BY n.createdAt DESC, n.id DESC LIMIT 50`,
+    [userKey(req.user), req.user.id, req.user.role]
+  );
+  res.json({ success: true, data: rows.map((n) => ({ ...n, isRead: !!n.isRead })) });
+});
 
-const markAsRead = async (req, res) => {
-  const { id } = req.params;
-  try {
-    await pool.query('UPDATE notifications SET isRead = 1 WHERE id = ?', [id]);
-    return res.json({ success: true, message: 'Notification marked as read' });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: 'Failed to update notification' });
-  }
-};
+const markAsRead = handle(async (req, res) => {
+  await pool.query(`INSERT IGNORE INTO notification_reads (notificationId, userKey) SELECT n.id, ? FROM notifications n WHERE n.id = ? AND ${VISIBLE}`,
+    [userKey(req.user), req.params.id, req.user.id, req.user.role]);
+  res.json({ success: true });
+});
+const markAll = (cleared) => handle(async (req, res) => {
+  await pool.query(
+    `INSERT INTO notification_reads (notificationId, userKey, cleared) SELECT n.id, ?, ? FROM notifications n WHERE ${VISIBLE}
+     ON DUPLICATE KEY UPDATE cleared = GREATEST(cleared, VALUES(cleared))`,
+    [userKey(req.user), cleared, req.user.id, req.user.role]
+  );
+  res.json({ success: true });
+});
 
-const deleteNotification = async (req, res) => {
-  const { id } = req.params;
-  try {
-    await pool.query('DELETE FROM notifications WHERE id = ?', [id]);
-    return res.json({ success: true, message: 'Notification deleted' });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: 'Failed to delete notification' });
-  }
-};
+const sendMessage = handle(async (req, res) => {
+  const b = req.body || {};
+  const message = clean(b.message, 1000);
+  if (!message) throw new HttpError(400, 'Type a message');
+  if (!['doctor', 'admin', 'staff', 'pharmacist'].includes(b.targetRole)) throw new HttpError(400, 'Choose who to send it to');
+  const priority = ['normal', 'urgent', 'emergency'].includes(b.priority) ? b.priority : 'normal';
+  const result = await notificationService.create({
+    type: { normal: 'info', urgent: 'warning', emergency: 'error' }[priority], priority, message, targetRole: b.targetRole,
+    title: `Message from ${req.user.name}`, toUser: clean(b.toUser, 50) || 'all', fromUser: req.user.name,
+  });
+  if (!result.success) throw new Error(result.error);
+  res.status(201).json({ success: true, message: 'Sent' });
+});
 
-const markAllRead = async (req, res) => {
-  const { userId, role } = req.params;
-  const result = await notificationService.markAllAsRead(userId, role);
-  if (result.success) {
-    return res.json({ success: true, message: 'All notifications marked as read' });
-  } else {
-    return res.status(500).json({ success: false, message: 'Failed to mark notifications as read' });
-  }
-};
-
-module.exports = {
-  getNotifications,
-  createNotification,
-  markAsRead,
-  markAllRead,
-  deleteNotification
-};
+module.exports = { getNotifications, markAsRead, markAllRead: markAll(0), clearAll: markAll(1), sendMessage };

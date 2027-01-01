@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
+import { to24h } from "@/lib/slots";
 
 export default function AdminDoctors() {
   const navigate = useNavigate();
@@ -18,13 +19,13 @@ export default function AdminDoctors() {
   const [showModal, setShowModal] = useState(false);
   const [editDoc, setEditDoc] = useState<any | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: "", specialization: "", qualification: "", experience: "", avatar: "👨‍⚕️" });
+  const [form, setForm] = useState({ name: "", specialization: "", qualification: "", experience: "", start: "16:30", end: "21:00", slotDuration: "30" });
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchDoctors = async () => {
     setIsLoading(true);
     try {
-      const data = await api.getDoctors();
+      const data = await api.getAdminDoctors();
       setDoctors(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Failed to fetch doctors:", err);
@@ -34,21 +35,21 @@ export default function AdminDoctors() {
   };
 
   useEffect(() => { 
-    if (!localStorage.getItem("adminAuthToken")) navigate("/admin/login");
     fetchDoctors();
   }, [navigate]);
 
-  const openAdd = () => { setEditDoc(null); setForm({ name: "", specialization: "", qualification: "", experience: "", avatar: "👨‍⚕️" }); setShowModal(true); };
-  const openEdit = (doc: any) => { setEditDoc(doc); setForm({ name: doc.name, specialization: doc.specialization, qualification: doc.qualification, experience: doc.experience, avatar: doc.avatar }); setShowModal(true); };
+  const openAdd = () => { setEditDoc(null); setForm({ name: "", specialization: "", qualification: "", experience: "", start: "16:30", end: "21:00", slotDuration: "30" }); setShowModal(true); };
+  const openEdit = (doc: any) => { setEditDoc(doc); setForm({ name: doc.name, specialization: doc.specialization, qualification: doc.qualification, experience: doc.experience, start: to24h(doc.workingHoursStart), end: to24h(doc.workingHoursEnd), slotDuration: String(doc.slotDuration || 30) }); setShowModal(true); };
 
   const handleSave = async () => {
     if (!form.name || !form.specialization) { toast({ title: "Error", description: "Fill required fields", variant: "destructive" }); return; }
+    const data = { ...form, workingHoursStart: form.start, workingHoursEnd: form.end };
     try {
       if (editDoc) {
-        await api.updateDoctor(editDoc.id, form);
+        await api.updateDoctor(editDoc.id, data);
         toast({ title: "Updated", description: `${form.name} profile updated` });
       } else {
-        await api.addDoctor(form);
+        await api.addDoctor(data);
         toast({ title: "Doctor Added", description: `${form.name} added successfully` });
       }
       fetchDoctors();
@@ -74,7 +75,7 @@ export default function AdminDoctors() {
   return (
     <AdminLayout title="Doctor Management" subtitle="Add, edit, and manage doctor profiles">
       <div className="flex justify-end mb-6">
-        <Button onClick={openAdd} className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+        <Button onClick={openAdd} className="rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
           <Plus className="h-4 w-4 mr-1" /> Add Doctor
         </Button>
       </div>
@@ -88,7 +89,7 @@ export default function AdminDoctors() {
               <motion.div key={doctor.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}
                 className="bg-card rounded-2xl border p-6 hover:shadow-md transition-shadow">
                 <div className="flex items-start gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-3xl">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-3xl">
                     {doctor.avatar || "👨‍⚕️"}
                   </div>
                   <div className="flex-1">
@@ -104,7 +105,7 @@ export default function AdminDoctors() {
                       </div>
                     </div>
                     <div className="flex items-center gap-4 mt-4 text-muted-foreground text-xs italic">
-                      Profile synchronized with clinic database
+                      {doctor.workingHoursStart} - {doctor.workingHoursEnd}
                     </div>
                   </div>
                 </div>
@@ -127,10 +128,15 @@ export default function AdminDoctors() {
             <div><Label>Specialization</Label><Input value={form.specialization} onChange={(e) => setForm({ ...form, specialization: e.target.value })} className="mt-1 rounded-xl" placeholder="e.g., Orthodontist" /></div>
             <div><Label>Qualification</Label><Input value={form.qualification} onChange={(e) => setForm({ ...form, qualification: e.target.value })} className="mt-1 rounded-xl" placeholder="e.g., BDS, MDS" /></div>
             <div><Label>Experience</Label><Input value={form.experience} onChange={(e) => setForm({ ...form, experience: e.target.value })} className="mt-1 rounded-xl" placeholder="e.g., 10+ Years" /></div>
+            <div className="grid grid-cols-3 gap-3">
+              <div><Label htmlFor="ds">Starts at</Label><Input id="ds" type="time" value={form.start} onChange={(e) => setForm({ ...form, start: e.target.value })} className="mt-1 rounded-xl" /></div>
+              <div><Label htmlFor="de">Ends at</Label><Input id="de" type="time" value={form.end} onChange={(e) => setForm({ ...form, end: e.target.value })} className="mt-1 rounded-xl" /></div>
+              <div><Label htmlFor="dm">Visit (min)</Label><Input id="dm" type="number" min="5" max="240" value={form.slotDuration} onChange={(e) => setForm({ ...form, slotDuration: e.target.value })} className="mt-1 rounded-xl" /></div>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowModal(false)} className="rounded-xl">Cancel</Button>
-            <Button onClick={handleSave} className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+            <Button onClick={handleSave} className="rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
               <Save className="w-4 h-4 mr-1" /> {editDoc ? "Update" : "Add"} Doctor
             </Button>
           </DialogFooter>

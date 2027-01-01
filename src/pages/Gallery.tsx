@@ -41,7 +41,7 @@ export default function Gallery() {
     <Layout>
       <SEOHead 
         title="Gallery"
-        description="Take a virtual tour of Gouravi Dental Clinic."
+        description="Take a virtual tour of GowraVi Facio-Dental Clinic."
       />
 
       {/* Hero - 3D */}
@@ -91,7 +91,7 @@ export default function Gallery() {
                 className={cn(
                   "px-6 py-2.5 rounded-xl text-sm font-medium transition-all duration-300",
                   activeCategory === category
-                    ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg glow-primary-sm"
+                    ? "bg-gradient-to-r from-primary to-secondary text-primary-foreground shadow-lg glow-primary-sm"
                     : "glass-card-strong text-foreground hover:shadow-md"
                 )}
               >
@@ -122,7 +122,7 @@ export default function Gallery() {
             className="mt-8"
           >
             <a href="/appointment">
-              <button className="px-8 py-4 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-xl font-medium hover:shadow-3d transition-all duration-300 btn-shine btn-glow">
+              <button className="px-8 py-4 bg-gradient-to-r from-primary to-secondary text-primary-foreground rounded-xl font-medium hover:shadow-3d transition-all duration-300 btn-shine btn-glow">
                 Schedule a Visit
               </button>
             </a>

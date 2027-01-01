@@ -49,7 +49,7 @@ export function DoctorCard({
         <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         
         <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between">
-          <span className="inline-block px-3.5 py-1.5 bg-gradient-to-r from-primary to-accent text-primary-foreground text-xs font-semibold rounded-full shadow-lg">
+          <span className="inline-block px-3.5 py-1.5 bg-gradient-to-r from-primary to-secondary text-primary-foreground text-xs font-semibold rounded-full shadow-lg">
             {specialization}
           </span>
           {onViewProfile && (

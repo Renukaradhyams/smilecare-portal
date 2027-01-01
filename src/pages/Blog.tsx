@@ -118,8 +118,8 @@ export default function Blog() {
   return (
     <Layout>
       <SEOHead 
-        title="Gouravi Insights & Dental Tips"
-        description="Expert dental tips, treatment guides, and oral health advice from the Gouravi team."
+        title="GowraVi Insights & Dental Tips"
+        description="Expert dental tips, treatment guides, and oral health advice from the GowraVi team."
       />
 
       {/* Hero - 3D */}
@@ -145,7 +145,7 @@ export default function Blog() {
               <BookOpen className="inline h-4 w-4 mr-1 -mt-0.5" /> Knowledge Hub
             </span>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
-              Gouravi <span className="gradient-text">Insights</span> & Dental Tips
+              GowraVi <span className="gradient-text">Insights</span> & Dental Tips
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
               Stay informed with expert dental tips, treatment guides, and oral health 
@@ -168,7 +168,7 @@ export default function Blog() {
                 className={cn(
                   "px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-300",
                   activeCategory === category
-                    ? "bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg"
+                    ? "bg-gradient-to-r from-primary to-secondary text-primary-foreground shadow-lg"
                     : "glass-card-strong text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -203,7 +203,7 @@ export default function Blog() {
                     transition={{ duration: 0.5 }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-foreground/20 to-transparent" />
-                  <span className="absolute top-4 left-4 px-4 py-1.5 bg-gradient-to-r from-primary to-accent text-primary-foreground text-xs font-semibold rounded-full shadow-lg">
+                  <span className="absolute top-4 left-4 px-4 py-1.5 bg-gradient-to-r from-primary to-secondary text-primary-foreground text-xs font-semibold rounded-full shadow-lg">
                     Featured
                   </span>
                 </div>
@@ -317,7 +317,7 @@ export default function Blog() {
             initial={{ opacity: 0, y: 40 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="relative bg-gradient-to-r from-primary via-primary to-accent rounded-3xl overflow-hidden p-8 md:p-12 shadow-3d"
+            className="relative bg-gradient-to-r from-primary via-primary to-secondary rounded-3xl overflow-hidden p-8 md:p-12 shadow-3d"
           >
             <div className="absolute top-10 right-10 w-32 h-32 rounded-full bg-primary-foreground/10 blur-[40px] animate-blob" />
             <div className="relative z-10 max-w-2xl mx-auto text-center">

@@ -1,63 +1,52 @@
 # SmileCare Portal
 
-## Deployment entry/root files
+Clinic website and portals for admin, reception, doctors, pharmacy and patients, with a waiting-room TV display.
+React + Vite in `src/`, Express + MySQL in `server/`, both served by `server.js`.
 
-For Hostinger deployment, use these as the main entry points:
+## A visit, start to finish
 
-- Frontend app root: `index.html` (Vite build output generated to `dist/`).
-- Frontend runtime entry: `src/main.tsx`.
-- Frontend route/app entry: `src/App.tsx`.
-- Backend runtime entry: `server/index.js`.
-- Backend DB/bootstrap entry: `server/db.js`.
-- Deployment configuration guide: `HOSTINGER_DEPLOYMENT.md`.
-- Environment templates:
-  - Frontend: `.env.example`
-  - Backend: `server/.env.example`
+1. A patient books on the website, or reception books for them.
+2. Reception presses **Arrived** on the Queue page. The patient gets a token number.
+3. Reception or the doctor presses **Call**. The TV shows the token and reads it out.
+4. The doctor starts the visit, writes the diagnosis and prescription, and completes it.
+5. Pharmacy dispenses. Stock goes down and a bill is created.
+6. Reception takes the payment on the Billing page.
 
-## Features included in this project
+## Logins
 
-### Public website
-- Home, About, Services, Doctors, Appointment, Contact, Gallery, Testimonials, FAQ, Blog pages.
-- Appointment booking flow with doctor/date/time-slot selection.
-- Appointment tracking endpoint support.
+Passwords are stored hashed and are never shown or committed. Set `DEMO_PASSWORD` on the server to get one demo login per role:
 
-### Multi-role portals
-- **Admin portal**: login, dashboard stats, appointments management, patient list/profile, doctor management, reports, settings.
-- **Doctor portal**: login, dashboard, schedule view, patient list, treatment notes, dental chart, patient timeline.
-- **Staff portal**: login, dashboard, appointment scheduler, visit status, patient list/add patient.
-- **Patient portal**: login and dashboard.
-- **Pharmacist portal**: login, dashboard, medicines, prescriptions, stock.
+| Portal | Email |
+|---|---|
+| Admin | `admin@demo.smilecare` |
+| Doctor | `doctor@demo.smilecare` |
+| Reception | `reception@demo.smilecare` |
+| Pharmacy | `pharmacy@demo.smilecare` |
+| Patient | `patient@demo.smilecare` |
 
-### Backend (Express + SQLite)
-- JWT-based admin authentication.
-- CRUD for patients, appointments, medical history, dental chart.
-- Available-slot lookup and booking conflict check.
-- Automated reminder email cron job.
-- Nodemailer SMTP integration (Hostinger SMTP ready).
-- CORS allow-list via `CORS_ORIGIN` environment variable.
+Anyone with the demo password can see everything in the database, so use demo logins only with sample data.
+For a real clinic: create real logins in Admin > Staff Logins, then delete `DEMO_PASSWORD` and restart.
 
-### UI/UX and platform
-- React + TypeScript + Vite + Tailwind + shadcn/ui.
-- Route/page transitions and route progress bar.
-- Toast notifications.
-- Theme toggle support.
+## Waiting-room TV
 
-## Local development
+On the TV's browser, log in once as reception, open Queue > **Open TV display**, then press **Tap to turn on voice** and **Full screen**.
+The TV keeps its own view-only pass for 180 days. Changing that reception login's password disconnects it.
+
+## Run locally
+
+Needs Node 22+ and MySQL or MariaDB. Copy `.env.example` to `.env` and fill it in.
 
 ```bash
-# Frontend
 npm install
-npm run dev
-
-# Backend (new terminal)
-cd server
-npm install
-npm start
+npm run build && npm start    # website and API on http://localhost:3000
+npm run dev                   # live-reloading website on :8080, using the API on :3000
 ```
 
-## Production deployment (Hostinger)
+## Tests
 
-Follow the complete step-by-step guide here:
+```bash
+npm run lint && npx tsc --noEmit -p tsconfig.app.json
+TEST_API=1 npm run test:api   # needs DEMO_PASSWORD and a throwaway database: it writes test records
+```
 
-- `HOSTINGER_DEPLOYMENT.md`
-- `HOSTINGER_BUILD_SETTINGS.md` (exact GitHub import build settings to use in Hostinger panel)
+Deployment: see [HOSTINGER_DEPLOYMENT.md](HOSTINGER_DEPLOYMENT.md).

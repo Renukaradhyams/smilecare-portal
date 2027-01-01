@@ -108,14 +108,14 @@ export default function NotificationsPage({ layout: Layout }: { layout: any }) {
                                <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between gap-4 mb-1">
                                      <h4 className="font-bold text-foreground group-hover:text-primary transition-colors truncate">{n.title}</h4>
-                                     <span className="text-[10px] font-medium text-muted-foreground tabular-nums whitespace-nowrap">{timeAgo(n.createdAt)}</span>
+                                     <span className="text-xs font-medium text-muted-foreground tabular-nums whitespace-nowrap">{timeAgo(n.createdAt)}</span>
                                   </div>
                                   <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-3">{n.message}</p>
                                   <div className="flex items-center gap-3">
-                                     <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg bg-muted text-muted-foreground/80">From: {n.fromUser}</span>
+                                     <span className="text-xs font-bold   px-2 py-0.5 rounded-lg bg-muted text-muted-foreground/80">From: {n.fromUser}</span>
                                      {n.priority !== "normal" && (
                                         <span className={cn(
-                                          "text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-lg",
+                                          "text-xs font-bold   px-2 py-0.5 rounded-lg",
                                           n.priority === "urgent" ? "bg-amber-500/10 text-amber-600" : "bg-rose-500/10 text-rose-600"
                                         )}>
                                           {n.priority}

@@ -22,11 +22,20 @@ const indexPath = path.join(distPath, 'index.html');
 // Force Trust Proxy for Hostinger/LiteSpeed compatibility
 app.set('trust proxy', 1);
 
-const corsOrigin = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
-  : '*';
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+  });
+  next();
+});
 
-app.use(cors({ origin: corsOrigin, credentials: true }));
+// The site and its API share one address, so other sites get no access unless CORS_ORIGIN lists them.
+const corsOrigin = (process.env.CORS_ORIGIN || '').split(',').map((o) => o.trim()).filter((o) => o && o !== '*');
+app.use(cors({ origin: corsOrigin.length ? corsOrigin : false }));
+app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -40,27 +49,13 @@ app.use((req, res, next) => {
 
 app.use('/api', apiRouter);
 
-// Specific 404 handler for API routes to prevent falling through to the SPA catch-all
-app.use('/api/*path', (req, res) => {
-  console.warn(`[404] API Route Not Found: ${req.method} ${req.originalUrl}`);
-  res.status(404).json({
-    success: false,
-    message: `API route not found: ${req.method} ${req.originalUrl}`,
-    suggestion: 'Verify the endpoint path and method'
-  });
-});
-
 let dbStatus = 'initializing';
-let dbError = null;
 
 app.get('/health', (_req, res) => {
   res.json({ 
     status: 'ok', 
     service: 'smilecare-server',
-    port: PORT,
-    db: dbStatus,
-    dbError: dbError ? dbError.message : null,
-    env: process.env.NODE_ENV || 'production'
+    db: dbStatus
   });
 });
 
@@ -85,8 +80,9 @@ if (fs.existsSync(indexPath)) {
 }
 
 app.use((err, _req, res, _next) => {
+  if (err.status === 400 || err.status === 413) return res.status(err.status).json({ success: false, message: 'The request could not be read' });
   console.error('server.error:', err);
-  res.status(500).json({ success: false, message: 'Internal Server Error' });
+  return res.status(500).json({ success: false, message: 'Something went wrong. Please try again.' });
 });
 
 // Structural Logic: Start listening IMMEDIATELY to satisfy Hostinger proxy
@@ -99,7 +95,6 @@ app.listen(PORT, () => {
     if (!hasRequiredDbConfig) {
       console.error('db.warn:', dbConfigError.message);
       dbStatus = 'config_missing';
-      dbError = dbConfigError;
     } else {
       try {
         console.log('db.status: connecting to MySQL in background...');
@@ -113,7 +108,6 @@ app.listen(PORT, () => {
       } catch (error) {
         console.error('db.error: background startup failed:', error.message);
         dbStatus = 'failed';
-        dbError = error;
       }
     }
   };

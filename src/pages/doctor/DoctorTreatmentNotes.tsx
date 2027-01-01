@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Save, Plus, Trash2, Search, X, Receipt, Eye } from "lucide-react";
 import { DoctorLayout } from "@/components/doctor/DoctorLayout";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
+import { ageGender } from "@/lib/dates";
+import { clinic } from "@/lib/clinic";
+import { getProfile } from "@/lib/session";
 import { useToast } from "@/hooks/use-toast";
 
 interface Medicine {
@@ -29,6 +32,7 @@ interface SelectedMedicine {
 export default function DoctorTreatmentNotes() {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [params] = useSearchParams();
   const [patients, setPatients] = useState<any[]>([]);
   const [medicines, setMedicines] = useState<any[]>([]);
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
@@ -36,18 +40,18 @@ export default function DoctorTreatmentNotes() {
   const [treatmentPlan, setTreatmentPlan] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
-  const auth = JSON.parse(localStorage.getItem("doctorAuth") || '{}');
+  const auth = (getProfile("doctor") || {});
   const doctorId = auth.id;
 
   const fetchData = async () => {
     try {
       const [statsData, medData] = await Promise.all([
-        api.getDoctorStats(doctorId),
+        api.getDoctorStats(),
         api.getMedicines()
       ]);
       setPatients(statsData.patients || []);
-      setMedicines(Array.isArray(medData.data) ? medData.data : (Array.isArray(medData) ? medData : []));
-      if (statsData.patients?.length > 0 && !selectedPatient) setSelectedPatient(statsData.patients[0]);
+      setMedicines(medData);
+      setSelectedPatient((prev: any) => prev || statsData.patients?.find((p: any) => p.id === params.get("patient")) || null);
     } catch (err) {
       console.error("Doctor notes fetch error:", err);
     } finally {
@@ -56,7 +60,6 @@ export default function DoctorTreatmentNotes() {
   };
 
   useEffect(() => {
-    if (!localStorage.getItem("doctorAuthToken")) navigate("/doctor/login");
     fetchData();
   }, [navigate]);
 
@@ -64,7 +67,6 @@ export default function DoctorTreatmentNotes() {
   const [medSearch, setMedSearch] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedMeds, setSelectedMeds] = useState<SelectedMedicine[]>([]);
-  const [showBill, setShowBill] = useState(false);
   const [showPrescription, setShowPrescription] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -88,11 +90,14 @@ export default function DoctorTreatmentNotes() {
   const totalAmount = (Array.isArray(selectedMeds) ? selectedMeds : []).reduce((sum, s) => sum + s.medicine.price * s.quantity, 0);
 
   const handleSave = async () => {
-    if (!selectedPatient || selectedMeds.length === 0) return;
+    if (!selectedPatient) return;
+    if (!selectedMeds.length && !diagnosis.trim() && !treatmentPlan.trim()) {
+      toast({ title: "Nothing to save", description: "Enter a diagnosis, a treatment plan or a medicine", variant: "destructive" });
+      return;
+    }
     try {
       await api.createPrescription({
         patientId: selectedPatient.id,
-        doctorId: doctorId,
         diagnosis,
         treatmentPlan,
         medicines: selectedMeds.map(s => ({
@@ -101,26 +106,10 @@ export default function DoctorTreatmentNotes() {
           dosage: s.dosage,
           duration: s.duration,
           quantity: s.quantity,
-          price: s.medicine.price
-        })),
-        totalAmount
+        }))
       });
 
-      // Notify Pharmacist in real-time
-      try {
-        await api.createNotification({
-          title: "New Prescription Created",
-          message: `A new prescription has been issued for ${selectedPatient.name} by Dr. ${auth.name || 'Doctor'}. Please prepare the medications.`,
-          type: "success",
-          targetRole: "pharmacist",
-          toUser: "all",
-          priority: "urgent"
-        });
-      } catch (notifyErr) {
-        console.error("Failed to notify pharmacist:", notifyErr);
-      }
-
-      toast({ title: "Prescription Created", description: `Saved for ${selectedPatient?.name}. Pharmacy notified.` });
+      toast({ title: "Saved", description: selectedMeds.length ? `Pharmacy has ${selectedPatient?.name}'s prescription` : `Notes saved for ${selectedPatient?.name}` });
       setDiagnosis("");
       setTreatmentPlan("");
       setSelectedMeds([]);
@@ -139,7 +128,7 @@ export default function DoctorTreatmentNotes() {
   }, []);
 
   return (
-    <DoctorLayout title="Treatment Notes" subtitle="Diagnosis, prescription & billing">
+    <DoctorLayout title="Treatment Notes" subtitle="Diagnosis, treatment plan and prescription">
       <div className="grid lg:grid-cols-3 gap-6">
         {/* Patient List */}
         <div className="bg-card rounded-2xl border p-6">
@@ -150,12 +139,12 @@ export default function DoctorTreatmentNotes() {
                 className={`w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left ${
                   selectedPatient?.id === patient.id ? "bg-primary/10 border-l-4 border-primary" : "hover:bg-muted"
                 }`}>
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-sm font-medium uppercase">
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-sm font-medium ">
                   {patient.name?.split(" ").map((n: string) => n[0]).join("")}
                 </div>
                 <div>
                   <p className="font-medium text-foreground text-sm">{patient.name}</p>
-                  <p className="text-xs text-muted-foreground">{patient.age} years • {patient.gender}</p>
+                  <p className="text-xs text-muted-foreground">{ageGender(patient)}</p>
                 </div>
               </button>
             ))}
@@ -170,12 +159,12 @@ export default function DoctorTreatmentNotes() {
               {/* Patient Info */}
               <div className="bg-card rounded-2xl border p-6">
                 <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-xl font-bold uppercase">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-xl font-bold ">
                     {selectedPatient.name?.split(" ").map((n: string) => n[0]).join("")}
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-foreground">{selectedPatient.name}</h2>
-                    <p className="text-muted-foreground">{selectedPatient.age} years • {selectedPatient.gender} • {selectedPatient.phone}</p>
+                    <p className="text-muted-foreground">{[ageGender(selectedPatient), selectedPatient.phone].filter(Boolean).join(" • ")}</p>
                     <Badge variant="outline" className={`mt-1 rounded-lg text-xs ${
                       selectedPatient.status === "Active" || !selectedPatient.status ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
                     }`}>{selectedPatient.status || "Active"}</Badge>
@@ -201,14 +190,11 @@ export default function DoctorTreatmentNotes() {
               {/* Smart Prescription */}
               <div className="bg-card rounded-2xl border p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-foreground">💊 Smart Prescription</h3>
+                  <h3 className="text-lg font-bold text-foreground">Medicines</h3>
                   {selectedMeds.length > 0 && (
                     <div className="flex gap-2">
                       <Button variant="outline" size="sm" onClick={() => setShowPrescription(true)} className="rounded-xl">
                         <Eye className="w-4 h-4 mr-1" /> View Prescription
-                      </Button>
-                      <Button variant="outline" size="sm" onClick={() => setShowBill(true)} className="rounded-xl">
-                        <Receipt className="w-4 h-4 mr-1" /> Generate Bill
                       </Button>
                     </div>
                   )}
@@ -307,7 +293,7 @@ export default function DoctorTreatmentNotes() {
                         </Button>
                       </div>
                       <div className="text-right">
-                        <p className="text-[10px] font-black uppercase text-muted-foreground tracking-widest mb-1">Total Amount</p>
+                        <p className="text-xs font-bold  text-muted-foreground  mb-1">Total Amount</p>
                         <span className="text-xl font-bold text-primary">₹{totalAmount.toLocaleString()}</span>
                       </div>
                     </div>
@@ -323,8 +309,8 @@ export default function DoctorTreatmentNotes() {
                 <Button variant="outline" className="rounded-xl" onClick={() => { setSelectedMeds([]); setDiagnosis(""); setTreatmentPlan(""); }}>
                   Clear All
                 </Button>
-                <Button onClick={handleSave} className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">
-                  <Save className="w-5 h-5 mr-2" /> Save Treatment Notes
+                <Button onClick={handleSave} className="rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
+                  <Save className="w-5 h-5 mr-2" /> Save notes and prescription
                 </Button>
               </div>
             </>
@@ -339,7 +325,7 @@ export default function DoctorTreatmentNotes() {
       {/* Prescription Modal */}
       <Dialog open={showPrescription} onOpenChange={setShowPrescription}>
         <DialogContent className="rounded-3xl max-w-lg p-0 overflow-hidden border-none shadow-3d">
-          <div className="bg-gradient-to-br from-primary to-accent p-6 text-white text-center relative">
+          <div className="bg-gradient-to-br from-primary to-secondary p-6 text-white text-center relative">
             <div className="absolute top-4 right-4">
               <button onClick={() => setShowPrescription(false)} className="p-2 hover:bg-white/20 rounded-xl transition-colors">
                 <X className="w-5 h-5" />
@@ -347,27 +333,27 @@ export default function DoctorTreatmentNotes() {
             </div>
             <div className="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md mx-auto mb-4 flex items-center justify-center text-3xl shadow-lg">💊</div>
             <DialogHeader className="space-y-1">
-              <DialogTitle className="text-2xl font-bold tracking-tight">Medical Prescription</DialogTitle>
-              <DialogDescription className="text-white/80 text-sm font-medium uppercase tracking-widest mt-1">SmileCare Dental Clinic — Patient Rx Details</DialogDescription>
+              <DialogTitle className="text-2xl font-bold ">Medical Prescription</DialogTitle>
+              <DialogDescription className="text-white/80 text-sm font-medium   mt-1">{clinic.clinicName}</DialogDescription>
             </DialogHeader>
           </div>
           
           <div className="p-8 space-y-6 bg-card">
             <div className="grid grid-cols-2 gap-6 p-4 rounded-2xl bg-muted/50 border border-border/50">
               <div>
-                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-1">Patient</p>
+                <p className="text-xs font-bold  text-muted-foreground  mb-1">Patient</p>
                 <p className="text-sm font-bold text-foreground">{selectedPatient?.name}</p>
-                <p className="text-xs text-muted-foreground">{selectedPatient?.age}Y • {selectedPatient?.gender}</p>
+                <p className="text-xs text-muted-foreground">{ageGender(selectedPatient)}</p>
               </div>
               <div className="text-right">
-                <p className="text-[10px] font-black uppercase text-muted-foreground tracking-wider mb-1">Doctor</p>
+                <p className="text-xs font-bold  text-muted-foreground  mb-1">Doctor</p>
                 <p className="text-sm font-bold text-foreground">{auth.name || "Doctor"}</p>
                 <p className="text-xs text-muted-foreground">{new Date().toLocaleDateString()}</p>
               </div>
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-xs font-black uppercase text-primary tracking-[0.2em]">Rx Medications</h3>
+              <h3 className="text-xs font-bold  text-primary ">Rx Medications</h3>
               <div className="space-y-3">
                 {(Array.isArray(selectedMeds) ? selectedMeds : []).map((sel, i) => (
                   <div key={i} className="flex items-center justify-between p-4 rounded-2xl border border-border/50 bg-white/50 dark:bg-black/10">
@@ -375,7 +361,7 @@ export default function DoctorTreatmentNotes() {
                       <p className="text-sm font-bold text-foreground">{sel.medicine.name}</p>
                       <p className="text-xs font-medium text-primary mt-0.5">{sel.dosage} • {sel.duration}</p>
                     </div>
-                    <div className="px-3 py-1 rounded-full bg-muted text-[10px] font-bold">
+                    <div className="px-3 py-1 rounded-full bg-muted text-xs font-bold">
                       Qty: {sel.quantity}
                     </div>
                   </div>
@@ -384,73 +370,29 @@ export default function DoctorTreatmentNotes() {
             </div>
 
             <div className="p-4 rounded-2xl bg-primary/5 border border-primary/20 space-y-1">
-              <p className="text-[10px] font-black uppercase text-primary tracking-wider">Clinical Notes</p>
+              <p className="text-xs font-bold  text-primary ">Clinical Notes</p>
               <p className="text-sm font-medium text-foreground italic">
-                {diagnosis ? `Diagnosis: ${diagnosis}` : "Normal checkup and preventive care."}
+                {diagnosis ? `Diagnosis: ${diagnosis}` : "No diagnosis entered"}
               </p>
             </div>
 
             <div className="pt-4 border-t border-dashed flex items-center justify-between">
-              <div className="text-[10px] text-muted-foreground leading-tight">
-                <p>Digital Prescription ID: RX-{Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
-                <p>© SmileCare Dental Clinic</p>
+              <div className="text-xs text-muted-foreground leading-tight">
+                <p>{clinic.clinicName}</p>
+                <p>Preview, not saved yet</p>
               </div>
               <div className="h-12 w-24 border-b-2 border-primary/30 flex items-center justify-center italic text-muted-foreground text-xs opacity-50">
                 Doctor Signature
               </div>
             </div>
 
-            <Button onClick={() => setShowPrescription(false)} className="w-full rounded-2xl bg-gradient-to-r from-primary to-accent border-0 h-12">
+            <Button onClick={() => setShowPrescription(false)} className="w-full rounded-2xl bg-gradient-to-r from-primary to-secondary border-0 h-12">
               Done & Close
             </Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Bill Modal */}
-      <Dialog open={showBill} onOpenChange={setShowBill}>
-        <DialogContent className="rounded-2xl max-w-lg">
-          <DialogHeader>
-            <DialogTitle>🧾 Auto-Generated Bill</DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">Detailed breakdown of treatments and total amount due.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-muted/50">
-              <div><p className="text-xs text-muted-foreground">Patient</p><p className="text-sm font-medium text-foreground">{selectedPatient?.name}</p></div>
-              <div><p className="text-xs text-muted-foreground">Doctor</p><p className="text-sm font-medium text-foreground">{auth.name || "Doctor"}</p></div>
-              <div><p className="text-xs text-muted-foreground">Date</p><p className="text-sm font-medium text-foreground">{new Date().toLocaleDateString()}</p></div>
-              <div><p className="text-xs text-muted-foreground">Diagnosis</p><p className="text-sm font-medium text-foreground">{diagnosis || "—"}</p></div>
-            </div>
-
-            <div className="border rounded-xl overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                  <tr><th className="text-left px-4 py-2 text-xs font-medium text-muted-foreground">Medicine</th><th className="text-center px-2 py-2 text-xs font-medium text-muted-foreground">Qty</th><th className="text-right px-4 py-2 text-xs font-medium text-muted-foreground">Amount</th></tr>
-                </thead>
-                <tbody>
-                  {selectedMeds.map((sel) => (
-                    <tr key={sel.medicine.id} className="border-t">
-                      <td className="px-4 py-2"><p className="font-medium text-foreground">{sel.medicine.name}</p><p className="text-xs text-muted-foreground">{sel.dosage} • {sel.duration}</p></td>
-                      <td className="text-center px-2 py-2">{sel.quantity}</td>
-                      <td className="text-right px-4 py-2 font-medium">₹{(sel.medicine.price * sel.quantity).toLocaleString()}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex justify-between items-center p-4 rounded-xl bg-primary/5 border border-primary/20">
-              <span className="font-bold text-foreground text-lg">Grand Total</span>
-              <span className="text-2xl font-bold text-primary">₹{totalAmount.toLocaleString()}</span>
-            </div>
-
-            <Button onClick={() => { toast({ title: "Bill Generated", description: `Bill of ₹${totalAmount.toLocaleString()} created for ${selectedPatient?.name}` }); setShowBill(false); }}
-              className="w-full rounded-xl bg-gradient-to-r from-primary to-accent border-0">
-              Generate & Print Bill
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </DoctorLayout>
   );
 }

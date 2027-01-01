@@ -4,66 +4,66 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, type ReactElement } from "react";
+import { RequireRole } from "@/components/auth/RequireRole";
+import type { Role } from "@/lib/session";
 import { HelmetProvider } from "react-helmet-async";
 import { RouteProgressBar } from "@/components/animation/RouteProgressBar";
 import { PageTransition } from "@/components/animation/PageTransition";
 import { NotificationProvider } from "@/contexts/NotificationContext";
 import Index from "./pages/Index";
-import About from "./pages/About";
-import Services from "./pages/Services";
-import Doctors from "./pages/Doctors";
-import Appointment from "./pages/Appointment";
-import Contact from "./pages/Contact";
-import Gallery from "./pages/Gallery";
-import Testimonials from "./pages/Testimonials";
-import FAQ from "./pages/FAQ";
-import Blog from "./pages/Blog";
-import NotFound from "./pages/NotFound";
-// Patient Portal
-import PatientLogin from "./pages/patient/PatientLogin";
-import PatientDashboard from "./pages/patient/PatientDashboard";
-// Doctor Portal
-import DoctorLogin from "./pages/doctor/DoctorLogin";
-import DoctorDashboard from "./pages/doctor/DoctorDashboard";
-import DoctorSchedule from "./pages/doctor/DoctorSchedule";
-import DoctorMyPatients from "./pages/doctor/DoctorMyPatients";
-import DoctorTreatmentNotes from "./pages/doctor/DoctorTreatmentNotes";
-import DoctorDentalChart from "./pages/doctor/DoctorDentalChart";
-import PatientTimeline from "./pages/doctor/PatientTimeline";
-// Staff Portal
-import StaffLogin from "./pages/staff/StaffLogin";
-import StaffDashboard from "./pages/staff/StaffDashboard";
-import StaffAppointmentScheduler from "./pages/staff/StaffAppointmentScheduler";
-import StaffVisitStatus from "./pages/staff/StaffVisitStatus";
-import StaffPatients from "./pages/staff/StaffPatients";
-import StaffPatientDetail from "./pages/staff/StaffPatientDetail";
-import StaffAddPatient from "./pages/staff/StaffAddPatient";
-import LiveQueueTV from "./pages/staff/LiveQueueTV";
-// Admin Portal
-import AdminLogin from "./pages/admin/AdminLogin";
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import AdminAppointments from "./pages/admin/AdminAppointments";
-import AdminPatients from "./pages/admin/AdminPatients";
-import AdminPatientProfile from "./pages/admin/AdminPatientProfile";
-import AdminDoctors from "./pages/admin/AdminDoctors";
-import AdminReports from "./pages/admin/AdminReports";
-import AdminSettings from "./pages/admin/AdminSettings";
-import AdminCredentials from "./pages/admin/AdminCredentials";
-// Pharmacist Portal
-import PharmacistLogin from "./pages/pharmacist/PharmacistLogin";
-import PharmacistDashboard from "./pages/pharmacist/PharmacistDashboard";
-import PharmacistMedicines from "./pages/pharmacist/PharmacistMedicines";
-import PharmacistPrescriptions from "./pages/pharmacist/PharmacistPrescriptions";
-import PharmacistStock from "./pages/pharmacist/PharmacistStock";
-// Shared
-import NotificationsPage from "./pages/shared/NotificationsPage";
 import { AdminLayout } from "./components/admin/AdminLayout";
 import { DoctorLayout } from "./components/doctor/DoctorLayout";
 import { StaffLayout } from "./components/staff/StaffLayout";
 import { PharmacistLayout } from "./components/pharmacist/PharmacistLayout";
 
+const About = lazy(() => import("./pages/About"));
+const Services = lazy(() => import("./pages/Services"));
+const Doctors = lazy(() => import("./pages/Doctors"));
+const Appointment = lazy(() => import("./pages/Appointment"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Gallery = lazy(() => import("./pages/Gallery"));
+const Testimonials = lazy(() => import("./pages/Testimonials"));
+const FAQ = lazy(() => import("./pages/FAQ"));
+const Blog = lazy(() => import("./pages/Blog"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const PatientLogin = lazy(() => import("./pages/patient/PatientLogin"));
+const PatientDashboard = lazy(() => import("./pages/patient/PatientDashboard"));
+const DoctorLogin = lazy(() => import("./pages/doctor/DoctorLogin"));
+const DoctorDashboard = lazy(() => import("./pages/doctor/DoctorDashboard"));
+const DoctorSchedule = lazy(() => import("./pages/doctor/DoctorSchedule"));
+const DoctorMyPatients = lazy(() => import("./pages/doctor/DoctorMyPatients"));
+const DoctorTreatmentNotes = lazy(() => import("./pages/doctor/DoctorTreatmentNotes"));
+const DoctorDentalChart = lazy(() => import("./pages/doctor/DoctorDentalChart"));
+const PatientTimeline = lazy(() => import("./pages/doctor/PatientTimeline"));
+const StaffLogin = lazy(() => import("./pages/staff/StaffLogin"));
+const StaffDashboard = lazy(() => import("./pages/staff/StaffDashboard"));
+const StaffAppointmentScheduler = lazy(() => import("./pages/staff/StaffAppointmentScheduler"));
+const StaffVisitStatus = lazy(() => import("./pages/staff/StaffVisitStatus"));
+const StaffPatients = lazy(() => import("./pages/staff/StaffPatients"));
+const StaffPatientDetail = lazy(() => import("./pages/staff/StaffPatientDetail"));
+const StaffAddPatient = lazy(() => import("./pages/staff/StaffAddPatient"));
+const LiveQueueTV = lazy(() => import("./pages/staff/LiveQueueTV"));
+const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const AdminAppointments = lazy(() => import("./pages/admin/AdminAppointments"));
+const AdminPatients = lazy(() => import("./pages/admin/AdminPatients"));
+const AdminPatientProfile = lazy(() => import("./pages/admin/AdminPatientProfile"));
+const AdminDoctors = lazy(() => import("./pages/admin/AdminDoctors"));
+const AdminReports = lazy(() => import("./pages/admin/AdminReports"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings"));
+const AdminCredentials = lazy(() => import("./pages/admin/AdminCredentials"));
+const PharmacistLogin = lazy(() => import("./pages/pharmacist/PharmacistLogin"));
+const PharmacistDashboard = lazy(() => import("./pages/pharmacist/PharmacistDashboard"));
+const PharmacistMedicines = lazy(() => import("./pages/pharmacist/PharmacistMedicines"));
+const PharmacistPrescriptions = lazy(() => import("./pages/pharmacist/PharmacistPrescriptions"));
+const PharmacistStock = lazy(() => import("./pages/pharmacist/PharmacistStock"));
+const NotificationsPage = lazy(() => import("./pages/shared/NotificationsPage"));
+const Billing = lazy(() => import("./pages/shared/Billing"));
+const Messages = lazy(() => import("./pages/shared/Messages"));
+
 const queryClient = new QueryClient();
+const only = (role: Role, page: ReactElement) => <RequireRole role={role}>{page}</RequireRole>;
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -77,6 +77,7 @@ function AnimatedRoutes() {
   const location = useLocation();
 
   return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-muted-foreground">Loading...</div>}>
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<PageTransition><Index /></PageTransition>} />
@@ -91,48 +92,54 @@ function AnimatedRoutes() {
         <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
         {/* Patient Portal */}
         <Route path="/patient/login" element={<PatientLogin />} />
-        <Route path="/patient/dashboard" element={<PatientDashboard />} />
+        <Route path="/patient/dashboard" element={only("patient", <PatientDashboard />)} />
         {/* Doctor Portal */}
         <Route path="/doctor/login" element={<DoctorLogin />} />
-        <Route path="/doctor/dashboard" element={<DoctorDashboard />} />
-        <Route path="/doctor/schedule" element={<DoctorSchedule />} />
-        <Route path="/doctor/patients" element={<DoctorMyPatients />} />
-        <Route path="/doctor/notes" element={<DoctorTreatmentNotes />} />
-        <Route path="/doctor/chart/:patientId" element={<DoctorDentalChart />} />
-        <Route path="/doctor/patient/:patientId/timeline" element={<PatientTimeline />} />
+        <Route path="/doctor/dashboard" element={only("doctor", <DoctorDashboard />)} />
+        <Route path="/doctor/schedule" element={only("doctor", <DoctorSchedule />)} />
+        <Route path="/doctor/patients" element={only("doctor", <DoctorMyPatients />)} />
+        <Route path="/doctor/notes" element={only("doctor", <DoctorTreatmentNotes />)} />
+        <Route path="/doctor/chart/:patientId" element={only("doctor", <DoctorDentalChart />)} />
+        <Route path="/doctor/patient/:patientId/timeline" element={only("doctor", <PatientTimeline />)} />
         {/* Staff Portal */}
         <Route path="/staff/login" element={<PageTransition><StaffLogin /></PageTransition>} />
-        <Route path="/staff/dashboard" element={<PageTransition><StaffDashboard /></PageTransition>} />
-        <Route path="/staff/appointments" element={<PageTransition><StaffAppointmentScheduler /></PageTransition>} />
-        <Route path="/staff/status" element={<PageTransition><StaffVisitStatus /></PageTransition>} />
-        <Route path="/staff/patients" element={<PageTransition><StaffPatients /></PageTransition>} />
-        <Route path="/staff/patients/:id" element={<PageTransition><StaffPatientDetail /></PageTransition>} />
-        <Route path="/staff/add-patient" element={<PageTransition><StaffAddPatient /></PageTransition>} />
+        <Route path="/staff/dashboard" element={only("staff", <PageTransition><StaffDashboard /></PageTransition>)} />
+        <Route path="/staff/appointments" element={only("staff", <PageTransition><StaffAppointmentScheduler /></PageTransition>)} />
+        <Route path="/staff/status" element={only("staff", <PageTransition><StaffVisitStatus /></PageTransition>)} />
+        <Route path="/staff/patients" element={only("staff", <PageTransition><StaffPatients /></PageTransition>)} />
+        <Route path="/staff/patients/:id" element={only("staff", <PageTransition><StaffPatientDetail /></PageTransition>)} />
+        <Route path="/staff/add-patient" element={only("staff", <PageTransition><StaffAddPatient /></PageTransition>)} />
         <Route path="/staff/live-tv" element={<LiveQueueTV />} />
         {/* Admin Portal */}
         <Route path="/admin/login" element={<PageTransition><AdminLogin /></PageTransition>} />
-        <Route path="/admin/dashboard" element={<PageTransition><AdminDashboard /></PageTransition>} />
-        <Route path="/admin/appointments" element={<PageTransition><AdminAppointments /></PageTransition>} />
-        <Route path="/admin/patients" element={<PageTransition><AdminPatients /></PageTransition>} />
-        <Route path="/admin/patients/:id" element={<PageTransition><AdminPatientProfile /></PageTransition>} />
-        <Route path="/admin/doctors" element={<PageTransition><AdminDoctors /></PageTransition>} />
-        <Route path="/admin/reports" element={<PageTransition><AdminReports /></PageTransition>} />
-        <Route path="/admin/settings" element={<PageTransition><AdminSettings /></PageTransition>} />
-        <Route path="/admin/credentials" element={<PageTransition><AdminCredentials /></PageTransition>} />
+        <Route path="/admin/dashboard" element={only("admin", <PageTransition><AdminDashboard /></PageTransition>)} />
+        <Route path="/admin/appointments" element={only("admin", <PageTransition><AdminAppointments /></PageTransition>)} />
+        <Route path="/admin/patients" element={only("admin", <PageTransition><AdminPatients /></PageTransition>)} />
+        <Route path="/admin/patients/:id" element={only("admin", <PageTransition><AdminPatientProfile /></PageTransition>)} />
+        <Route path="/admin/doctors" element={only("admin", <PageTransition><AdminDoctors /></PageTransition>)} />
+        <Route path="/admin/reports" element={only("admin", <PageTransition><AdminReports /></PageTransition>)} />
+        <Route path="/admin/settings" element={only("admin", <PageTransition><AdminSettings /></PageTransition>)} />
+        <Route path="/admin/credentials" element={only("admin", <PageTransition><AdminCredentials /></PageTransition>)} />
         {/* Pharmacist Portal */}
         <Route path="/pharmacist/login" element={<PharmacistLogin />} />
-        <Route path="/pharmacist/dashboard" element={<PharmacistDashboard />} />
-        <Route path="/pharmacist/medicines" element={<PharmacistMedicines />} />
-        <Route path="/pharmacist/prescriptions" element={<PharmacistPrescriptions />} />
-        <Route path="/pharmacist/stock" element={<PharmacistStock />} />
-        <Route path="/pharmacist/notifications" element={<NotificationsPage layout={PharmacistLayout} />} />
+        <Route path="/pharmacist/dashboard" element={only("pharmacist", <PharmacistDashboard />)} />
+        <Route path="/pharmacist/medicines" element={only("pharmacist", <PharmacistMedicines />)} />
+        <Route path="/pharmacist/prescriptions" element={only("pharmacist", <PharmacistPrescriptions />)} />
+        <Route path="/pharmacist/stock" element={only("pharmacist", <PharmacistStock />)} />
+        <Route path="/pharmacist/notifications" element={only("pharmacist", <NotificationsPage layout={PharmacistLayout} />)} />
         {/* Portal Notifications */}
-        <Route path="/admin/notifications" element={<NotificationsPage layout={AdminLayout} />} />
-        <Route path="/doctor/notifications" element={<NotificationsPage layout={DoctorLayout} />} />
-        <Route path="/staff/notifications" element={<NotificationsPage layout={StaffLayout} />} />
+        <Route path="/admin/notifications" element={only("admin", <NotificationsPage layout={AdminLayout} />)} />
+        <Route path="/doctor/notifications" element={only("doctor", <NotificationsPage layout={DoctorLayout} />)} />
+        <Route path="/staff/notifications" element={only("staff", <NotificationsPage layout={StaffLayout} />)} />
+        {/* Billing and website messages */}
+        <Route path="/staff/billing" element={only("staff", <Billing layout={StaffLayout} />)} />
+        <Route path="/admin/billing" element={only("admin", <Billing layout={AdminLayout} />)} />
+        <Route path="/staff/messages" element={only("staff", <Messages layout={StaffLayout} />)} />
+        <Route path="/admin/messages" element={only("admin", <Messages layout={AdminLayout} />)} />
         <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
       </Routes>
     </AnimatePresence>
+    </Suspense>
   );
 }
 
@@ -140,15 +147,15 @@ const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <NotificationProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <NotificationProvider>
             <ScrollToTop />
             <RouteProgressBar />
             <AnimatedRoutes />
-          </BrowserRouter>
-        </NotificationProvider>
+          </NotificationProvider>
+        </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
   </HelmetProvider>

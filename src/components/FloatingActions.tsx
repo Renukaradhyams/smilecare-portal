@@ -1,3 +1,4 @@
+import { telLink, whatsappLink } from "@/lib/clinic";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, MessageCircle, Calendar, X, Plus } from "lucide-react";
@@ -8,14 +9,14 @@ const actions = [
   {
     icon: Phone,
     label: "Call Now",
-    href: "tel:+919876543210",
+    href: telLink(),
     color: "bg-green-500 hover:bg-green-600",
     external: true,
   },
   {
     icon: MessageCircle,
     label: "WhatsApp",
-    href: "https://wa.me/919876543210?text=Hi, I would like to book an appointment",
+    href: whatsappLink("Hi, I would like to book an appointment"),
     color: "bg-[#25D366] hover:bg-[#20BD5A]",
     external: true,
   },

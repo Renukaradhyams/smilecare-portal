@@ -1,169 +1,108 @@
 const { pool } = require('../config/db');
 const notificationService = require('../services/notificationService');
+const { HttpError, handle, clean } = require('../utils/http');
+const { today } = require('../utils/clinicTime');
+const { toMinutes } = require('../utils/slots');
+const { deskStats } = require('./appointmentsController');
 
-const ALL_TIME_SLOTS = [
-  '04:30 PM - 05:00 PM', '05:00 PM - 05:30 PM',
-  '05:30 PM - 06:00 PM', '06:00 PM - 06:30 PM',
-  '06:30 PM - 07:00 PM', '07:00 PM - 07:30 PM',
-  '07:30 PM - 08:00 PM', '08:00 PM - 08:30 PM',
-  '08:30 PM - 09:00 PM',
-];
+const getDoctorDashboardStats = handle(async (req, res) => {
+  const doctorId = req.user.id;
+  const desk = await deskStats(doctorId);
+  const [patients] = await pool.query(
+    'SELECT p.* FROM patients p WHERE p.assignedDoctor = ? OR p.id IN (SELECT patientId FROM appointments WHERE doctorId = ?) ORDER BY p.name',
+    [doctorId, doctorId]
+  );
+  const [[{ minutes }]] = await pool.query(
+    'SELECT AVG(TIMESTAMPDIFF(MINUTE, startedAt, completedAt)) AS minutes FROM appointments WHERE doctorId = ? AND startedAt IS NOT NULL AND completedAt IS NOT NULL',
+    [doctorId]
+  );
+  res.json({
+    success: true,
+    stats: {
+      totalPatients: patients.length, todayAppointments: desk.todayAppointments.length,
+      activeCases: desk.stats.inProgress, waiting: desk.stats.waiting,
+      avgVisitMinutes: minutes === null ? null : Math.round(Number(minutes)),
+    },
+    appointments: desk.todayAppointments,
+    upcomingAppointments: desk.upcomingAppointments,
+    patients,
+  });
+});
 
-const getDoctors = async (_req, res) => {
-  try {
-    const [rows] = await pool.query('SELECT * FROM doctors ORDER BY name ASC');
-    return res.json(rows);
-  } catch (error) {
-    console.error('doctors.error:', error.message);
-    return res.status(500).json({ success: false, message: 'Failed to fetch doctors' });
+const createPrescription = handle(async (req, res) => {
+  const b = req.body || {};
+  const [patients] = await pool.query('SELECT id, name FROM patients WHERE id = ?', [clean(b.patientId, 50)]);
+  if (!patients.length) throw new HttpError(400, 'Choose a patient');
+  const diagnosis = clean(b.diagnosis, 4000);
+  const treatmentPlan = clean(b.treatmentPlan, 4000);
+  const wanted = Array.isArray(b.medicines) ? b.medicines : [];
+  if (!wanted.length && !diagnosis && !treatmentPlan) throw new HttpError(400, 'Enter a diagnosis, a treatment plan or a medicine');
+
+  // Names and prices come from the medicine list, not from the browser.
+  const medicines = [];
+  for (const item of wanted) {
+    const [rows] = await pool.query('SELECT id, name, price FROM medicines WHERE id = ?', [clean(item.id, 50)]);
+    if (!rows.length) throw new HttpError(400, 'One of the medicines is no longer in the list');
+    const quantity = Number(item.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000) throw new HttpError(400, `Enter a valid quantity for ${rows[0].name}`);
+    medicines.push({ id: rows[0].id, name: rows[0].name, dosage: clean(item.dosage, 100), duration: clean(item.duration, 100), quantity, price: Number(rows[0].price) });
   }
-};
-
-const getAvailableSlots = async (req, res) => {
-  const { date, doctorId } = req.query;
-  if (!date || !doctorId) return res.status(400).json({ message: 'Date and Doctor ID required' });
-
-  try {
-    const [rows] = await pool.query(
-      "SELECT timeSlot, patientName FROM appointments WHERE date = ? AND doctorId = ? AND status != 'Cancelled'",
-      [date, doctorId]
-    );
-
-    const maskName = (name) => {
-      if (!name) return "Patient";
-      const parts = name.split(" ");
-      if (parts.length > 1) return parts[0] + " " + parts[1][0] + ".";
-      return parts[0];
-    };
-
-    const booked = rows.map(r => ({ slot: r.timeSlot, patient: maskName(r.patientName) }));
-    const slots = ALL_TIME_SLOTS.map(slot => {
-      const b = booked.find(bk => bk.slot === slot);
-      return { time: slot, isAvailable: !b, bookedBy: b ? b.patient : null };
+  const totalAmount = medicines.reduce((sum, m) => sum + m.price * m.quantity, 0);
+  const id = `RX${Date.now()}`;
+  await pool.query(
+    `INSERT INTO prescriptions (id, patientId, patientName, doctorId, doctorName, date, medicines, totalAmount, diagnosis, treatmentPlan, status)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [id, patients[0].id, patients[0].name, req.user.id, req.user.name, today(), JSON.stringify(medicines), totalAmount,
+      diagnosis, treatmentPlan, medicines.length ? 'Pending' : 'No Medicines']
+  );
+  if (medicines.length) {
+    await notificationService.create({
+      type: 'success', title: 'New prescription', message: `${patients[0].name}: ${medicines.length} medicine(s) to prepare.`,
+      fromUser: req.user.name, targetRole: 'pharmacist', priority: 'urgent',
     });
-
-    return res.json({ success: true, slots });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: 'Failed to fetch slots' });
   }
+  res.status(201).json({ success: true, message: 'Saved', id, totalAmount });
+});
+
+// Admin: manage doctors
+const doctorFields = (b) => {
+  const name = clean(b.name, 120);
+  const specialization = clean(b.specialization, 120);
+  if (!name || !specialization) throw new HttpError(400, 'Name and specialization are required');
+  const start = clean(b.workingHoursStart, 20) || '04:30 PM';
+  const end = clean(b.workingHoursEnd, 20) || '09:00 PM';
+  if (toMinutes(start) === null || toMinutes(end) === null || toMinutes(start) >= toMinutes(end)) throw new HttpError(400, 'Closing time must be after opening time');
+  const slot = Number(b.slotDuration) || 30;
+  if (slot < 5 || slot > 240) throw new HttpError(400, 'Visit length must be between 5 and 240 minutes');
+  return { name, specialization, qualification: clean(b.qualification), experience: clean(b.experience, 60), phone: clean(b.phone, 30), image: clean(b.image, 2000), workingHoursStart: start, workingHoursEnd: end, slotDuration: slot };
 };
 
-const getDoctorDashboardStats = async (req, res) => {
-  const { doctorId } = req.params;
-  try {
-    const [patients] = await pool.query(
-      'SELECT DISTINCT p.* FROM patients p JOIN appointments a ON p.id = a.patientId WHERE a.doctorId = ?',
-      [doctorId]
-    );
-    const [todayAppts] = await pool.query(
-      'SELECT a.*, p.isSentinel FROM appointments a LEFT JOIN patients p ON a.patientId = p.id WHERE a.doctorId = ? AND (a.date = CURDATE() OR a.date = DATE_FORMAT(CURDATE(), "%Y-%m-%d")) ORDER BY a.timeSlot ASC',
-      [doctorId]
-    );
-    const [activeCases] = await pool.query(
-      "SELECT COUNT(*) as count FROM appointments WHERE doctorId = ? AND status = 'In Progress'",
-      [doctorId]
-    );
+const listDoctors = handle(async (_req, res) => {
+  const [rows] = await pool.query('SELECT * FROM doctors ORDER BY name');
+  res.json({ success: true, count: rows.length, data: rows });
+});
+const createDoctor = handle(async (req, res) => {
+  const id = `d${Date.now()}`;
+  await pool.query('INSERT INTO doctors SET ?', [{ id, ...doctorFields(req.body || {}) }]);
+  res.status(201).json({ success: true, message: 'Doctor added', id });
+});
+const updateDoctor = handle(async (req, res) => {
+  const [rows] = await pool.query('SELECT * FROM doctors WHERE id = ?', [req.params.id]);
+  if (!rows.length) throw new HttpError(404, 'Doctor not found');
+  const fields = doctorFields({ ...rows[0], ...req.body });
+  await pool.query('UPDATE doctors SET ? WHERE id = ?', [fields, req.params.id]);
+  await pool.query("UPDATE appointments SET doctorName = ? WHERE doctorId = ? AND status IN ('Scheduled', 'Waiting', 'In Progress')", [fields.name, req.params.id]);
+  res.json({ success: true, message: 'Doctor updated' });
+});
+const deleteDoctor = handle(async (req, res) => {
+  const [[{ n }]] = await pool.query(
+    "SELECT COUNT(*) AS n FROM appointments WHERE doctorId = ? AND date >= ? AND status IN ('Scheduled', 'Waiting', 'In Progress')", [req.params.id, today()]
+  );
+  if (n) throw new HttpError(409, `This doctor has ${n} upcoming appointment(s). Move or cancel them first.`);
+  await pool.query("DELETE FROM user_credentials WHERE userId = ? AND role = 'doctor'", [req.params.id]);
+  await pool.query('UPDATE patients SET assignedDoctor = NULL WHERE assignedDoctor = ?', [req.params.id]);
+  await pool.query('DELETE FROM doctors WHERE id = ?', [req.params.id]);
+  res.json({ success: true, message: 'Doctor deleted' });
+});
 
-    const [upcomingAppts] = await pool.query(
-      'SELECT a.*, p.isSentinel FROM appointments a LEFT JOIN patients p ON a.patientId = p.id WHERE a.doctorId = ? AND a.date > CURDATE() AND a.date <= DATE_ADD(CURDATE(), INTERVAL 7 DAY) ORDER BY a.date ASC, a.timeSlot ASC',
-      [doctorId]
-    );
-
-    return res.json({
-      success: true,
-      stats: {
-        totalPatients: patients.length,
-        todayAppointments: todayAppts.length,
-        activeCases: activeCases[0].count,
-        avgVisitTime: '30 min'
-      },
-      appointments: todayAppts,
-      upcomingAppointments: upcomingAppts,
-      patients
-    });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: 'Failed to fetch stats' });
-  }
-};
-
-const createPrescription = async (req, res) => {
-  const { patientId, doctorId, medicines, totalAmount } = req.body;
-  const id = `rx${Date.now()}`;
-  const date = new Date().toISOString().split('T')[0];
-  try {
-    await pool.query(
-      'INSERT INTO prescriptions (id, patientId, doctorId, date, medicines, totalAmount, status) VALUES (?, ?, ?, ?, ?, ?, ?)',
-      [id, patientId, doctorId, date, JSON.stringify(medicines), totalAmount, 'Pending']
-    );
-
-    // New: Automation - Notify Pharmacists
-    try {
-      await notificationService.create({
-        type: 'success',
-        title: 'New Prescription',
-        message: `A new prescription has been issued and is pending preparation.`,
-        fromUser: doctorId,
-        targetRole: 'pharmacist'
-      });
-    } catch (err) {
-      console.error('doctors.warn: failed to notify pharmacists:', err.message);
-    }
-
-    return res.json({ success: true, message: 'Prescription created', id });
-  } catch (error) {
-    return res.status(500).json({ success: false, message: 'Failed to create prescription' });
-  }
-};
-
-const getPatientFullHistory = async (req, res) => {
-  const { id } = req.params;
-  try {
-    const [patient] = await pool.query('SELECT * FROM patients WHERE id = ?', [id]);
-    if (patient.length === 0) return res.status(404).json({ success: false, message: 'Patient not found' });
-
-    const [appointments] = await pool.query(
-      'SELECT a.*, d.name as doctorName FROM appointments a LEFT JOIN doctors d ON a.doctorId = d.id WHERE a.patientId = ? ORDER BY a.date DESC',
-      [id]
-    );
-
-    const [prescriptions] = await pool.query(
-      'SELECT pr.*, d.name as doctorName FROM prescriptions pr LEFT JOIN doctors d ON pr.doctorId = d.id WHERE pr.patientId = ? ORDER BY pr.date DESC',
-      [id]
-    );
-
-    const [medicalHistory] = await pool.query(
-      'SELECT * FROM medical_history WHERE patientId = ? ORDER BY date DESC',
-      [id]
-    ).catch(() => [[]]);
-
-    return res.json({
-      success: true,
-      patient: patient[0],
-      appointments,
-      prescriptions,
-      medicalHistory
-    });
-  } catch (error) {
-    console.error('doctors.error: Failed to fetch patient full history:', error.message);
-    return res.status(500).json({ success: false, message: 'Failed to fetch history' });
-  }
-};
-
-const getAllPatients = async (_req, res) => {
-  try {
-    const [rows] = await pool.query('SELECT * FROM patients ORDER BY name ASC');
-    return res.json({ success: true, count: rows.length, data: rows });
-  } catch (error) {
-    console.error('doctors.error: Failed to fetch all patients:', error.message);
-    return res.status(500).json({ success: false, message: 'Failed to fetch patients' });
-  }
-};
-
-module.exports = {
-  getDoctors,
-  getAvailableSlots,
-  getDoctorDashboardStats,
-  createPrescription,
-  getPatientFullHistory,
-  getAllPatients,
-};
+module.exports = { getDoctorDashboardStats, createPrescription, listDoctors, createDoctor, updateDoctor, deleteDoctor };

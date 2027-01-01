@@ -3,7 +3,7 @@ import { motion, useInView } from "framer-motion";
 import { Users, Clock, Award, Smile, TrendingUp } from "lucide-react";
 
 const stats = [
-  { icon: Smile, value: 50000, suffix: "+", label: "Happy Patients", color: "from-primary to-accent" },
+  { icon: Smile, value: 50000, suffix: "+", label: "Happy Patients", color: "from-primary to-secondary" },
   { icon: Clock, value: 25, suffix: "+", label: "Years Experience", color: "from-accent to-success" },
   { icon: Users, value: 20, suffix: "+", label: "Expert Specialists", color: "from-success to-primary" },
   { icon: Award, value: 99, suffix: "%", label: "Success Rate", color: "from-warning to-destructive" },
@@ -62,7 +62,7 @@ export function StatisticsSection() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-foreground mb-4 leading-tight tracking-tight"
             >
-              Numbers That <br className="hidden md:block"/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Inspire Trust</span>
+              Numbers That <br className="hidden md:block"/> <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Inspire Trust</span>
             </motion.h2>
           </div>
           <motion.p
@@ -90,7 +90,7 @@ export function StatisticsSection() {
                 <motion.div 
                   whileHover={{ rotate: 180 }}
                   transition={{ duration: 0.5 }}
-                  className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground shadow-lg mb-6"
+                  className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground shadow-lg mb-6"
                 >
                   <Smile className="w-8 h-8" />
                 </motion.div>
@@ -108,7 +108,7 @@ export function StatisticsSection() {
             initial={{ opacity: 0, x: 30 }}
             animate={inView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="lg:col-span-4 bg-gradient-to-br from-primary to-accent rounded-[2rem] p-8 md:p-10 relative overflow-hidden group shadow-xl"
+            className="lg:col-span-4 bg-gradient-to-br from-primary to-secondary rounded-[2rem] p-8 md:p-10 relative overflow-hidden group shadow-xl"
           >
             <div className="absolute top-0 right-0 p-6 opacity-20">
               <Clock className="w-32 h-32 text-primary-foreground group-hover:rotate-12 transition-transform duration-500" />
@@ -174,7 +174,7 @@ export function StatisticsSection() {
                     <motion.div initial={{ width: 0 }} whileInView={{ width: '99%' }} viewport={{ once: true }} transition={{ duration: 1.5, delay: 0.8 }} className="h-full bg-gradient-to-r from-warning to-success rounded-full" />
                   </div>
                   <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
-                    <motion.div initial={{ width: 0 }} whileInView={{ width: '96%' }} viewport={{ once: true }} transition={{ duration: 1.5, delay: 0.9 }} className="h-full bg-gradient-to-r from-primary to-accent rounded-full" />
+                    <motion.div initial={{ width: 0 }} whileInView={{ width: '96%' }} viewport={{ once: true }} transition={{ duration: 1.5, delay: 0.9 }} className="h-full bg-gradient-to-r from-primary to-secondary rounded-full" />
                   </div>
                   <div className="w-full h-2 rounded-full bg-muted overflow-hidden">
                     <motion.div initial={{ width: 0 }} whileInView={{ width: '98%' }} viewport={{ once: true }} transition={{ duration: 1.5, delay: 1.0 }} className="h-full bg-gradient-to-r from-success to-primary rounded-full" />

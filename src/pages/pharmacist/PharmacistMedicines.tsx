@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search, Plus, Edit2, Trash2, Pill } from "lucide-react";
 import { PharmacistLayout } from "@/components/pharmacist/PharmacistLayout";
@@ -9,14 +9,15 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { type Medicine } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
 
 export default function PharmacistMedicines() {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") || "");
+  useEffect(() => { setSearch(params.get("q") || ""); }, [params]);
   const [medicines, setMedicines] = useState<any[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [editMed, setEditMed] = useState<any | null>(null);
@@ -26,8 +27,7 @@ export default function PharmacistMedicines() {
   const fetchMedicines = async () => {
     setLoading(true);
     try {
-      const res = await api.getMedicines();
-      setMedicines(Array.isArray(res?.data) ? res.data : []);
+      setMedicines(await api.getMedicines());
     } catch (err) {
       console.error("Pharma: failed to fetch meds:", err);
     } finally {
@@ -36,17 +36,16 @@ export default function PharmacistMedicines() {
   };
 
   useEffect(() => { 
-    if (!localStorage.getItem("pharmacistAuthToken")) navigate("/pharmacist/login");
     fetchMedicines();
   }, [navigate]);
 
   const filtered = (Array.isArray(medicines) ? medicines : []).filter((m) => m.name.toLowerCase().includes(search.toLowerCase()));
 
   const openAdd = () => { setEditMed(null); setForm({ name: "", type: "Tablet", price: "", stock: "", expiry: "" }); setShowModal(true); };
-  const openEdit = (med: Medicine) => { setEditMed(med); setForm({ name: med.name, type: med.type, price: String(med.price), stock: String(med.stock), expiry: med.expiry }); setShowModal(true); };
+  const openEdit = (med: any) => { setEditMed(med); setForm({ name: med.name, type: med.type, price: String(med.price), stock: String(med.stock), expiry: med.expiry }); setShowModal(true); };
 
   const handleSave = async () => {
-    if (!form.name || !form.price || !form.stock) { toast({ title: "Error", description: "Fill required fields", variant: "destructive" }); return; }
+    if (!form.name || String(form.price) === "" || String(form.stock) === "") { toast({ title: "Error", description: "Fill required fields", variant: "destructive" }); return; }
     try {
       if (editMed) {
         await api.updateMedicine(editMed.id, form);
@@ -63,6 +62,7 @@ export default function PharmacistMedicines() {
   };
 
   const handleDelete = async (id: string) => {
+    if (!confirm("Delete this medicine?")) return;
     try {
       await api.deleteMedicine(id);
       toast({ title: "Deleted", description: "Medicine removed" });
@@ -80,7 +80,7 @@ export default function PharmacistMedicines() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search medicines..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 rounded-xl" />
           </div>
-          <Button onClick={openAdd} className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">
+          <Button onClick={openAdd} className="rounded-xl bg-gradient-to-r from-primary to-secondary border-0">
             <Plus className="h-4 w-4 mr-1" /> Add Medicine
           </Button>
         </div>
@@ -144,7 +144,7 @@ export default function PharmacistMedicines() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowModal(false)} className="rounded-xl">Cancel</Button>
-            <Button onClick={handleSave} className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">{editMed ? "Update" : "Add"} Medicine</Button>
+            <Button onClick={handleSave} className="rounded-xl bg-gradient-to-r from-primary to-secondary border-0">{editMed ? "Update" : "Add"} Medicine</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

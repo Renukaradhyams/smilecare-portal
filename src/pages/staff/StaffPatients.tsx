@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, Eye, Edit2 } from "lucide-react";
 import { StaffLayout } from "@/components/staff/StaffLayout";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,9 @@ export default function StaffPatients() {
   const navigate = useNavigate();
   const [patients, setPatients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") || "");
+  useEffect(() => { setSearch(params.get("q") || ""); }, [params]);
 
   const fetchPatients = async () => {
     try {
@@ -26,12 +28,11 @@ export default function StaffPatients() {
   };
 
   useEffect(() => { 
-    if (!localStorage.getItem("staffAuthToken")) navigate("/staff/login");
     fetchPatients();
   }, [navigate]);
 
   const filtered = (Array.isArray(patients) ? patients : []).filter((p) =>
-    p.name?.toLowerCase().includes(search.toLowerCase()) || p.id?.toString().toLowerCase().includes(search.toLowerCase())
+    p.name?.toLowerCase().includes(search.toLowerCase()) || p.id?.toString().toLowerCase().includes(search.toLowerCase()) || p.phone?.replace(/\s/g, "").includes(search)
   );
 
   return (
@@ -43,7 +44,7 @@ export default function StaffPatients() {
             <Input placeholder="Search patients..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 rounded-xl" />
           </div>
           <Link to="/staff/add-patient">
-            <Button className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">Add Patient</Button>
+            <Button className="rounded-xl bg-gradient-to-r from-primary to-secondary border-0">Add Patient</Button>
           </Link>
         </div>
       </div>
@@ -68,7 +69,7 @@ export default function StaffPatients() {
                   <TableCell className="font-mono text-xs text-muted-foreground">{p.id}</TableCell>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-primary-foreground text-xs font-medium uppercase">
+                      <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-primary-foreground text-xs font-medium ">
                         {p.name?.split(" ").map((n: string) => n[0]).join("")}
                       </div>
                       <span className="font-medium text-foreground">{p.name}</span>

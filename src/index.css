@@ -451,3 +451,11 @@
     background: linear-gradient(120deg, hsl(200 20% 97%) 0%, hsl(210 20% 93%) 100%);
   }
 }
+
+/* Printing a receipt or prescription prints only that, not the page behind it. */
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute !important; inset: 0 auto auto 0 !important; transform: none !important; width: 100%; max-width: none; border: 0; box-shadow: none; }
+  .print-area button { display: none; }
+}

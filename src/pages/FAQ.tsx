@@ -1,3 +1,4 @@
+import { clinic, telLink } from "@/lib/clinic";
 import { Link } from "react-router-dom";
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
@@ -22,11 +23,11 @@ const faqCategories = [
     faqs: [
       {
         question: "What are your clinic timings?",
-        answer: "Gouravi Dental Clinic is open Monday to Saturday from 9:00 AM to 8:00 PM. On Sundays, we only provide emergency dental services. We recommend booking an appointment in advance to ensure minimal waiting time.",
+        answer: "GowraVi Facio-Dental Clinic is open Monday to Saturday from 9:00 AM to 8:00 PM. On Sundays, we only provide emergency dental services. We recommend booking an appointment in advance to ensure minimal waiting time.",
       },
       {
         question: "How do I book an appointment?",
-        answer: "You can book an appointment through our website by visiting the Appointment page, calling us at +91 98765 43210, or sending us a WhatsApp message. Online bookings are confirmed within 24 hours.",
+        answer: `You can book an appointment through our website by visiting the Appointment page, calling us at ${clinic.phone}, or sending us a WhatsApp message. Online bookings are confirmed within 24 hours.`,
       },
       {
         question: "Do you accept walk-in patients?",
@@ -70,7 +71,7 @@ const faqCategories = [
       },
       {
         question: "What is the cost of teeth whitening?",
-        answer: "Professional teeth whitening at Gouravi starts from ₹8,000 for in-office laser whitening. We also offer take-home whitening kits at ₹5,000. The exact cost depends on the treatment chosen and the level of whitening desired.",
+        answer: "Professional teeth whitening at GowraVi starts from ₹8,000 for in-office laser whitening. We also offer take-home whitening kits at ₹5,000. The exact cost depends on the treatment chosen and the level of whitening desired.",
       },
       {
         question: "Do you offer EMI or payment plans?",
@@ -88,7 +89,7 @@ const faqCategories = [
     faqs: [
       {
         question: "What should I do in a dental emergency?",
-        answer: "For dental emergencies like severe toothache, knocked-out tooth, or broken tooth, call our emergency helpline immediately at +91 98765 43210. We provide 24/7 emergency services. For a knocked-out tooth, try to preserve it in milk and reach us within 30 minutes for the best chance of reimplantation.",
+        answer: `For dental emergencies like severe toothache, knocked-out tooth, or broken tooth, call our emergency helpline immediately at ${clinic.phone}. We provide 24/7 emergency services. For a knocked-out tooth, try to preserve it in milk and reach us within 30 minutes for the best chance of reimplantation.`,
       },
       {
         question: "How do I care for my teeth after treatment?",
@@ -115,7 +116,7 @@ export default function FAQ() {
     <Layout>
       <SEOHead 
         title="FAQ"
-        description="Find answers to frequently asked questions about Gouravi Dental Clinic services, treatments, costs, and appointments."
+        description="Find answers to frequently asked questions about GowraVi Facio-Dental Clinic services, treatments, costs, and appointments."
       />
 
       {/* Dark Premium Hero */}
@@ -281,10 +282,10 @@ export default function FAQ() {
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
-              <a href="tel:+919876543210">
+              <a href={telLink()}>
                 <Button size="lg" variant="outline" className="border-background/20 text-background hover:bg-background/10 text-base px-8 py-6">
                   <Phone className="mr-2 h-5 w-5" />
-                  Call: +91 98765 43210
+                  Call: {clinic.phone}
                 </Button>
               </a>
             </div>

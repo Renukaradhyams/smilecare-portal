@@ -1,3 +1,4 @@
+import { clinic } from "@/lib/clinic";
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Clock, Facebook, Instagram, Twitter, Linkedin, ArrowRight, Send } from "lucide-react";
 import { motion } from "framer-motion";
@@ -33,7 +34,7 @@ export function Footer() {
   return (
     <footer className="relative overflow-hidden">
       {/* Emergency banner - 3D glass */}
-      <div className="relative bg-gradient-to-r from-primary via-primary to-accent py-5">
+      <div className="relative bg-gradient-to-r from-primary via-primary to-secondary py-5">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIyMCIgY3k9IjIwIiByPSIxIiBmaWxsPSJ3aGl0ZSIgb3BhY2l0eT0iMC4xIi8+PC9zdmc+')] opacity-30" />
         <div className="container-custom relative">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4">
@@ -47,7 +48,7 @@ export function Footer() {
               </motion.div>
               <div>
                 <p className="text-sm text-primary-foreground/80">24/7 Emergency</p>
-                <p className="text-xl font-bold text-primary-foreground">+91 98765 43210</p>
+                <p className="text-xl font-bold text-primary-foreground">{clinic.phone}</p>
               </div>
             </div>
             <p className="text-primary-foreground/90 text-center md:text-right font-medium">
@@ -80,7 +81,7 @@ export function Footer() {
                 className="flex items-center gap-3 group"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-primary-foreground font-bold text-xl shadow-lg">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-foreground font-bold text-xl shadow-lg">
                   G
                 </div>
                 <div className="flex flex-col">
@@ -152,20 +153,20 @@ export function Footer() {
                       <MapPin className="h-4 w-4 text-primary" />
                     </div>
                     <span className="text-background/70 text-sm">
-                      2nd Main 3rd Cross Rd, MCC B Block, Kuvempu Nagar, Davanagere, Karnataka 577004
+                      {clinic.address}
                     </span>
                   </li>
                   <li className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 flex-shrink-0">
                       <Phone className="h-4 w-4 text-primary" />
                     </div>
-                    <span className="text-background/70 text-sm">+91 98765 43210</span>
+                    <span className="text-background/70 text-sm">{clinic.phone}</span>
                   </li>
                   <li className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 flex-shrink-0">
                       <Mail className="h-4 w-4 text-primary" />
                     </div>
-                    <span className="text-background/70 text-sm">info@aradhyanextgenlabs.online</span>
+                    <span className="text-background/70 text-sm">{clinic.email}</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 flex-shrink-0 mt-0.5">

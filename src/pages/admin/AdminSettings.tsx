@@ -1,95 +1,74 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { Settings, Building2, Clock, Bell, Shield } from "lucide-react";
+import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { ChangePassword } from "@/components/ChangePassword";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
+import { clinic } from "@/lib/clinic";
+
+const TEXT = [["clinicName", "Clinic name", "text"], ["phone", "Phone", "tel"], ["email", "Email", "email"], ["address", "Address", "text"], ["openTime", "Opens at", "time"], ["closeTime", "Closes at", "time"]];
+const SWITCHES = [
+  ["emailConfirmations", "Email patients when they book"],
+  ["emailReminders", "Email patients about an hour before their visit"],
+  ["emailClinicAlerts", "Email the clinic about new bookings and website messages"],
+];
 
 export default function AdminSettings() {
-  const navigate = useNavigate();
   const { toast } = useToast();
-  const [clinicName, setClinicName] = useState("GowraVi Facio-Dental Clinic");
-  const [phone, setPhone] = useState("+91 98765 43210");
-  const [email, setEmail] = useState("info@gouravidental.com");
-  const [address, setAddress] = useState("2nd Main 3rd Cross Rd,MCC B Block, Kuvempu Nagar,Davanagere, Karnataka 577004");
-  const [openTime, setOpenTime] = useState("09:00");
-  const [closeTime, setCloseTime] = useState("20:00");
+  const [form, setForm] = useState<Record<string, string> | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api.getSettings().then(setForm).catch((err) => toast({ title: "Could not load settings", description: err.message, variant: "destructive" }));
+  }, [toast]);
 
-  useEffect(() => { if (!localStorage.getItem("adminAuthToken")) navigate("/admin/login"); }, [navigate]);
-
-  const handleSave = () => {
-    toast({ title: "Settings Saved", description: "Clinic configuration updated successfully." });
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const saved = await api.saveSettings(form);
+      setForm(saved);
+      Object.keys(clinic).forEach((k) => { (clinic as any)[k] = saved[k]; });
+      toast({ title: "Settings saved" });
+    } catch (err: any) {
+      toast({ title: "Not saved", description: err.message, variant: "destructive" });
+    } finally { setBusy(false); }
   };
 
   return (
-    <AdminLayout title="Settings" subtitle="Manage clinic configuration">
+    <AdminLayout title="Settings" subtitle="Clinic details, emails and your password">
       <div className="max-w-3xl space-y-6">
-        {/* Clinic Info */}
-        <div className="bg-card rounded-2xl border p-6">
-          <div className="flex items-center gap-3 mb-6">
-            <Building2 className="w-5 h-5 text-primary" />
-            <h3 className="text-lg font-bold text-foreground">Clinic Information</h3>
-          </div>
-          <div className="space-y-4">
-            <div><Label>Clinic Name</Label><Input value={clinicName} onChange={(e) => setClinicName(e.target.value)} className="mt-1 rounded-xl" /></div>
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} className="mt-1 rounded-xl" /></div>
-              <div><Label>Email</Label><Input value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 rounded-xl" /></div>
-            </div>
-            <div><Label>Address</Label><Input value={address} onChange={(e) => setAddress(e.target.value)} className="mt-1 rounded-xl" /></div>
-          </div>
-        </div>
-
-        {/* Working Hours */}
-        <div className="bg-card rounded-2xl border p-6">
-          <div className="flex items-center gap-3 mb-6">
-            <Clock className="w-5 h-5 text-primary" />
-            <h3 className="text-lg font-bold text-foreground">Working Hours</h3>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div><Label>Opening Time</Label><Input type="time" value={openTime} onChange={(e) => setOpenTime(e.target.value)} className="mt-1 rounded-xl" /></div>
-            <div><Label>Closing Time</Label><Input type="time" value={closeTime} onChange={(e) => setCloseTime(e.target.value)} className="mt-1 rounded-xl" /></div>
-          </div>
-        </div>
-
-        {/* Notifications */}
-        <div className="bg-card rounded-2xl border p-6">
-          <div className="flex items-center gap-3 mb-6">
-            <Bell className="w-5 h-5 text-primary" />
-            <h3 className="text-lg font-bold text-foreground">Notification Preferences</h3>
-          </div>
-          <div className="space-y-3">
-            {["Email notifications for new appointments", "SMS reminders for patients", "Daily summary report"].map((item) => (
-              <label key={item} className="flex items-center gap-3 p-3 rounded-xl hover:bg-muted/50 cursor-pointer transition-colors">
-                <input type="checkbox" defaultChecked className="w-5 h-5 rounded accent-primary" />
-                <span className="text-sm text-foreground">{item}</span>
-              </label>
-            ))}
-          </div>
-        </div>
-
-        {/* Security */}
-        <div className="bg-card rounded-2xl border p-6">
-          <div className="flex items-center gap-3 mb-6">
-            <Shield className="w-5 h-5 text-primary" />
-            <h3 className="text-lg font-bold text-foreground">Security</h3>
-          </div>
-          <div className="space-y-4">
-            <div><Label>Current Password</Label><Input type="password" placeholder="••••••••" className="mt-1 rounded-xl" /></div>
-            <div className="grid grid-cols-2 gap-4">
-              <div><Label>New Password</Label><Input type="password" placeholder="••••••••" className="mt-1 rounded-xl" /></div>
-              <div><Label>Confirm Password</Label><Input type="password" placeholder="••••••••" className="mt-1 rounded-xl" /></div>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end">
-          <Button onClick={handleSave} className="rounded-xl bg-gradient-to-r from-primary to-accent border-0">
-            <Settings className="w-4 h-4 mr-2" /> Save Settings
-          </Button>
-        </div>
+        {!form ? <p className="text-muted-foreground">Loading...</p> : (
+          <form onSubmit={save} className="space-y-6">
+            <section className="bg-card border rounded-2xl p-6">
+              <h2 className="text-lg font-semibold">Clinic details</h2>
+              <p className="text-sm text-muted-foreground mb-4">Shown on the website, in emails and on receipts. Doctor timings are set on the Doctors page.</p>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {TEXT.map(([k, label, type]) => (
+                  <div key={k} className={`space-y-1.5 ${k === "address" || k === "clinicName" ? "sm:col-span-2" : ""}`}>
+                    <Label htmlFor={k}>{label}</Label>
+                    <Input id={k} type={type} required value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="rounded-xl" />
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section className="bg-card border rounded-2xl p-6">
+              <h2 className="text-lg font-semibold mb-3">Emails</h2>
+              {SWITCHES.map(([k, label]) => (
+                <label key={k} className="flex items-center gap-3 py-2 cursor-pointer">
+                  <input type="checkbox" checked={form[k] === "1"} onChange={(e) => setForm({ ...form, [k]: e.target.checked ? "1" : "0" })} className="w-5 h-5 accent-primary" />
+                  {label}
+                </label>
+              ))}
+            </section>
+            <Button type="submit" disabled={busy} className="rounded-xl">{busy ? "Saving..." : "Save settings"}</Button>
+          </form>
+        )}
+        <section className="bg-card border rounded-2xl p-6">
+          <h2 className="text-lg font-semibold mb-4">Change your password</h2>
+          <ChangePassword role="admin" />
+        </section>
       </div>
     </AdminLayout>
   );
