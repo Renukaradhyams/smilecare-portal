@@ -28,7 +28,6 @@ import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";
 import { ServiceCard } from "@/components/ui/service-card";
 import { DoctorCard } from "@/components/ui/doctor-card";
-import { TestimonialCard } from "@/components/ui/testimonial-card";
 import { SEOHead } from "@/components/SEOHead";
 import { useDoctors } from "@/hooks/useDoctors";
 import { HygieneSection } from "@/components/sections/HygieneSection";
@@ -78,27 +77,6 @@ const services = [
   { icon: Syringe, title: "Dental Implants", description: "Permanent tooth replacement solutions that look and feel like natural teeth." },
   { icon: Baby, title: "Pediatric Dentistry", description: "Gentle dental care specifically designed for children in a friendly environment." },
   { icon: Sparkles, title: "Cosmetic Dentistry", description: "Transform your smile with veneers, bonding, and smile makeover treatments." },
-];
-
-const testimonials = [
-  {
-    name: "Rahul Mehta",
-    location: "Mumbai",
-    rating: 5,
-    text: "Exceptional service! Dr. Sharma fixed my alignment issues with Invisalign. The staff is friendly and the clinic is spotlessly clean. Highly recommended!",
-  },
-  {
-    name: "Sneha Patel",
-    location: "Pune",
-    rating: 5,
-    text: "I was terrified of root canals, but Dr. Kumar made the entire process painless. The technology they use is truly world-class. Thank you Aradhya Hospital!",
-  },
-  {
-    name: "Amit Singh",
-    location: "Delhi",
-    rating: 5,
-    text: "Got my dental implants done here and the results are amazing! Natural looking and comfortable. The team is professional and caring.",
-  },
 ];
 
 // Optimized lazy image component
@@ -644,43 +622,6 @@ export default function Index() {
 
       {/* Before/After Section */}
       <BeforeAfterSection />
-
-      {/* Testimonials Section */}
-      <section className="section-padding relative bg-blobs">
-        <div className="container-custom relative z-10">
-          <SectionHeader
-            badge="Testimonials"
-            title="What Patients Could Say"
-            description="Sample reviews, shown for demonstration."
-          />
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
-              <motion.div
-                key={testimonial.name}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.4, delay: index * 0.1 }}
-              >
-                <TestimonialCard {...testimonial} />
-              </motion.div>
-            ))}
-          </div>
-          <motion.div 
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <Link to="/testimonials">
-              <Button variant="outline" size="lg" className="rounded-xl border-primary/30 hover:bg-primary/5">
-                Read More Reviews
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
 
 
       {/* Final CTA Section */}

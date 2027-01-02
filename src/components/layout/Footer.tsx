@@ -171,7 +171,6 @@ export function Footer() {
               <p>© {new Date().getFullYear()} Aradhya Hospital Management. All rights reserved.</p>
               <div className="flex items-center gap-6">
                 <Link to="/faq" className="hover:text-teal-300 transition-colors">FAQ</Link>
-                <Link to="/testimonials" className="hover:text-teal-300 transition-colors">Testimonials</Link>
                 <Link to="/privacy" className="hover:text-teal-300 transition-colors">Privacy Policy</Link>
               </div>
             </div>

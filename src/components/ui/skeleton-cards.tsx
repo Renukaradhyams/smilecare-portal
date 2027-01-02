@@ -50,36 +50,6 @@ export function SkeletonDoctorCard({ className }: SkeletonProps) {
   );
 }
 
-export function SkeletonTestimonialCard({ className }: SkeletonProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className={cn("bg-card rounded-2xl border p-6", className)}
-    >
-      <div className="animate-pulse space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="h-12 w-12 bg-muted rounded-full" />
-          <div className="space-y-2">
-            <div className="h-4 bg-muted rounded w-24" />
-            <div className="h-3 bg-muted rounded w-16" />
-          </div>
-        </div>
-        <div className="flex gap-1">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="h-4 w-4 bg-muted rounded" />
-          ))}
-        </div>
-        <div className="space-y-2">
-          <div className="h-3 bg-muted rounded" />
-          <div className="h-3 bg-muted rounded" />
-          <div className="h-3 bg-muted rounded w-4/5" />
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
 export function SkeletonServiceCard({ className }: SkeletonProps) {
   return (
     <motion.div

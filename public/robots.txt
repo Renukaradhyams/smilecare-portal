@@ -27,6 +27,5 @@ Allow: /doctors
 Allow: /appointment
 Allow: /contact
 Allow: /gallery
-Allow: /testimonials
 Allow: /faq
 Allow: /blog
