@@ -47,9 +47,12 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use('/api', apiRouter);
-
 let dbStatus = 'initializing';
+// Nothing is answered until the database is connected and updated.
+app.use('/api', (_req, res, next) => (dbStatus === 'connected'
+  ? next()
+  : res.status(503).set('Retry-After', '10').json({ success: false, message: 'The system is starting. Please try again in a minute.' })));
+app.use('/api', apiRouter);
 
 app.get('/health', (_req, res) => {
   res.json({ 
@@ -95,23 +98,25 @@ app.listen(PORT, () => {
     if (!hasRequiredDbConfig) {
       console.error('db.warn:', dbConfigError.message);
       dbStatus = 'config_missing';
-    } else {
+      return;
+    }
+    // Keep trying, so a database that is down at start does not need a manual restart.
+    for (let wait = 2; ; wait = Math.min(wait * 2, 60)) {
       try {
         console.log('db.status: connecting to MySQL in background...');
         await testDatabaseConnection();
         await initializeDatabase();
         dbStatus = 'connected';
         console.log('db.status: initialization complete.');
-        
-        // Start scheduler only after DB is ready
         startScheduler();
+        return;
       } catch (error) {
-        console.error('db.error: background startup failed:', error.message);
         dbStatus = 'failed';
+        console.error(`db.error: startup failed, trying again in ${wait}s:`, error.message);
+        await new Promise((resolve) => { setTimeout(resolve, wait * 1000); });
       }
     }
   };
-
   initializeInBackground();
 });
 

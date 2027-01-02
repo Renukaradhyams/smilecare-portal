@@ -90,6 +90,8 @@ export function FloatingActions() {
 
       {/* Main button */}
       <motion.button
+        aria-label={isOpen ? "Close quick actions" : "Open quick actions"}
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
           "flex h-14 w-14 items-center justify-center rounded-full shadow-xl transition-colors",

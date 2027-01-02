@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Calendar, Clock, Award, GraduationCap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DoctorPhoto } from "@/components/ui/doctor-photo";
 import { Link } from "react-router-dom";
 
 interface Doctor {
@@ -47,6 +48,7 @@ export function DoctorProfileModal({ doctor, isOpen, onClose }: DoctorProfileMod
             {/* Close button */}
             <button
               onClick={onClose}
+              aria-label="Close"
               className="absolute top-4 right-4 p-2 rounded-full bg-muted hover:bg-muted/80 transition-colors z-10"
             >
               <X className="h-5 w-5" />
@@ -54,11 +56,7 @@ export function DoctorProfileModal({ doctor, isOpen, onClose }: DoctorProfileMod
 
             {/* Doctor image */}
             <div className="relative h-72 md:h-80 overflow-hidden">
-              <img
-                src={doctor.image}
-                alt={doctor.name}
-                className="w-full h-full object-cover"
-              />
+              <DoctorPhoto name={doctor.name} image={doctor.image} />
               <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent" />
             </div>
 
@@ -104,7 +102,7 @@ export function DoctorProfileModal({ doctor, isOpen, onClose }: DoctorProfileMod
                     <Award className="h-4 w-4" />
                     <span className="text-sm font-medium">Experience</span>
                   </div>
-                  <p className="text-lg font-semibold text-foreground">{doctor.experience}</p>
+                  <p className="text-lg font-semibold text-foreground">{doctor.experience || "Ask us"}</p>
                 </div>
                 <div className="bg-muted/50 rounded-xl p-4">
                   <div className="flex items-center gap-2 text-primary mb-1">
@@ -112,44 +110,6 @@ export function DoctorProfileModal({ doctor, isOpen, onClose }: DoctorProfileMod
                     <span className="text-sm font-medium">Availability</span>
                   </div>
                   <p className="text-lg font-semibold text-foreground">{doctor.availability}</p>
-                </div>
-              </motion.div>
-
-              {/* Bio */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="mb-6"
-              >
-                <h3 className="text-lg font-semibold text-foreground mb-2">About</h3>
-                <p className="text-muted-foreground leading-relaxed">
-                  {doctor.bio || `${doctor.name} is a highly skilled ${doctor.specialization.toLowerCase()} with ${doctor.experience.toLowerCase()} of experience in dental care. Known for patient-centric approach and expertise in the latest dental techniques and technologies.`}
-                </p>
-              </motion.div>
-
-              {/* Expertise */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.45 }}
-                className="mb-8"
-              >
-                <h3 className="text-lg font-semibold text-foreground mb-3">Areas of Expertise</h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    doctor.specialization,
-                    "Preventive Care",
-                    "Patient Education",
-                    "Digital Dentistry",
-                  ].map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-3 py-1 bg-secondary text-secondary-foreground rounded-full text-sm"
-                    >
-                      {skill}
-                    </span>
-                  ))}
                 </div>
               </motion.div>
 
@@ -162,7 +122,7 @@ export function DoctorProfileModal({ doctor, isOpen, onClose }: DoctorProfileMod
                 <Link to="/appointment" onClick={onClose}>
                   <Button className="w-full btn-shine" size="lg">
                     <Calendar className="mr-2 h-5 w-5" />
-                    Book Appointment with {doctor.name.split(" ")[0]}
+                    Book an appointment
                   </Button>
                 </Link>
               </motion.div>

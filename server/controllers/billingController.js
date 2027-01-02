@@ -35,4 +35,16 @@ const cancelInvoice = handle(async (req, res) => {
   res.json({ success: true, message: 'Bill cancelled' });
 });
 
-module.exports = { listInvoices, addInvoice, payInvoice, cancelInvoice };
+// Admin only. The bill stays on record with who refunded it and why; write a new bill for the right amount.
+const refundInvoice = handle(async (req, res) => {
+  const reason = clean(req.body?.reason, 255);
+  if (!reason) throw new HttpError(400, 'Enter the reason for the refund');
+  const [r] = await pool.query(
+    "UPDATE invoices SET status = 'Refunded', refundReason = ?, refundedBy = ?, refundedAt = ? WHERE id = ? AND status = 'Paid'",
+    [reason, req.user.name, new Date(), req.params.id]
+  );
+  if (!r.affectedRows) throw new HttpError(409, 'Only a paid bill can be refunded');
+  res.json({ success: true, message: 'Refund recorded' });
+});
+
+module.exports = { refundInvoice, listInvoices, addInvoice, payInvoice, cancelInvoice };

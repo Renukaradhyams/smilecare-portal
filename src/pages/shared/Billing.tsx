@@ -9,10 +9,11 @@ import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
 import { clinic } from "@/lib/clinic";
 import { rupees } from "@/lib/dates";
+import { roleFromPath } from "@/lib/session";
 
 const METHODS = ["Cash", "UPI", "Card", "Insurance"];
-const TABS = ["Pending", "Paid", "Cancelled", "All"];
-const COLORS: Record<string, string> = { Paid: "bg-success/10 text-success", Pending: "bg-warning/10 text-warning", Cancelled: "bg-muted text-muted-foreground" };
+const TABS = ["Pending", "Paid", "Refunded", "Cancelled", "All"];
+const COLORS: Record<string, string> = { Paid: "bg-success/10 text-success", Pending: "bg-warning/10 text-warning", Cancelled: "bg-muted text-muted-foreground", Refunded: "bg-destructive/10 text-destructive" };
 const select = "w-full h-11 rounded-xl border bg-background px-3 text-sm";
 
 export default function Billing({ layout: Layout }: { layout: any }) {
@@ -27,6 +28,9 @@ export default function Billing({ layout: Layout }: { layout: any }) {
   const [form, setForm] = useState({ patientId: params.get("patient") || "", description: "", amount: "" });
   const [paying, setPaying] = useState<any>(null);
   const [receipt, setReceipt] = useState<any>(null);
+  const [refunding, setRefunding] = useState<any>(null);
+  const [reason, setReason] = useState("");
+  const isAdmin = roleFromPath() === "admin";
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -54,7 +58,7 @@ export default function Billing({ layout: Layout }: { layout: any }) {
         <div className="bg-card border rounded-2xl p-5"><p className="text-sm text-muted-foreground">Collected</p><p className="text-2xl font-bold">{rupees(sum("Paid"))}</p></div>
       </div>
       <div className="flex flex-wrap gap-3 items-center mb-4">
-        <div className="flex bg-muted rounded-xl p-1">
+        <div className="flex max-w-full overflow-x-auto bg-muted rounded-xl p-1">
           {TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 text-sm rounded-lg font-medium ${tab === t ? "bg-background shadow-sm" : "text-muted-foreground"}`}>{t}</button>)}
         </div>
         <div className="relative flex-1 min-w-[200px]">
@@ -70,6 +74,7 @@ export default function Billing({ layout: Layout }: { layout: any }) {
               <p className="font-semibold">{b.patientName}</p>
               <p className="text-sm text-muted-foreground">{b.id} · {b.date}{b.paymentMethod ? ` · ${b.paymentMethod}` : ""}</p>
               <p className="text-sm">{b.description}</p>
+              {b.status === "Refunded" && <p className="text-sm text-muted-foreground">Refunded by {b.refundedBy}: {b.refundReason}</p>}
             </div>
             <p className="text-lg font-bold">{rupees(b.amount)}</p>
             <span className={`text-sm font-medium rounded-lg px-2.5 py-1 ${COLORS[b.status]}`}>{b.status}</span>
@@ -79,6 +84,7 @@ export default function Billing({ layout: Layout }: { layout: any }) {
                 <Button size="sm" variant="ghost" className="rounded-lg text-destructive" disabled={busy} onClick={() => confirm(`Cancel bill ${b.id}?`) && run(() => api.cancelInvoice(b.id))}>Cancel</Button>
               </>}
               {b.status === "Paid" && <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setReceipt(b)}>Receipt</Button>}
+              {b.status === "Paid" && isAdmin && <Button size="sm" variant="ghost" className="rounded-lg text-destructive" onClick={() => { setReason(""); setRefunding(b); }}>Refund</Button>}
             </div>
           </div>
         ))}
@@ -108,6 +114,17 @@ export default function Billing({ layout: Layout }: { layout: any }) {
           <div className="grid grid-cols-2 gap-3">
             {METHODS.map((m) => <Button key={m} variant="outline" disabled={busy} className="rounded-xl h-12" onClick={() => run(() => api.payInvoice(paying.id, m), () => setPaying(null))}>{m}</Button>)}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!refunding} onOpenChange={() => setRefunding(null)}>
+        <DialogContent className="rounded-2xl">
+          <DialogHeader><DialogTitle>Refund {rupees(refunding?.amount)} to {refunding?.patientName}</DialogTitle></DialogHeader>
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); run(() => api.refundInvoice(refunding.id, reason), () => setRefunding(null)); }}>
+            <p className="text-sm text-muted-foreground">This records the refund. Give the money back yourself. To correct an amount, refund this bill and make a new one. Medicine stock does not change.</p>
+            <div className="space-y-1.5"><Label htmlFor="rr">Reason</Label><Input id="rr" required value={reason} onChange={(e) => setReason(e.target.value)} className="rounded-xl" /></div>
+            <Button type="submit" variant="destructive" disabled={busy} className="w-full rounded-xl">Record refund</Button>
+          </form>
         </DialogContent>
       </Dialog>
 

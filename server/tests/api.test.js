@@ -26,7 +26,7 @@ const ok = (r, status = 200) => { assert.equal(r.status, status, JSON.stringify(
 
 before(async () => {
   if (skip) return;
-  server = spawn(process.execPath, [path.join(__dirname, '../../server.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: ['ignore', 'pipe', 'inherit'] });
+  server = spawn(process.execPath, [path.join(__dirname, '../../server.js')], { env: { ...process.env, PORT: String(PORT), FORM_LIMIT: '200' }, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((resolve, reject) => {
     server.stdout.on('data', (d) => { if (String(d).includes('initialization complete')) resolve(); });
     setTimeout(() => reject(new Error('server did not start')), 30000).unref();
@@ -43,6 +43,7 @@ after(() => server?.kill());
 const openAllDay = async () => {
   const { data } = ok(await call('GET', '/admin/doctors', { as: 'admin' }));
   for (const d of data) ok(await call('PATCH', `/admin/doctors/${d.id}`, { as: 'admin', body: { workingHoursStart: '00:00', workingHoursEnd: '23:55', slotDuration: 5 } }));
+  ok(await call('PUT', '/admin/settings', { as: 'admin', body: { closedDays: '' } }));
 };
 const todayIST = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
 const plus = (days) => new Date(Date.parse(`${todayIST()}T00:00:00Z`) + days * 864e5).toISOString().slice(0, 10);
@@ -85,20 +86,22 @@ test('a slot can only be booked once, even at the same moment', { skip }, async 
   assert.equal(results.filter((r) => r.status === 409).length, 14);
 });
 
-test('public booking: checks input, never renames a patient, tracking stays private', { skip }, async () => {
+test('public booking: checks input, keeps family members apart, tracking stays private', { skip }, async () => {
   const date = plus(4);
   const slots = await freeSlots(date);
   const mine = phone();
   const body = { patientName: 'Kavya Rao', patientPhone: mine, patientEmail: '', doctorId: users.doctor.id, date, timeSlot: slots[0], treatmentType: 'Root Canal' };
   const { appointment } = ok(await call('POST', '/appointments', { body }), 201);
-  ok(await call('POST', '/appointments', { body: { ...body, patientName: 'Someone Else', timeSlot: slots[1] } }), 201);
+  ok(await call('POST', '/appointments', { body: { ...body, patientName: 'Arjun Rao', timeSlot: slots[1] } }), 201);
   const list = ok(await call('GET', '/admin/patients', { as: 'staff' })).data.filter((p) => p.phone === mine);
-  assert.deepEqual(list.map((p) => p.name), ['Kavya Rao']);
+  assert.deepEqual(list.map((p) => p.name).sort(), ['Arjun Rao', 'Kavya Rao']);
+  ok(await call('POST', '/appointments', { body: { ...body, patientName: ' kavya  RAO', patientPhone: `+91 ${mine}`, timeSlot: slots[5] } }), 201);
+  assert.equal(ok(await call('GET', '/admin/patients', { as: 'staff' })).data.filter((p) => p.phone?.endsWith(mine)).length, 2);
   const tracked = ok(await call('GET', `/appointments/track/${appointment.id}`));
   assert.equal(tracked.patientName, 'Kavya R.');
   assert.ok(!('treatmentType' in tracked) && !('patientPhone' in tracked));
-  for (const bad of [{ date: plus(-1) }, { date: '2027-02-31' }, { timeSlot: 'whenever' }, { patientPhone: '12' }, { doctorId: 'nobody' }]) {
-    assert.equal((await call('POST', '/appointments', { body: { ...body, timeSlot: slots[2], ...bad } })).status, 400, JSON.stringify(bad));
+  for (const bad of [{ date: plus(-1) }, { date: '2027-02-31' }, { timeSlot: 'whenever' }, { patientPhone: '12' }, { patientEmail: 'not-an-email' }, { doctorId: 'nobody' }]) {
+    assert.equal((await call('POST', '/appointments', { body: { ...body, timeSlot: slots[2], patientName: 'Kavya Rao', ...bad } })).status, 400, JSON.stringify(bad));
   }
 });
 
@@ -169,6 +172,9 @@ test('patient: real registration, own data only, no taking over a record', { ski
   assert.equal(me.patient.id, patient.id);
   assert.equal(me.appointments.length, 0);
   assert.equal((await call('POST', '/register', { body: { ...body, email: 'other@example.com', phone: `+91 ${mine}` } })).status, 409);
+  // A child with the same phone gets a separate record
+  const child = ok(await call('POST', '/register', { body: { ...body, name: 'New Child', email: `c${mine}@example.com` } }), 201);
+  assert.notEqual(child.patient.id, patient.id);
   const date = plus(5);
   const [timeSlot] = await freeSlots(date);
   const { appointment } = ok(await call('POST', '/patient/appointments', { token, body: { patientId: 'GC01', doctorId: users.doctor.id, date, timeSlot, treatmentType: 'Cleaning' } }), 201);
@@ -202,6 +208,103 @@ test('patient edits change only what was sent; records with visits are protected
   assert.match(p.registeredDate, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal((await call('DELETE', `/admin/patients/${users.patient.id}`, { as: 'admin' })).status, 409);
   ok(await call('DELETE', `/admin/patients/${id}`, { as: 'admin' }));
+});
+
+test('times never overlap, even after the visit length changes', { skip }, async () => {
+  const doctor = (body) => call('PATCH', `/admin/doctors/${users.doctor.id}`, { as: 'admin', body });
+  const date = plus(20);
+  ok(await doctor({ workingHoursStart: '09:00', workingHoursEnd: '12:00', slotDuration: 30 }));
+  const body = { patientName: 'Long Visit', patientPhone: phone(), doctorId: users.doctor.id, date, treatmentType: 'Cleaning' };
+  ok(await call('POST', '/appointments', { body: { ...body, timeSlot: '09:00 AM - 09:30 AM' } }), 201);
+  ok(await doctor({ slotDuration: 15 }));
+  assert.equal((await freeSlots(date))[0], '09:30 AM - 09:45 AM');
+  assert.equal((await call('POST', '/appointments', { body: { ...body, patientName: 'Other', timeSlot: '09:15 AM - 09:30 AM' } })).status, 409);
+  await openAllDay();
+});
+
+test('a patient cannot see two doctors at the same time', { skip }, async () => {
+  const other = ok(await call('GET', '/doctors')).find((d) => d.id !== users.doctor.id);
+  const date = plus(21);
+  const [timeSlot] = await freeSlots(date);
+  const body = { patientName: 'Two Places', patientPhone: phone(), date, timeSlot, treatmentType: 'Cleaning' };
+  ok(await call('POST', '/appointments', { body: { ...body, doctorId: users.doctor.id } }), 201);
+  assert.equal((await call('POST', '/appointments', { body: { ...body, doctorId: other.id } })).status, 409);
+});
+
+test('closed weekdays, holidays and doctor leave', { skip }, async () => {
+  const other = ok(await call('GET', '/doctors')).find((d) => d.id !== users.doctor.id);
+  const date = plus(25);
+  const [timeSlot] = await freeSlots(date);
+  const body = { patientName: 'Holiday', patientPhone: phone(), doctorId: users.doctor.id, date, timeSlot, treatmentType: 'Cleaning' };
+  const booked = ok(await call('POST', '/appointments', { body }), 201).appointment;
+  const leave = ok(await call('POST', '/closures', { as: 'staff', body: { doctorId: users.doctor.id, fromDate: date, toDate: date } }), 201);
+  assert.deepEqual(leave.affected.map((a) => a.id), [booked.id]);
+  assert.equal((await freeSlots(date)).length, 0);
+  assert.ok((await freeSlots(date, other.id)).length > 0);
+  const slot2 = (await freeSlots(plus(26)))[0];
+  ok(await call('POST', '/closures', { as: 'admin', body: { fromDate: plus(26), toDate: plus(27), reason: 'Festival' } }), 201);
+  assert.equal((await call('POST', '/admin/appointments', { as: 'staff', body: { ...body, date: plus(26), timeSlot: slot2 } })).status, 400);
+  assert.equal((await call('PATCH', `/admin/appointments/${booked.id}/reschedule`, { as: 'staff', body: { date: plus(27), timeSlot } })).status, 400);
+  for (const c of ok(await call('GET', '/closures', { as: 'staff' })).data) ok(await call('DELETE', `/closures/${c.id}`, { as: 'staff' }));
+  const weekday = String(new Date(`${date}T00:00:00Z`).getUTCDay());
+  ok(await call('PUT', '/admin/settings', { as: 'admin', body: { closedDays: weekday } }));
+  assert.match(ok(await call('GET', `/available-slots?date=${date}&doctorId=${other.id}`)).closed, /closed on/);
+  ok(await call('PUT', '/admin/settings', { as: 'admin', body: { closedDays: '' } }));
+  assert.equal((await call('POST', '/closures', { as: 'doctor', body: { fromDate: date } })).status, 403);
+});
+
+test('visit status follows a sensible order', { skip }, async () => {
+  const date = plus(22);
+  const [timeSlot] = await freeSlots(date);
+  const { id } = ok(await call('POST', '/appointments', { body: { patientName: 'Future', patientPhone: phone(), doctorId: users.doctor.id, date, timeSlot, treatmentType: 'Cleaning' } }), 201).appointment;
+  const set = async (status) => (await call('PATCH', `/admin/appointments/${id}/status`, { as: 'staff', body: { status } })).status;
+  assert.equal(await set('Completed'), 400);
+  assert.equal(await set('No Show'), 400);
+  assert.equal(await set('Cancelled'), 200);
+  assert.equal(await set('In Progress'), 400);
+  assert.equal(await set('Scheduled'), 200);
+});
+
+test('expired medicine is stopped at prescribing and at dispensing', { skip }, async () => {
+  const { id } = ok(await call('POST', '/pharmacist/medicines', { as: 'pharmacist', body: { name: 'Batch A', price: 10, stock: 20, expiry: plus(5) } }), 201);
+  const prescribe = () => call('POST', '/doctor/prescription', { as: 'doctor', body: { patientId: users.patient.id, medicines: [{ id, quantity: 1 }] } });
+  const rx = ok(await prescribe(), 201);
+  ok(await call('PATCH', `/pharmacist/medicines/${id}`, { as: 'pharmacist', body: { expiry: plus(-1) } }));
+  assert.equal((await prescribe()).status, 409);
+  const dispense = () => call('PATCH', `/pharmacist/prescriptions/${rx.id}/status`, { as: 'pharmacist', body: { status: 'Dispensed' } });
+  assert.equal((await dispense()).status, 409);
+  ok(await call('PATCH', `/pharmacist/medicines/${id}`, { as: 'pharmacist', body: { expiry: todayIST() } }));
+  ok(await dispense());
+});
+
+test('refunds: admin only, with a reason, and out of the totals', { skip }, async () => {
+  const { id } = ok(await call('POST', '/billing', { as: 'staff', body: { patientId: users.patient.id, description: 'Consultation', amount: 500 } }), 201);
+  const refund = (as, reason) => call('POST', `/billing/${id}/refund`, { as, body: { reason } });
+  assert.equal((await refund('admin', 'Too early')).status, 409);
+  ok(await call('POST', `/billing/${id}/pay`, { as: 'staff', body: { method: 'Cash' } }));
+  const paid = async () => ok(await call('GET', '/admin/reports', { as: 'admin' })).billing.paid;
+  const before = await paid();
+  assert.equal((await refund('staff', 'Wrong amount')).status, 403);
+  assert.equal((await refund('admin', ' ')).status, 400);
+  ok(await refund('admin', 'Wrong amount'));
+  assert.equal((await refund('admin', 'Again')).status, 409);
+  assert.equal(await paid(), before - 500);
+});
+
+test('the same person is added once; bad details are refused', { skip }, async () => {
+  const body = { name: 'Only Once', phone: phone() };
+  const results = await Promise.all([1, 2, 3, 4].map(() => call('POST', '/admin/patients', { as: 'staff', body })));
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409, 409, 409]);
+  const reg = { name: 'Race Reg', email: `r${body.phone}@example.com`, phone: phone(), password: 'long-enough-1' };
+  const regs = await Promise.all([1, 2, 3].map(() => call('POST', '/register', { body: reg })));
+  assert.deepEqual(regs.map((r) => r.status).sort(), [201, 409, 409]);
+  for (const bad of [{ age: '5.7' }, { age: 400 }, { email: 'x' }, { phone: 'abc' }, { assignedDoctorId: 'nobody' }]) {
+    assert.equal((await call('POST', '/admin/patients', { as: 'staff', body: { name: 'Bad', phone: phone(), ...bad } })).status, 400, JSON.stringify(bad));
+  }
+  for (const bad of [{ phone: '' }, { email: 'x' }, { openTime: 'banana' }, { openTime: '21:00' }, { address: ' ' }, { closedDays: '9' }]) {
+    assert.equal((await call('PUT', '/admin/settings', { as: 'admin', body: bad })).status, 400, JSON.stringify(bad));
+  }
+  assert.equal((await call('POST', '/admin/credentials', { as: 'admin', body: { role: 'staff', newName: 'Desk', username: 'desk two', password: 'long-enough-1' } })).status, 400);
 });
 
 test('repeated wrong passwords are blocked', { skip }, async () => {

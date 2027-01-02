@@ -6,87 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Layout } from "@/components/layout/Layout";
 import { SectionHeader } from "@/components/ui/section-header";
 import { DoctorCard } from "@/components/ui/doctor-card";
+import { useDoctors, type PublicDoctor } from "@/hooks/useDoctors";
 import { DoctorProfileModal } from "@/components/DoctorProfileModal";
 import { SEOHead } from "@/components/SEOHead";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 
-const doctors = [
-  {
-    name: "Dr. Priya Sharma",
-    specialization: "Orthodontist",
-    qualification: "BDS, MDS (Orthodontics) - AIIMS Delhi",
-    experience: "15+ Years",
-    availability: "Mon-Sat: 10AM-6PM",
-    image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=500&fit=crop&q=70",
-    bio: "Dr. Priya Sharma is a renowned orthodontist with expertise in Invisalign and traditional braces.",
-  },
-  {
-    name: "Dr. Rajesh Kumar",
-    specialization: "Endodontist",
-    qualification: "BDS, MDS (Conservative Dentistry) - Mumbai University",
-    experience: "12+ Years",
-    availability: "Mon-Fri: 9AM-5PM",
-    image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop&q=70",
-    bio: "Dr. Rajesh Kumar specializes in root canal treatments and has pioneered painless endodontic procedures.",
-  },
-  {
-    name: "Dr. Anita Desai",
-    specialization: "Implantologist",
-    qualification: "BDS, MDS, FICOI - Germany Certified",
-    experience: "10+ Years",
-    availability: "Tue-Sat: 11AM-7PM",
-    image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=500&fit=crop&q=70",
-    bio: "Dr. Anita Desai is an internationally certified implantologist trained in Germany.",
-  },
-  {
-    name: "Dr. Vikram Shah",
-    specialization: "Prosthodontist",
-    qualification: "BDS, MDS (Prosthodontics)",
-    experience: "25+ Years",
-    availability: "Mon-Sat: 10AM-4PM",
-    image: "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=500&fit=crop&q=70",
-    bio: "Dr. Vikram Shah is a prosthodontist.",
-  },
-  {
-    name: "Dr. Meera Nair",
-    specialization: "Pediatric Dentist",
-    qualification: "BDS, MDS (Pedodontics) - Chennai",
-    experience: "8+ Years",
-    availability: "Mon-Sat: 9AM-5PM",
-    image: "https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=400&h=500&fit=crop&q=70",
-    bio: "Dr. Meera Nair is passionate about children's dental health.",
-  },
-  {
-    name: "Dr. Amit Patel",
-    specialization: "Oral Surgeon",
-    qualification: "BDS, MDS (Oral Surgery) - Bangalore",
-    experience: "14+ Years",
-    availability: "Wed-Sun: 10AM-6PM",
-    image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=400&h=500&fit=crop&q=70",
-    bio: "Dr. Amit Patel is an expert oral surgeon specializing in wisdom tooth extractions.",
-  },
-  {
-    name: "Dr. Sunita Reddy",
-    specialization: "Periodontist",
-    qualification: "BDS, MDS (Periodontics) - Hyderabad",
-    experience: "11+ Years",
-    availability: "Mon-Fri: 10AM-6PM",
-    image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=500&fit=crop&q=80&brightness=1.1",
-    bio: "Dr. Sunita Reddy specializes in gum disease treatment and dental implant procedures.",
-  },
-  {
-    name: "Dr. Karan Mehta",
-    specialization: "Cosmetic Dentist",
-    qualification: "BDS, Fellowship in Aesthetic Dentistry - USA",
-    experience: "9+ Years",
-    availability: "Tue-Sat: 11AM-7PM",
-    image: "https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=500&fit=crop&q=70",
-    bio: "Dr. Karan Mehta trained in the USA and brings the latest cosmetic dentistry techniques.",
-  },
-];
-
 export default function Doctors() {
-  const [selectedDoctor, setSelectedDoctor] = useState<typeof doctors[0] | null>(null);
+  const [selectedDoctor, setSelectedDoctor] = useState<PublicDoctor | null>(null);
+  const doctors = useDoctors();
 
   return (
     <Layout>
@@ -117,8 +44,7 @@ export default function Doctors() {
               Meet Our <span className="gradient-text">Expert Dentists</span>
             </h1>
             <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              Our team of highly qualified dental specialists brings together decades 
-              of experience and a shared commitment to exceptional care.
+              The doctors you can book with online.
             </p>
           </motion.div>
         </div>
@@ -128,9 +54,9 @@ export default function Doctors() {
       <section className="section-padding">
         <div className="container-custom">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {doctors.map((doctor, index) => (
+            {doctors?.map((doctor, index) => (
               <motion.div
-                key={doctor.name}
+                key={doctor.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
@@ -143,6 +69,7 @@ export default function Doctors() {
               </motion.div>
             ))}
           </div>
+          {!doctors?.length && <p className="text-center text-muted-foreground">{doctors ? "Our doctors will be listed here soon. Please call us to book." : "Loading..."}</p>}
         </div>
       </section>
 
@@ -157,14 +84,14 @@ export default function Doctors() {
         <div className="container-custom relative z-10">
           <SectionHeader
             badge="Why Choose Us"
-            title="Excellence in Every Consultation"
+            title="Care You Can Understand"
             description="What sets our dental team apart from the rest."
           />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                title: "Advanced Training",
-                description: "All our doctors regularly attend international conferences and training programs to stay updated with the latest techniques.",
+                title: "Up-to-date Care",
+                description: "Our doctors keep learning, so you get treatment that is up to date.",
               },
               {
                 title: "Patient-Centered Approach",

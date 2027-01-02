@@ -193,6 +193,36 @@ const sendConfirmationEmail = async (appointment) => {
   }
 };
 
+// ─── Moved / cancelled ───────────────────────────────────────────────────────
+const sendChangeEmail = async (appointment, change) => {
+  const clinic = await getSettings();
+  if (!ready() || clinic.emailConfirmations !== '1' || !appointment.patientEmail) return;
+  const { patientName, doctorName, date, timeSlot, treatmentType, id } = safe(appointment);
+  const niceDate = formatDisplayDate(date);
+  const moved = change === 'moved';
+  const sentence = moved ? 'Your appointment has been moved. The new time is below.' : 'Your appointment below has been cancelled.';
+  const ask = `${moved ? 'If this time does not suit you' : 'To book another time'}, call us at ${clinic.phone}.`;
+  await sendWithFallback({
+    from: process.env.SMTP_FROM || `"${clinic.clinicName}" <${process.env.SMTP_USER}>`,
+    to: appointment.patientEmail,
+    subject: line(`Appointment ${change}: ${niceDate} at ${timeSlot}`),
+    text: `Hello ${appointment.patientName},\n\n${sentence}\n\nDoctor: ${appointment.doctorName}\nDate: ${niceDate}\nTime: ${timeSlot}\nBooking ID: ${id}\n\n${ask}\n\n${clinic.clinicName}`,
+    html: baseTemplate({
+      clinic,
+      headerColor: moved ? 'linear-gradient(135deg, #b45309 0%, #92400e 100%)' : 'linear-gradient(135deg, #b91c1c 0%, #991b1b 100%)',
+      headerIcon: '🏥',
+      badgeColor: moved ? { bg: '#fef3c7', text: '#92400e' } : { bg: '#fee2e2', text: '#991b1b' },
+      badgeText: `Appointment ${change}`,
+      title: `Appointment ${change}`,
+      body: `<h2 style="margin:20px 0 6px;font-size:22px;color:#0f172a;">Hello, ${patientName}</h2>
+        <p style="color:#475569;font-size:14px;line-height:1.7;">${sentence}</p>
+        ${appointmentTable({ doctorName, niceDate, timeSlot, treatmentType, appointmentId: id })}
+        <p style="color:#475569;font-size:14px;line-height:1.7;">${esc(ask)}</p>`,
+      footer: `© ${new Date().getFullYear()} ${esc(clinic.clinicName)}`,
+    }),
+  });
+};
+
 // ─── Clinic Staff Notification Email ─────────────────────────────────────────
 const sendClinicNotificationEmail = async (appointment) => {
   const clinic = await getSettings();
@@ -308,6 +338,7 @@ const sendContactEmail = async (entry) => {
 };
 
 module.exports = {
+  sendChangeEmail,
   sendContactEmail, 
   sendConfirmationEmail, 
   sendClinicNotificationEmail,

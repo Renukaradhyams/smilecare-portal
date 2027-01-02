@@ -218,8 +218,8 @@ export default function DoctorTreatmentNotes() {
                         const isSelected = selectedMeds.some((s) => s.medicine.id === med.id);
                         const matchIdx = med.name.toLowerCase().indexOf(medSearch.toLowerCase());
                         return (
-                          <button key={med.id} onClick={() => !isSelected && addMedicine(med)}
-                            disabled={isSelected}
+                          <button key={med.id} onClick={() => !isSelected && !(med as any).expired && addMedicine(med)}
+                            disabled={isSelected || (med as any).expired}
                             className={`w-full flex items-center justify-between px-4 py-3 hover:bg-muted/50 transition-colors text-left border-b last:border-0 ${
                               isSelected ? "opacity-50 cursor-not-allowed" : ""
                             }`}>

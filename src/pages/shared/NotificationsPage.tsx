@@ -73,10 +73,10 @@ export default function NotificationsPage({ layout: Layout }: { layout: any }) {
                       className="w-full pl-10 pr-4 py-2 bg-muted/50 border-0 rounded-xl text-sm focus:ring-2 focus:ring-primary/20 outline-none"
                    />
                 </div>
-                <Button variant="outline" size="icon" onClick={markAllAsRead} title="Mark all as read" className="rounded-xl border-primary/20">
+                <Button variant="outline" size="icon" onClick={markAllAsRead} title="Mark all as read" aria-label="Mark all as read" className="rounded-xl border-primary/20">
                    <CheckCircle className="w-4 h-4" />
                 </Button>
-                <Button variant="outline" size="icon" onClick={clearAll} title="Clear all" className="rounded-xl border-rose-500/20 hover:bg-rose-500/10 text-rose-500">
+                <Button variant="outline" size="icon" onClick={clearAll} title="Clear all" aria-label="Clear all" className="rounded-xl border-rose-500/20 hover:bg-rose-500/10 text-rose-500">
                    <Trash2 className="w-4 h-4" />
                 </Button>
              </div>
@@ -112,7 +112,7 @@ export default function NotificationsPage({ layout: Layout }: { layout: any }) {
                                   </div>
                                   <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2 mb-3">{n.message}</p>
                                   <div className="flex items-center gap-3">
-                                     <span className="text-xs font-bold   px-2 py-0.5 rounded-lg bg-muted text-muted-foreground/80">From: {n.fromUser}</span>
+                                     <span className="text-xs font-bold   px-2 py-0.5 rounded-lg bg-muted text-muted-foreground">From: {n.fromUser}</span>
                                      {n.priority !== "normal" && (
                                         <span className={cn(
                                           "text-xs font-bold   px-2 py-0.5 rounded-lg",
@@ -124,7 +124,7 @@ export default function NotificationsPage({ layout: Layout }: { layout: any }) {
                                   </div>
                                </div>
                                <div className="shrink-0 flex items-center h-full self-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                  <Button variant="ghost" size="sm" className="rounded-lg h-8 w-8 p-0 text-muted-foreground hover:text-primary">
+                                  <Button aria-label="Open" variant="ghost" size="sm" className="rounded-lg h-8 w-8 p-0 text-muted-foreground hover:text-primary">
                                      <ChevronRight className="w-4 h-4" />
                                   </Button>
                                </div>

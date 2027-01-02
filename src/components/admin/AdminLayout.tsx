@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, Users, FileText,
-  Settings, LogOut, Menu, X, Search, ChevronRight, Power, Shield, Stethoscope, Receipt, Mail
+  Settings, LogOut, Menu, X, Search, ChevronRight, Power, Shield, Stethoscope, Receipt, Mail, CalendarOff
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ const sidebarLinks = [
   { label: "Patients", href: "/admin/patients", icon: Users },
   { label: "Doctors", href: "/admin/doctors", icon: Stethoscope },
   { label: "Appointments", href: "/admin/appointments", icon: CalendarDays },
+  { label: "Holidays & Leave", href: "/admin/leave", icon: CalendarOff },
   { label: "Billing", href: "/admin/billing", icon: Receipt },
   { label: "Website Messages", href: "/admin/messages", icon: Mail },
   { label: "Reports", href: "/admin/reports", icon: FileText },
@@ -107,7 +108,7 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
                     <p className="text-xs text-muted-foreground">Administrator</p>
                   </div>
                 </div>
-                <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>
+                <button aria-label="Close menu" onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>
               </div>
               <nav className="p-3 space-y-1">
                 {sidebarLinks.map((link) => <NavItem key={link.href} link={link} mobile />)}
@@ -124,14 +125,14 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
       </AnimatePresence>
 
       {/* Main Area */}
-      <div className="flex-1 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
         {/* Top Header with Logout */}
         <header className="sticky top-0 z-30 bg-card/80 backdrop-blur-xl border-b h-16 flex items-center px-4 lg:px-6 gap-4">
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-muted transition-colors">
+          <button aria-label="Open menu" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-muted transition-colors">
             <Menu className="h-5 w-5" />
           </button>
 
-          <div className="flex-1 max-w-sm">
+          <div className="flex-1 min-w-0 max-w-sm">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input aria-label="Search" placeholder="Search patients..." onKeyDown={(e) => { if (e.key === "Enter") navigate(`/admin/patients?q=${encodeURIComponent(e.currentTarget.value.trim())}`); }} className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />
@@ -152,7 +153,7 @@ export function AdminLayout({ children, title, subtitle }: AdminLayoutProps) {
             <button
               onClick={handleLogout}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium text-destructive hover:bg-destructive/10 transition-all ml-1"
-              title="Logout"
+              title="Logout" aria-label="Logout"
             >
               <Power className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Logout</span>

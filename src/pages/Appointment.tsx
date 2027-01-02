@@ -1,4 +1,4 @@
-import { clinic, telLink, clinicHours } from "@/lib/clinic";
+import { clinic, clinicHours, telLink, workingDays } from "@/lib/clinic";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle, Phone, Mail, MapPin, Clock, CalendarCheck, ShieldCheck, Cpu, Sparkles } from "lucide-react";
@@ -207,7 +207,7 @@ export default function Appointment() {
                     { Icon: Phone, label: "Phone", value: clinic.phone },
                     { Icon: Mail, label: "Email", value: clinic.email },
                     { Icon: MapPin, label: "Address", value: clinic.address },
-                    { Icon: Clock, label: "Working Hours", value: `Mon - Sat: ${clinicHours()}` },
+                    { Icon: Clock, label: "Working Hours", value: `${workingDays()}: ${clinicHours()}` },
                   ].map(({ Icon, label, value }) => (
                     <div key={label} className="flex items-start gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-accent/10 flex-shrink-0">
@@ -225,12 +225,12 @@ export default function Appointment() {
               <div className="glass-card-strong p-6 rounded-2xl border-primary/20 shadow-3d bg-gradient-to-br from-primary/5 to-accent/5">
                 <h3 className="font-semibold text-foreground mb-3">Need Urgent Care?</h3>
                 <p className="text-sm text-muted-foreground mb-4">
-                  For dental emergencies, call our 24/7 helpline immediately.
+                  For dental emergencies, call us during opening hours.
                 </p>
                 <a href={telLink()}>
                   <Button variant="outline" className="w-full rounded-xl border-primary/30">
                     <Phone className="mr-2 h-4 w-4" />
-                    Emergency: {clinic.phone}
+                    Call {clinic.phone}
                   </Button>
                 </a>
               </div>

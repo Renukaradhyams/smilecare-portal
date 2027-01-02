@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, UserPlus, Clock, Users,
-  LogOut, Menu, X, ChevronRight, Search, Power, Receipt, Mail
+  LogOut, Menu, X, ChevronRight, Search, Power, Receipt, Mail, CalendarOff
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ const sidebarLinks = [
   { label: "Patients", href: "/staff/patients", icon: Users },
   { label: "Add Patient", href: "/staff/add-patient", icon: UserPlus },
   { label: "Appointments", href: "/staff/appointments", icon: CalendarDays },
+  { label: "Holidays & Leave", href: "/staff/leave", icon: CalendarOff },
   { label: "Billing", href: "/staff/billing", icon: Receipt },
   { label: "Website Messages", href: "/staff/messages", icon: Mail },
   { label: "Queue", href: "/staff/status", icon: Clock },
@@ -66,7 +67,7 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-xl shadow-lg shadow-primary/20 transition-transform group-hover:scale-105"><span className="font-bold text-primary-foreground">A</span></div>
             <div className="overflow-hidden">
               <span className="font-bold text-foreground text-sm leading-tight block">Aradhya Hospital Management</span>
-              <p className="text-xs font-bold   text-primary opacity-60">Reception</p>
+              <p className="text-xs font-bold   text-primary">Reception</p>
             </div>
           </Link>
         </div>
@@ -107,7 +108,7 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
                     <p className="text-xs font-bold   text-primary leading-tight">Reception</p>
                   </div>
                 </div>
-                <button onClick={() => setSidebarOpen(false)} className="p-2 rounded-xl hover:bg-muted transition-colors"><X className="h-5 w-5" /></button>
+                <button aria-label="Close menu" onClick={() => setSidebarOpen(false)} className="p-2 rounded-xl hover:bg-muted transition-colors"><X className="h-5 w-5" /></button>
               </div>
               <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
                 {sidebarLinks.map((link) => <NavItem key={link.href} link={link} mobile />)}
@@ -123,12 +124,12 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
         )}
       </AnimatePresence>
 
-      <div className="flex-1 flex flex-col min-h-screen relative overflow-x-hidden">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen relative overflow-x-hidden">
         <header className="sticky top-0 z-30 bg-card/80 backdrop-blur-xl border-b h-16 flex items-center px-4 lg:px-6 gap-4">
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-muted transition-colors">
+          <button aria-label="Open menu" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-muted transition-colors">
             <Menu className="h-5 w-5" />
           </button>
-          <div className="flex-1 max-w-sm">
+          <div className="flex-1 min-w-0 max-w-sm">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input aria-label="Search" placeholder="Search patients..." onKeyDown={(e) => { if (e.key === "Enter") navigate(`/staff/patients?q=${encodeURIComponent(e.currentTarget.value.trim())}`); }} className="pl-10 rounded-xl bg-muted/30 border-0 h-10 text-sm focus-visible:ring-primary/20" />
@@ -148,7 +149,7 @@ export function StaffLayout({ children, title, subtitle }: StaffLayoutProps) {
             <button
               onClick={handleLogout}
               className="p-2.5 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all ml-1"
-              title="Logout"
+              title="Logout" aria-label="Logout"
             >
               <Power className="h-4 w-4" />
             </button>

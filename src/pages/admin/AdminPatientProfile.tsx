@@ -51,7 +51,7 @@ export default function AdminPatientProfile() {
       {back}
       {!!patient.isSentinel && <p className="mb-5 rounded-xl bg-destructive/10 text-destructive px-4 py-3 flex items-center gap-2"><AlertTriangle className="w-5 h-5" /> Medical alert: check the history before treatment</p>}
       <div className="grid lg:grid-cols-3 gap-6 items-start">
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           <form onSubmit={(e) => { e.preventDefault(); run(() => api.updatePatient(id, form), "Patient updated"); }} className="bg-card border rounded-2xl p-5 space-y-3">
             <h2 className="font-semibold">Details</h2>
             {FIELDS.map(([k, label, type]) => <div key={k} className="space-y-1.5"><Label htmlFor={k}>{label}</Label><Input id={k} type={type} required={k === "name"} value={form[k]} onChange={(e) => setForm({ ...form, [k]: e.target.value })} className="rounded-xl" /></div>)}
@@ -63,7 +63,7 @@ export default function AdminPatientProfile() {
           </form>
           <PortalLoginCard key={patient.id} patient={patient} />
         </div>
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 min-w-0">
           <div className="flex gap-2 overflow-x-auto pb-2 mb-3">{TABS.map((t) => <button key={t} onClick={() => setTab(t)} className={`whitespace-nowrap rounded-xl px-4 py-2 text-sm font-medium ${tab === t ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{t}</button>)}</div>
           <div className="bg-card border rounded-2xl divide-y">
             {tab === "Visits" && <>{appointments.map((a: any) => { const c = getStatusColor(a.status); return (

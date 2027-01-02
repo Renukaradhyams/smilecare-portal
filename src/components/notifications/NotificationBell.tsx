@@ -87,6 +87,7 @@ export function NotificationBell() {
   return (
     <div className="relative" ref={ref}>
       <motion.button
+        aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
         onClick={() => setOpen(!open)}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
@@ -128,15 +129,16 @@ export function NotificationBell() {
                   onClick={() => setSoundEnabled(!soundEnabled)}
                   className={cn("p-1.5 rounded-lg hover:bg-muted transition-colors", soundEnabled ? "text-primary" : "text-muted-foreground")}
                   title={soundEnabled ? "Mute sounds" : "Enable sounds"}
+                  aria-label={soundEnabled ? "Mute sounds" : "Enable sounds"}
                 >
                   <Volume2 className="h-3.5 w-3.5" />
                 </button>
                 {unreadCount > 0 && (
-                  <button onClick={handleMarkAllRead} className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Mark all read">
+                  <button onClick={handleMarkAllRead} className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground" title="Mark all read" aria-label="Mark all read">
                     <CheckCheck className="h-4 w-4" />
                   </button>
                 )}
-                <button onClick={clearAll} className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-destructive" title="Clear all">
+                <button onClick={clearAll} className="p-1.5 rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-destructive" title="Clear all" aria-label="Clear all">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>

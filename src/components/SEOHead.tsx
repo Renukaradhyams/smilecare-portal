@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+import { roleFromPath } from "@/lib/session";
 import { clinic } from "@/lib/clinic";
 import { Helmet } from "react-helmet-async";
 
@@ -6,7 +8,6 @@ interface SEOHeadProps {
   description?: string;
   keywords?: string;
   image?: string;
-  url?: string;
   type?: string;
 }
 
@@ -16,7 +17,7 @@ const defaultSEO = {
     "Aradhya Hospital Management in Davanagere provides complete dental care, from routine checkups and teeth cleaning to implants, braces, and smile design.",
   keywords:
     "Aradhya Hospital Management, dentist in Davanagere, dental clinic, teeth whitening, root canal, braces, aligners, dental implants, family dentist",
-  image: "/og-image.jpg",
+  image: "https://aradhyanextgenlabs.online/og-image.png",
   url: "https://aradhyanextgenlabs.online",
 };
 
@@ -25,9 +26,12 @@ export function SEOHead({
   description = defaultSEO.description,
   keywords = defaultSEO.keywords,
   image = defaultSEO.image,
-  url = defaultSEO.url,
   type = "website",
 }: SEOHeadProps) {
+  const { pathname } = useLocation();
+  const url = `${defaultSEO.url}${pathname === "/" ? "/" : pathname}`;
+  // Portals are private: keep them out of search results.
+  const robots = roleFromPath(pathname) ? "noindex, nofollow" : "index, follow";
   const fullTitle = title ? `${title} | Aradhya Hospital Management` : defaultSEO.title;
 
   return (
@@ -36,8 +40,7 @@ export function SEOHead({
       <meta name="description" content={description} />
       <meta name="keywords" content={keywords} />
       <meta name="author" content="Aradhya Hospital Management" />
-      <meta name="robots" content="index, follow" />
-      <meta name="googlebot" content="index, follow" />
+      <meta name="robots" content={robots} />
       <meta name="geo.region" content="IN-KA" />
       <meta name="geo.placename" content="Davanagere" />
 
@@ -68,18 +71,15 @@ export function SEOHead({
           email: clinic.email,
           address: {
             "@type": "PostalAddress",
-            streetAddress: "2nd Main 3rd Cross Rd, MCC B Block, Kuvempu Nagar",
-            addressLocality: "Davanagere",
-            addressRegion: "Karnataka",
-            postalCode: "577004",
+            streetAddress: clinic.address,
             addressCountry: "IN",
           },
           openingHoursSpecification: [
             {
               "@type": "OpeningHoursSpecification",
-              dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-              opens: "09:00",
-              closes: "20:00",
+              dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].filter((_, i) => !clinic.closedDays.split(",").includes(String(i))),
+              opens: clinic.openTime,
+              closes: clinic.closeTime,
             },
           ],
           priceRange: "₹₹",

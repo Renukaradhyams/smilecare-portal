@@ -77,7 +77,7 @@ export default function AdminDashboard() {
                   <h3 className="text-2xl font-bold text-foreground ">
                     <AnimatedCounter value={stat.value} />
                   </h3>
-                  <p className="text-xs font-bold   text-muted-foreground/70">{stat.title}</p>
+                  <p className="text-xs font-bold   text-muted-foreground">{stat.title}</p>
                 </div>
               </GlassCard>
             </StaggerItem>
@@ -126,7 +126,7 @@ export default function AdminDashboard() {
                         </p>
                       </div>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-bold   ${
-                        patient.status === "Active" ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-slate-50 text-slate-400 border border-slate-100"
+                        patient.status === "Active" ? "bg-emerald-50 text-emerald-700 border border-emerald-100" : "bg-slate-50 text-slate-400 border border-slate-100"
                       }`}>{patient.status}</span>
                     </div>
                   ))

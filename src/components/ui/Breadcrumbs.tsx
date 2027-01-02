@@ -35,7 +35,7 @@ export function Breadcrumbs({ className }: BreadcrumbsProps) {
 
           return (
             <li key={to} className="flex items-center">
-              <ChevronRight className="h-4 w-4 mx-1 text-muted-foreground/50" />
+              <ChevronRight className="h-4 w-4 mx-1 text-muted-foreground" />
               {isLast ? (
                 <span className="text-foreground font-semibold line-clamp-1" aria-current="page">
                   {formattedValue}

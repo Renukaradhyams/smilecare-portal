@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
+import { todayIST } from "@/lib/dates";
 import { PortalLoginCard } from "@/components/staff/PortalLoginCard";
 import { cn } from "@/lib/utils";
 
@@ -75,7 +76,7 @@ export default function StaffPatientDetail() {
       }
     } catch (err) {
       console.error("Staff: failed to fetch patient details:", err);
-      toast({ title: "Error", description: "Failed to load patient records", variant: "destructive" });
+      toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -94,7 +95,7 @@ export default function StaffPatientDetail() {
       setIsEditing(false);
       toast({ title: "Updated", description: "Patient information updated successfully" });
     } catch (err) {
-      toast({ title: "Error", description: "Failed to update patient", variant: "destructive" });
+      toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -123,7 +124,7 @@ export default function StaffPatientDetail() {
       toast({ title: "Chart Updated", description: `Tooth ${selectedTooth.id} updated` });
       setShowToothModal(false);
     } catch (err) {
-      toast({ title: "Error", description: "Failed to update chart", variant: "destructive" });
+      toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
     } finally {
       setIsSavingTooth(false);
     }
@@ -147,7 +148,7 @@ export default function StaffPatientDetail() {
       });
     } else {
       setSelectedHistory(null);
-      setHistoryForm({ condition: "", notes: "", date: new Date().toISOString().split('T')[0] });
+      setHistoryForm({ condition: "", notes: "", date: todayIST() });
     }
     setShowHistoryModal(true);
   };
@@ -166,7 +167,7 @@ export default function StaffPatientDetail() {
       setShowHistoryModal(false);
       fetchData(); // Refresh history
     } catch (err) {
-      toast({ title: "Error", description: "Failed to save record", variant: "destructive" });
+      toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
     } finally {
       setIsSavingHistory(false);
     }
@@ -179,7 +180,7 @@ export default function StaffPatientDetail() {
       toast({ title: "Deleted", description: "Medical record removed" });
       fetchData();
     } catch (err) {
-      toast({ title: "Error", description: "Failed to delete record", variant: "destructive" });
+      toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
     }
   };
 
@@ -233,7 +234,7 @@ export default function StaffPatientDetail() {
                   </Button>
                 ) : (
                   <>
-                    <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)} className="rounded-xl">
+                    <Button variant="ghost" size="sm" onClick={() => { setEditForm(patient); setIsEditing(false); }} className="rounded-xl">
                       <X className="h-4 w-4 mr-2" /> Cancel
                     </Button>
                     <Button size="sm" onClick={handleUpdatePatient} className="rounded-xl bg-success hover:bg-success/90">
@@ -284,7 +285,7 @@ export default function StaffPatientDetail() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <label className="text-xs font-medium text-muted-foreground">Full Name</label>
-                      <Input 
+                      <Input aria-label="Full Name" 
                         disabled={!isEditing} 
                         value={editForm.name || ""} 
                         onChange={(e) => setEditForm({...editForm, name: e.target.value})}
@@ -293,7 +294,7 @@ export default function StaffPatientDetail() {
                     </div>
                     <div className="space-y-2">
                       <label className="text-xs font-medium text-muted-foreground">Age</label>
-                      <Input 
+                      <Input aria-label="Age" 
                         disabled={!isEditing} 
                         type="number" 
                         value={editForm.age || ""} 
@@ -305,12 +306,13 @@ export default function StaffPatientDetail() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <label className="text-xs font-medium text-muted-foreground">Gender</label>
-                      <select 
+                      <select aria-label="Gender" 
                         disabled={!isEditing}
                         value={editForm.gender || ""}
                         onChange={(e) => setEditForm({...editForm, gender: e.target.value})}
                         className="w-full rounded-xl border border-input bg-background px-3 h-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-50"
                       >
+                        <option value="">Not given</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                         <option value="Other">Other</option>
@@ -318,7 +320,7 @@ export default function StaffPatientDetail() {
                     </div>
                     <div className="space-y-2">
                       <label className="text-xs font-medium text-muted-foreground">Blood Group</label>
-                      <Input 
+                      <Input aria-label="Blood Group" 
                         disabled={!isEditing} 
                         value={editForm.bloodGroup || ""} 
                         onChange={(e) => setEditForm({...editForm, bloodGroup: e.target.value})}
@@ -334,7 +336,7 @@ export default function StaffPatientDetail() {
                 <div className="space-y-4">
                   <div className="space-y-2">
                     <label className="text-xs font-medium text-muted-foreground">Phone Number</label>
-                    <Input 
+                    <Input aria-label="Phone Number" 
                       disabled={!isEditing} 
                       value={editForm.phone || ""} 
                       onChange={(e) => setEditForm({...editForm, phone: e.target.value})}
@@ -343,7 +345,7 @@ export default function StaffPatientDetail() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs font-medium text-muted-foreground">Email Address</label>
-                    <Input 
+                    <Input aria-label="Email Address" 
                       disabled={!isEditing} 
                       type="email" 
                       value={editForm.email || ""} 
@@ -353,7 +355,7 @@ export default function StaffPatientDetail() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs font-medium text-muted-foreground">Address</label>
-                    <Textarea 
+                    <Textarea aria-label="Address" 
                       disabled={!isEditing} 
                       value={editForm.address || ""} 
                       onChange={(e) => setEditForm({...editForm, address: e.target.value})}
@@ -369,7 +371,7 @@ export default function StaffPatientDetail() {
                    <h3 className="text-lg font-bold flex items-center gap-2"><AlertCircle className="h-5 w-5 text-destructive" /> Clinical Safety</h3>
                    <div className="flex items-center gap-2 bg-destructive/5 px-3 py-1.5 rounded-xl border border-destructive/10">
                       <span className="text-xs font-bold text-destructive  ">Medical alert</span>
-                      <input 
+                      <input aria-label="Medical alert"
                         type="checkbox" 
                         checked={!!editForm.isSentinel}
                         disabled={!isEditing}
@@ -615,7 +617,7 @@ export default function StaffPatientDetail() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-xs font-bold  text-muted-foreground ">Status</label>
-                <select 
+                <select aria-label="Status" 
                   value={toothStatus} 
                   onChange={(e) => setToothStatus(e.target.value)}
                   className="w-full rounded-xl border border-input bg-background/50 px-3 h-10 text-sm focus:ring-2 focus:ring-primary/20 outline-none"
@@ -627,7 +629,7 @@ export default function StaffPatientDetail() {
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold  text-muted-foreground ">Procedure</label>
-                <select 
+                <select aria-label="Procedure" 
                   value={toothTreatment} 
                   onChange={(e) => setToothTreatment(e.target.value)}
                   className="w-full rounded-xl border border-input bg-background/50 px-3 h-10 text-sm focus:ring-2 focus:ring-primary/20 outline-none"

@@ -137,7 +137,7 @@ export default function StaffAddPatient() {
                   </div>
                   <div>
                     <Label className="text-xs font-semibold text-muted-foreground  ">Gender</Label>
-                    <select value={form.gender} onChange={(e) => update("gender", e.target.value)}
+                    <select aria-label="Gender" value={form.gender} onChange={(e) => update("gender", e.target.value)}
                       className="w-full rounded-xl bg-muted/40 border border-border px-3 h-11 mt-1.5 text-foreground text-sm">
                       <option value="">Select gender</option>
                       <option value="Male">Male</option>
@@ -192,7 +192,7 @@ export default function StaffAddPatient() {
                   </div>
                   <div>
                     <Label className="text-xs font-semibold text-muted-foreground  ">Blood Group</Label>
-                    <select value={form.bloodGroup} onChange={(e) => update("bloodGroup", e.target.value)}
+                    <select aria-label="Blood Group" value={form.bloodGroup} onChange={(e) => update("bloodGroup", e.target.value)}
                       className="w-full rounded-xl bg-muted/40 border border-border px-3 h-11 mt-1.5 text-foreground text-sm">
                       <option value="">Select blood group</option>
                       {["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"].map((bg) => <option key={bg} value={bg}>{bg}</option>)}
@@ -200,7 +200,7 @@ export default function StaffAddPatient() {
                   </div>
                   <div className="sm:col-span-2">
                     <Label className="text-xs font-semibold text-muted-foreground  ">Assign Doctor</Label>
-                    <select value={form.assignedDoctor} onChange={(e) => update("assignedDoctor", e.target.value)}
+                    <select aria-label="Assign Doctor" value={form.assignedDoctor} onChange={(e) => update("assignedDoctor", e.target.value)}
                       className="w-full rounded-xl bg-muted/40 border border-border px-3 h-11 mt-1.5 text-foreground text-sm">
                       <option value="">Select doctor (optional)</option>
                       {doctors.map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}

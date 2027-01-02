@@ -62,7 +62,7 @@ export default function AdminPatients() {
         setPatients((prev) => prev.filter((x) => x.id !== deleteId));
         toast({ title: "Patient Removed", description: `Record has been deleted.` });
       } catch (err) {
-        toast({ title: "Error", description: "Failed to delete patient", variant: "destructive" });
+        toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
       }
       setDeleteId(null);
     }
@@ -90,7 +90,7 @@ export default function AdminPatients() {
       toast({ title: "Patient Updated", description: `${editForm.name}'s details updated successfully.` });
       setEditPatient(null);
     } catch (err) {
-      toast({ title: "Error", description: "Failed to update patient", variant: "destructive" });
+      toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
     }
   };
 
@@ -103,11 +103,11 @@ export default function AdminPatients() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input placeholder="Search by name or ID..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 rounded-xl" />
           </div>
-          <select value={filterDoctor} onChange={(e) => setFilterDoctor(e.target.value)} className="border rounded-xl px-3 py-2 text-sm bg-background text-foreground">
+          <select aria-label="Filter by doctor" value={filterDoctor} onChange={(e) => setFilterDoctor(e.target.value)} className="border rounded-xl px-3 py-2 text-sm bg-background text-foreground">
             <option value="">All Doctors</option>
             {(Array.isArray(doctors) ? doctors : []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
           </select>
-          <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="border rounded-xl px-3 py-2 text-sm bg-background text-foreground">
+          <select aria-label="Filter by status" value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="border rounded-xl px-3 py-2 text-sm bg-background text-foreground">
             <option value="">All Status</option>
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
@@ -163,11 +163,9 @@ export default function AdminPatients() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
-                        <Link to={`/admin/patients/${patient.id}`}>
-                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0"><Eye className="h-3.5 w-3.5" /></Button>
-                        </Link>
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => openEdit(patient)}><Edit2 className="h-3.5 w-3.5" /></Button>
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" onClick={() => setDeleteId(patient.id)}>
+                        <Link to={`/admin/patients/${patient.id}`} aria-label={`Open ${patient.name}`} className="h-8 w-8 inline-flex items-center justify-center rounded-md hover:bg-muted"><Eye className="h-3.5 w-3.5" /></Link>
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label={`Edit ${patient.name}`} onClick={() => openEdit(patient)}><Edit2 className="h-3.5 w-3.5" /></Button>
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" aria-label={`Delete ${patient.name}`} onClick={() => setDeleteId(patient.id)}>
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
@@ -217,7 +215,7 @@ export default function AdminPatients() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div><Label>Gender</Label>
-                <select value={editForm.gender} onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
+                <select aria-label="Gender" value={editForm.gender} onChange={(e) => setEditForm({ ...editForm, gender: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
                   <option>Male</option><option>Female</option><option>Other</option>
                 </select>
               </div>
@@ -226,13 +224,13 @@ export default function AdminPatients() {
             <div><Label>Address</Label><Input value={editForm.address} onChange={(e) => setEditForm({ ...editForm, address: e.target.value })} className="mt-1 rounded-xl" /></div>
             <div className="grid grid-cols-2 gap-4">
               <div><Label>Assigned Doctor</Label>
-                <select value={editForm.assignedDoctor} onChange={(e) => setEditForm({ ...editForm, assignedDoctor: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
+                <select aria-label="Assigned Doctor" value={editForm.assignedDoctor} onChange={(e) => setEditForm({ ...editForm, assignedDoctor: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
                   <option value="">Unassigned</option>
                   {doctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                 </select>
               </div>
               <div><Label>Status</Label>
-                <select value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
+                <select aria-label="Status" value={editForm.status} onChange={(e) => setEditForm({ ...editForm, status: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
                   <option>Active</option><option>Inactive</option><option>Pending</option>
                 </select>
               </div>

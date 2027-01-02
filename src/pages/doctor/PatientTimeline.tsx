@@ -39,7 +39,7 @@ export default function PatientTimeline() {
         setPatient(patientInfo);
         setData(history);
       } catch (err) {
-        toast({ title: "Error", description: "Failed to load patient history", variant: "destructive" });
+        toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
       } finally {
         setIsLoading(false);
       }
@@ -246,7 +246,7 @@ export default function PatientTimeline() {
             )}
 
             <div className="pt-4 border-t border-dashed flex items-center justify-between">
-              <div className="text-xs font-bold text-muted-foreground/60   leading-tight">
+              <div className="text-xs font-bold text-muted-foreground   leading-tight">
                 <p>Prescription {viewRx?.id}</p>
                 
               </div>

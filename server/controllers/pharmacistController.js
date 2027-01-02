@@ -2,7 +2,7 @@ const { pool } = require('../config/db');
 const notificationService = require('../services/notificationService');
 const { createInvoice } = require('../services/billingService');
 const { HttpError, handle, clean } = require('../utils/http');
-const { isDate } = require('../utils/clinicTime');
+const { isDate, today } = require('../utils/clinicTime');
 
 // MySQL returns the JSON column as an array, MariaDB as text. Always answer with an array.
 const parseMedicines = (rx) => {
@@ -10,7 +10,7 @@ const parseMedicines = (rx) => {
   if (typeof medicines === 'string') { try { medicines = JSON.parse(medicines); } catch { medicines = []; } }
   return { ...rx, medicines: Array.isArray(medicines) ? medicines : [], totalAmount: Number(rx.totalAmount || 0) };
 };
-const asMedicine = (m) => ({ ...m, price: Number(m.price), stock: Number(m.stock) });
+const asMedicine = (m) => ({ ...m, expired: Boolean(m.expiry && m.expiry < today()), price: Number(m.price), stock: Number(m.stock) });
 
 const getMedicines = handle(async (_req, res) => {
   const [rows] = await pool.query('SELECT * FROM medicines ORDER BY name');
@@ -24,6 +24,7 @@ const medicineFields = (b) => {
   if (!name) throw new HttpError(400, 'Enter the medicine name');
   if (!(price >= 0)) throw new HttpError(400, 'Enter a valid price');
   if (!Number.isInteger(stock) || stock < 0) throw new HttpError(400, 'Enter a valid stock quantity');
+  if (b.expiry && !isDate(b.expiry)) throw new HttpError(400, 'Enter a valid expiry date');
   return [name, clean(b.type, 50) || 'Tablet', price, stock, isDate(b.expiry) ? b.expiry : null];
 };
 
@@ -83,10 +84,11 @@ const updatePrescriptionStatus = handle(async (req, res) => {
     if (status === 'Dispensed') {
       for (const item of rx.medicines) {
         const [meds] = item.id
-          ? await connection.query('SELECT id, name, stock FROM medicines WHERE id = ? FOR UPDATE', [item.id])
-          : await connection.query('SELECT id, name, stock FROM medicines WHERE name = ? FOR UPDATE', [item.name]);
+          ? await connection.query('SELECT id, name, stock, expiry FROM medicines WHERE id = ? FOR UPDATE', [item.id])
+          : await connection.query('SELECT id, name, stock, expiry FROM medicines WHERE name = ? FOR UPDATE', [item.name]);
         const quantity = Number(item.quantity) || 0;
         if (!meds.length) throw new HttpError(409, `${item.name} is not in the stock list. Add it before dispensing.`);
+        if (meds[0].expiry && meds[0].expiry < today()) throw new HttpError(409, `${meds[0].name} expired on ${meds[0].expiry}. Update the stock with a new batch before dispensing.`);
         if (meds[0].stock < quantity) throw new HttpError(409, `Not enough ${meds[0].name}: need ${quantity}, only ${meds[0].stock} in stock`);
         await connection.query('UPDATE medicines SET stock = stock - ? WHERE id = ?', [quantity, meds[0].id]);
       }

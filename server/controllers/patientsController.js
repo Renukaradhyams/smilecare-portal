@@ -1,9 +1,10 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
-const { HttpError, handle, clean, phoneKey } = require('../utils/http');
+const { HttpError, handle, clean } = require('../utils/http');
+const validate = require('../utils/validate');
 const { today, isDate } = require('../utils/clinicTime');
 const notificationService = require('../services/notificationService');
-const { createPatient, findByContact } = require('../services/patientService');
+const { findOrCreatePatient, findSamePerson } = require('../services/patientService');
 const { checkPassword } = require('./authController');
 const { parseMedicines } = require('./pharmacistController');
 
@@ -38,18 +39,23 @@ const getAllPatients = handle(async (_req, res) => {
 const getPatientById = handle(async (req, res) => res.json({ success: true, data: await loadPatient(req.params.id) }));
 const getFullHistory = handle(async (req, res) => res.json({ success: true, ...(await fullHistory(req.params.id)) }));
 
+const checkDoctor = async (value) => {
+  const id = clean(value, 50);
+  if (!id) return null;
+  const [rows] = await pool.query('SELECT 1 FROM doctors WHERE id = ?', [id]);
+  if (!rows.length) throw new HttpError(400, 'Choose a doctor from the list');
+  return id;
+};
+
 const registerPatient = handle(async (req, res) => {
   const b = req.body || {};
   if (!clean(b.name)) throw new HttpError(400, 'Patient name is required');
-  if (phoneKey(b.phone).length !== 10) throw new HttpError(400, 'Enter a valid 10-digit phone number');
-  // Families share a phone, so only the same name on the same phone counts as a repeat.
-  const same = await findByContact(b.phone);
-  if (same && same.name.toLowerCase() === clean(b.name).toLowerCase()) {
-    throw new HttpError(409, `${same.name} is already registered as ${same.id}`);
-  }
-  const id = await createPatient({ ...b, assignedDoctor: b.assignedDoctorId || b.assignedDoctor });
+  const doctorId = await checkDoctor(b.assignedDoctorId || b.assignedDoctor);
+  const { id, created } = await findOrCreatePatient({
+    ...b, phone: validate.phone(b.phone, { required: true }), email: validate.email(b.email), age: validate.age(b.age), assignedDoctor: doctorId,
+  });
+  if (!created) throw new HttpError(409, `${clean(b.name)} is already registered as ${id}`);
   await notificationService.create({ title: 'New patient', message: `${clean(b.name)} was registered as ${id}.`, targetRole: 'admin', fromUser: req.user.name });
-  const doctorId = b.assignedDoctorId || b.assignedDoctor;
   if (doctorId) {
     await notificationService.create({ title: 'New patient assigned', message: `${clean(b.name)} (${id}) is assigned to you.`, toUser: doctorId, targetRole: 'doctor', fromUser: req.user.name });
   }
@@ -63,9 +69,18 @@ const updatePatient = handle(async (req, res) => {
   const set = {};
   // Only the fields that were sent change; the rest stay as they are.
   for (const [field, max] of Object.entries(EDITABLE)) if (field in b) set[field] = clean(b[field], max);
-  if ('age' in b) set.age = Number(b.age) > 0 && Number(b.age) < 130 ? Number(b.age) : null;
+  // Checked only when changed, so an old record with a bad value can still be edited.
+  if ('age' in b) set.age = validate.age(b.age);
+  if ('email' in set && set.email !== patient.email) validate.email(set.email);
+  if ('phone' in set && set.phone !== patient.phone) validate.phone(set.phone);
+  if ('status' in set && !['Active', 'Inactive'].includes(set.status)) throw new HttpError(400, 'Choose a status');
+  if ('assignedDoctor' in set) await checkDoctor(set.assignedDoctor);
   if ('isSentinel' in b) set.isSentinel = b.isSentinel ? 1 : 0;
   if ('name' in set && !set.name) throw new HttpError(400, 'Patient name is required');
+  if (('name' in set && set.name !== patient.name) || ('phone' in set && set.phone !== patient.phone)) {
+    const same = await findSamePerson(set.name ?? patient.name, set.phone ?? patient.phone, null);
+    if (same && same.id !== patient.id) throw new HttpError(409, `${same.name} with this phone is already registered as ${same.id}`);
+  }
   const keys = Object.keys(set);
   if (keys.length) {
     await pool.query(`UPDATE patients SET ${keys.map((k) => `${k} = ?`).join(', ')} WHERE id = ?`, [...keys.map((k) => set[k]), patient.id]);
@@ -90,8 +105,7 @@ const deletePatient = handle(async (req, res) => {
 // Reception checks who the person is, then sets up their portal login.
 const setPortalLogin = handle(async (req, res) => {
   const patient = await loadPatient(req.params.id);
-  const username = clean(req.body?.username);
-  if (!username) throw new HttpError(400, 'Enter an email for the login');
+  const username = validate.email(req.body?.username, { required: true });
   checkPassword(req.body?.password);
   const [taken] = await pool.query('SELECT userId, role, isDemo FROM user_credentials WHERE username = ?', [username]);
   if (taken.length && (taken[0].userId !== patient.id || taken[0].role !== 'patient')) throw new HttpError(409, 'That email is already used for another login');

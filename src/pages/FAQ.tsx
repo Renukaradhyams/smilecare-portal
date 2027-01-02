@@ -1,4 +1,4 @@
-import { clinic, telLink } from "@/lib/clinic";
+import { clinic, clinicHours, closedDaysText, telLink, workingDays } from "@/lib/clinic";
 import { Link } from "react-router-dom";
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
@@ -23,7 +23,7 @@ const faqCategories = [
     faqs: [
       {
         question: "What are your clinic timings?",
-        answer: "Aradhya Hospital Management is open Monday to Saturday from 9:00 AM to 8:00 PM. On Sundays, we only provide emergency dental services. We recommend booking an appointment in advance to ensure minimal waiting time.",
+        answer: `We are open ${workingDays()}, ${clinicHours()}.${closedDaysText() ? ` Closed on ${closedDaysText()}.` : ""} Please book an appointment so you do not have to wait.`,
       },
       {
         question: "How do I book an appointment?",
@@ -35,7 +35,7 @@ const faqCategories = [
       },
       {
         question: "What payment methods do you accept?",
-        answer: "We accept cash, all major credit/debit cards, UPI payments (GPay, PhonePe, Paytm), and bank transfers. We also offer EMI options for major treatments through select banking partners.",
+        answer: "We accept cash, all major credit/debit cards, UPI payments (GPay, PhonePe, Paytm), and bank transfers.",
       },
     ],
   },
@@ -67,19 +67,19 @@ const faqCategories = [
     faqs: [
       {
         question: "Do you accept dental insurance?",
-        answer: "Yes, we accept most major dental insurance plans. We are empaneled with several insurance companies and can help you with cashless claims. Please bring your insurance card and ID to your appointment for verification.",
+        answer: `It depends on your policy. Call us on ${clinic.phone} before your visit, and ask your insurance company what it covers. We can give you a bill for your claim.`,
       },
       {
         question: "What is the cost of teeth whitening?",
-        answer: "Professional teeth whitening at Aradhya Hospital starts from ₹8,000 for in-office laser whitening. We also offer take-home whitening kits at ₹5,000. The exact cost depends on the treatment chosen and the level of whitening desired.",
+        answer: "The price depends on the treatment and how much whitening you want. We tell you the full cost before we start.",
       },
       {
         question: "Do you offer EMI or payment plans?",
-        answer: "Yes, we offer easy EMI options for treatments above ₹20,000 through our banking partners. Interest-free EMIs are available for select cards and tenures. Our patient coordinators can help you understand the available options.",
+        answer: "Please ask at reception. We will explain the options we have before you start a treatment.",
       },
       {
         question: "Is consultation free?",
-        answer: "The initial consultation fee is ₹500, which is adjustable against any treatment you undertake with us. The consultation includes a thorough examination and treatment recommendations. X-rays and other diagnostic tests, if required, are charged separately.",
+        answer: `Please call us on ${clinic.phone} for the current consultation fee. X-rays and other tests, if needed, are charged separately.`,
       },
     ],
   },
@@ -89,7 +89,7 @@ const faqCategories = [
     faqs: [
       {
         question: "What should I do in a dental emergency?",
-        answer: `For dental emergencies like severe toothache, knocked-out tooth, or broken tooth, call our emergency helpline immediately at ${clinic.phone}. We provide 24/7 emergency services. For a knocked-out tooth, try to preserve it in milk and reach us within 30 minutes for the best chance of reimplantation.`,
+        answer: `Call us on ${clinic.phone} during opening hours (${workingDays()}, ${clinicHours()}). If you have trouble breathing or swallowing, heavy bleeding, or facial swelling with fever, go to the nearest hospital emergency department at once. For a knocked-out adult tooth, hold it by the crown, keep it in milk, and see a dentist straight away.`,
       },
       {
         question: "How do I care for my teeth after treatment?",

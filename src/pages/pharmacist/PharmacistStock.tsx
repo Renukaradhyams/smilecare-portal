@@ -58,6 +58,7 @@ export default function PharmacistStock() {
                   isLow ? "bg-destructive/10 text-destructive" : isMedium ? "bg-warning/10 text-warning" : "bg-success/10 text-success"
                 }`}>{med.stock} units</Badge>
                 <span className="text-xs text-muted-foreground">Exp: {med.expiry || "not set"}</span>
+                {med.expired && <Badge variant="destructive">Expired</Badge>}
               </div>
             </motion.div>
           );

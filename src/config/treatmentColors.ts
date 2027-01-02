@@ -32,6 +32,7 @@ export const statusColorMap: Record<string, { bg: string; text: string; dot: str
   "completed": { bg: "bg-emerald-50", text: "text-emerald-700", dot: "bg-emerald-500", border: "border-emerald-200" },
   "cancelled": { bg: "bg-red-50", text: "text-red-700", dot: "bg-red-500", border: "border-red-200" },
   "Cancelled": { bg: "bg-red-50", text: "text-red-700", dot: "bg-red-500", border: "border-red-200" },
+  "No Show": { bg: "bg-slate-100", text: "text-slate-700", dot: "bg-slate-500", border: "border-slate-200" },
   "rescheduled": { bg: "bg-violet-50", text: "text-violet-700", dot: "bg-violet-500", border: "border-violet-200" },
 };
 

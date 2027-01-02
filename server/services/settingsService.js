@@ -7,11 +7,12 @@ const DEFAULTS = {
   address: '2nd Main 3rd Cross Rd, MCC B Block, Kuvempu Nagar, Davanagere, Karnataka 577004',
   openTime: '09:00',
   closeTime: '20:00',
+  closedDays: '0', // weekday numbers, 0 = Sunday
   emailConfirmations: '1',
   emailReminders: '1',
   emailClinicAlerts: '1',
 };
-const PUBLIC_KEYS = ['clinicName', 'phone', 'email', 'address', 'openTime', 'closeTime'];
+const PUBLIC_KEYS = ['clinicName', 'phone', 'email', 'address', 'openTime', 'closeTime', 'closedDays'];
 
 const getSettings = async () => {
   const [rows] = await pool.query('SELECT name, value FROM clinic_settings');

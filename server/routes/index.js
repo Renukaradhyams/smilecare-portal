@@ -8,6 +8,7 @@ const doctors = require('../controllers/doctorsController');
 const pharmacy = require('../controllers/pharmacistController');
 const billing = require('../controllers/billingController');
 const admin = require('../controllers/adminController');
+const closures = require('../controllers/closuresController');
 const notes = require('../controllers/notificationController');
 
 const api = express.Router();
@@ -19,7 +20,7 @@ const loginLimit = rateLimit({
   key: (req) => `${req.ip}|${String(req.body?.email || '').toLowerCase().slice(0, 190)}`,
 });
 const loginIpLimit = rateLimit({ windowMs: 15 * MINUTE, max: 60, message: wait, countOnly: (res) => res.statusCode === 401 });
-const formLimit = rateLimit({ windowMs: 60 * MINUTE, max: 20, message: wait, countOnly: (res) => res.statusCode < 400 });
+const formLimit = rateLimit({ windowMs: 60 * MINUTE, max: Number(process.env.FORM_LIMIT) || 20, message: wait, countOnly: (res) => res.statusCode < 400 });
 const lookupLimit = rateLimit({ windowMs: 10 * MINUTE, max: 30, message: wait });
 
 // ---------- Open to everyone ----------
@@ -94,6 +95,13 @@ api.get('/billing', desk, billing.listInvoices);
 api.post('/billing', desk, billing.addInvoice);
 api.post('/billing/:id/pay', desk, billing.payInvoice);
 api.post('/billing/:id/cancel', desk, billing.cancelInvoice);
+
+api.post('/billing/:id/refund', onlyAdmin, billing.refundInvoice);
+
+// Holidays and doctor leave
+api.get('/closures', clinical, closures.listClosures);
+api.post('/closures', desk, closures.addClosure);
+api.delete('/closures/:id', desk, closures.removeClosure);
 
 // Messages from the website
 api.get('/messages', desk, admin.listMessages);

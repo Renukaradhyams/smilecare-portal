@@ -1,4 +1,5 @@
 import { Clock, Award, Eye } from "lucide-react";
+import { DoctorPhoto } from "./doctor-photo";
 import { cn } from "@/lib/utils";
 import { CSSProperties } from "react";
 
@@ -37,12 +38,7 @@ export function DoctorCard({
     >
       {/* Image */}
       <div className="relative h-60 md:h-68 overflow-hidden">
-        <img
-          src={image}
-          alt={name}
-          loading="lazy"
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-        />
+        <DoctorPhoto name={name} image={image} />
         <div className="absolute inset-0 bg-gradient-to-t from-foreground/70 via-foreground/20 to-transparent" />
         
         {/* Glow overlay on hover */}
@@ -70,7 +66,7 @@ export function DoctorCard({
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10">
               <Award className="h-3 w-3 text-primary" />
             </div>
-            <span>{experience}</span>
+            <span>{experience || "Ask us"}</span>
           </div>
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary/10">

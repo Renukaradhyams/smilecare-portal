@@ -50,3 +50,13 @@ TEST_API=1 npm run test:api   # needs DEMO_PASSWORD and a throwaway database: it
 ```
 
 Deployment: see [HOSTINGER_DEPLOYMENT.md](HOSTINGER_DEPLOYMENT.md).
+
+## Booking and visit rules
+
+- A patient is recognised by **name plus phone (or email)**. Family members who share a phone get separate records.
+- Two visits with one doctor never overlap, and one patient cannot have two visits at the same time.
+- Weekly closed days are set in Admin > Settings. Holidays and doctor leave are under **Holidays & Leave** (admin and reception).
+- A future visit cannot be marked Completed or No Show.
+- Expired medicine cannot be prescribed or dispensed.
+- Only an admin can refund a paid bill. The bill stays on record with the reason and leaves the revenue total.
+- If the database is down at start, the server keeps trying and answers 503 until it connects.

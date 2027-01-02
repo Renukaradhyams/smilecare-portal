@@ -1,4 +1,4 @@
-import { clinic, telLink } from "@/lib/clinic";
+import { clinic, clinicHours, telLink, workingDays } from "@/lib/clinic";
 import { Link } from "react-router-dom";
 import { motion, useInView, AnimatePresence } from "framer-motion";
 import { useRef, useState, useEffect, useCallback, memo } from "react";
@@ -30,10 +30,10 @@ import { ServiceCard } from "@/components/ui/service-card";
 import { DoctorCard } from "@/components/ui/doctor-card";
 import { TestimonialCard } from "@/components/ui/testimonial-card";
 import { SEOHead } from "@/components/SEOHead";
+import { useDoctors } from "@/hooks/useDoctors";
 import { HygieneSection } from "@/components/sections/HygieneSection";
 import { PatientJourneySection } from "@/components/sections/PatientJourneySection";
 import { BeforeAfterSection } from "@/components/sections/BeforeAfterSection";
-import { InsurancePartnersSection } from "@/components/sections/InsurancePartnersSection";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
@@ -78,33 +78,6 @@ const services = [
   { icon: Syringe, title: "Dental Implants", description: "Permanent tooth replacement solutions that look and feel like natural teeth." },
   { icon: Baby, title: "Pediatric Dentistry", description: "Gentle dental care specifically designed for children in a friendly environment." },
   { icon: Sparkles, title: "Cosmetic Dentistry", description: "Transform your smile with veneers, bonding, and smile makeover treatments." },
-];
-
-const doctors = [
-  {
-    name: "Dr. Priya Sharma",
-    specialization: "Orthodontist",
-    qualification: "BDS, MDS (Orthodontics)",
-    experience: "15+ Years",
-    availability: "Mon-Sat",
-    image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=500&fit=crop",
-  },
-  {
-    name: "Dr. Rajesh Kumar",
-    specialization: "Endodontist",
-    qualification: "BDS, MDS (Endodontics)",
-    experience: "12+ Years",
-    availability: "Mon-Fri",
-    image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=500&fit=crop",
-  },
-  {
-    name: "Dr. Anita Desai",
-    specialization: "Implantologist",
-    qualification: "BDS, MDS, FICOI",
-    experience: "10+ Years",
-    availability: "Tue-Sat",
-    image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=500&fit=crop",
-  },
 ];
 
 const testimonials = [
@@ -210,7 +183,7 @@ function HeroCarousel() {
                   className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold text-background leading-[1.08] mb-6"
                 >
                   {slide.title}
-                  <span className="block mt-1 gradient-text drop-shadow-lg">{slide.highlight}</span>
+                  <span className="block mt-1 gradient-text-light drop-shadow-lg">{slide.highlight}</span>
                 </motion.h1>
 
                 <motion.p 
@@ -259,7 +232,7 @@ function HeroCarousel() {
               </a>
               <span className="text-background/60 text-sm flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
-                24/7 Emergency Care
+                {workingDays()}, {clinicHours()}
               </span>
             </motion.div>
           </div>
@@ -349,6 +322,7 @@ function HeroCarousel() {
 }
 
 export default function Index() {
+  const doctors = useDoctors();
   const [trackingId, setTrackingId] = useState("");
   const [trackingResult, setTrackingResult] = useState<any>(null);
   const [isTracking, setIsTracking] = useState(false);
@@ -413,7 +387,7 @@ export default function Index() {
                           onChange={(e) => setTrackingId(e.target.value)}
                           onKeyDown={(e) => e.key === 'Enter' && handleTrack()}
                           placeholder="Enter Appointment ID (e.g. AHM-1101)" 
-                          className="w-full h-14 pl-12 pr-4 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold placeholder:font-medium placeholder:text-muted-foreground/50 text-foreground"
+                          className="w-full h-14 pl-12 pr-4 rounded-xl border border-border bg-background focus:ring-2 focus:ring-primary/20 outline-none transition-all font-bold placeholder:font-medium placeholder:text-muted-foreground text-foreground"
                         />
                       </div>
                       <AnimatedButton 
@@ -634,12 +608,12 @@ export default function Index() {
           <SectionHeader
             badge="Our Team"
             title="Meet Our Expert Dentists"
-            description="Our team of highly qualified dental specialists are committed to providing you with the best care possible."
+            description="Choose your doctor and book a time online."
           />
           <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {doctors.map((doctor, index) => (
+            {doctors?.slice(0, 3).map((doctor, index) => (
               <motion.div
-                key={doctor.name}
+                key={doctor.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
@@ -708,8 +682,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Insurance Partners Section */}
-      <InsurancePartnersSection />
 
       {/* Final CTA Section */}
       <section className="section-padding">
@@ -747,7 +719,7 @@ export default function Index() {
                   <a href={telLink()}>
                     <Button size="lg" className="text-base sm:text-lg px-8 py-6 rounded-2xl bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg font-semibold w-full sm:w-auto">
                       <Phone className="mr-2 h-5 w-5" />
-                      Call Now — 24/7
+                      Call Now
                     </Button>
                   </a>
                 </div>
@@ -759,7 +731,7 @@ export default function Index() {
                   { val: "Online", label: "Booking" },
                   { val: "Live", label: "Token display" },
                   { val: "Digital", label: "Prescriptions" },
-                  { val: "24/7", label: "Emergency" },
+                  { val: "Easy", label: "Billing" },
                 ].map((item) => (
                   <div key={item.label} className="bg-background/5 backdrop-blur-sm border border-background/10 rounded-2xl p-4 sm:p-5 text-center">
                     <p className="text-xl sm:text-2xl font-extrabold text-background">{item.val}</p>

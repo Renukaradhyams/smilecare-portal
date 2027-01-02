@@ -1,4 +1,4 @@
-import { clinic } from "@/lib/clinic";
+import { clinic, clinicHours, closedDaysText, workingDays } from "@/lib/clinic";
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin, Clock, Facebook, Instagram, Twitter, Linkedin, ArrowRight, Send } from "lucide-react";
 import { motion } from "framer-motion";
@@ -23,13 +23,6 @@ const services = [
   { name: "Teeth Whitening", href: "/services#whitening" },
 ];
 
-const socialIcons = [
-  { Icon: Facebook, label: "Facebook" },
-  { Icon: Instagram, label: "Instagram" },
-  { Icon: Twitter, label: "Twitter" },
-  { Icon: Linkedin, label: "LinkedIn" },
-];
-
 export function Footer() {
   return (
     <footer className="relative overflow-hidden">
@@ -47,12 +40,12 @@ export function Footer() {
                 <Phone className="h-7 w-7 text-primary-foreground" />
               </motion.div>
               <div>
-                <p className="text-sm text-primary-foreground/80">24/7 Emergency</p>
+                <p className="text-sm text-primary-foreground/80">Need help?</p>
                 <p className="text-xl font-bold text-primary-foreground">{clinic.phone}</p>
               </div>
             </div>
             <p className="text-primary-foreground/90 text-center md:text-right font-medium">
-              Dental emergency? We're here to help around the clock!
+              In pain or had a dental injury? Call us during opening hours.
             </p>
           </div>
         </div>
@@ -92,19 +85,6 @@ export function Footer() {
               <p className="text-background/70 text-sm leading-relaxed">
                 Your trusted partner for comprehensive dental care. We combine expertise with compassion to give you the smile you deserve.
               </p>
-              <div className="flex items-center gap-3">
-                {socialIcons.map(({ Icon, label }) => (
-                  <motion.a
-                    key={label}
-                    href="#"
-                    whileHover={{ y: -4, scale: 1.1 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex h-11 w-11 items-center justify-center rounded-xl bg-background/10 hover:bg-gradient-to-br hover:from-primary hover:to-accent transition-all duration-300 backdrop-blur-sm border border-background/5"
-                  >
-                    <Icon className="h-5 w-5" />
-                  </motion.a>
-                ))}
-              </div>
             </div>
 
             {/* Quick Links */}
@@ -115,7 +95,7 @@ export function Footer() {
                   <li key={link.name}>
                     <Link
                       to={link.href}
-                      className="text-background/70 hover:text-primary transition-colors text-sm hover:translate-x-1 inline-flex items-center gap-1 duration-200 group"
+                      className="text-background/70 hover:text-teal-300 transition-colors text-sm hover:translate-x-1 inline-flex items-center gap-1 duration-200 group"
                     >
                       <ArrowRight className="h-3 w-3 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-200" />
                       {link.name}
@@ -133,7 +113,7 @@ export function Footer() {
                   <li key={service.name}>
                     <Link
                       to={service.href}
-                      className="text-background/70 hover:text-primary transition-colors text-sm hover:translate-x-1 inline-flex items-center gap-1 duration-200 group"
+                      className="text-background/70 hover:text-teal-300 transition-colors text-sm hover:translate-x-1 inline-flex items-center gap-1 duration-200 group"
                     >
                       <ArrowRight className="h-3 w-3 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-200" />
                       {service.name}
@@ -150,7 +130,7 @@ export function Footer() {
                 <ul className="space-y-4">
                   <li className="flex items-start gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 flex-shrink-0 mt-0.5">
-                      <MapPin className="h-4 w-4 text-primary" />
+                      <MapPin className="h-4 w-4 text-teal-300" />
                     </div>
                     <span className="text-background/70 text-sm">
                       {clinic.address}
@@ -158,23 +138,23 @@ export function Footer() {
                   </li>
                   <li className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 flex-shrink-0">
-                      <Phone className="h-4 w-4 text-primary" />
+                      <Phone className="h-4 w-4 text-teal-300" />
                     </div>
                     <span className="text-background/70 text-sm">{clinic.phone}</span>
                   </li>
                   <li className="flex items-center gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 flex-shrink-0">
-                      <Mail className="h-4 w-4 text-primary" />
+                      <Mail className="h-4 w-4 text-teal-300" />
                     </div>
                     <span className="text-background/70 text-sm">{clinic.email}</span>
                   </li>
                   <li className="flex items-start gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/20 flex-shrink-0 mt-0.5">
-                      <Clock className="h-4 w-4 text-primary" />
+                      <Clock className="h-4 w-4 text-teal-300" />
                     </div>
                     <div className="text-background/70 text-sm">
-                      <p>Mon - Sat: 4:30 PM - 9:00 PM</p>
-                      <p>Sunday: Emergency Only</p>
+                      <p>{workingDays()}: {clinicHours()}</p>
+                      {closedDaysText() && <p>Closed: {closedDaysText()}</p>}
                     </div>
                   </li>
                 </ul>
@@ -190,9 +170,9 @@ export function Footer() {
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-background/60">
               <p>© {new Date().getFullYear()} Aradhya Hospital Management. All rights reserved.</p>
               <div className="flex items-center gap-6">
-                <Link to="/faq" className="hover:text-primary transition-colors">FAQ</Link>
-                <Link to="/testimonials" className="hover:text-primary transition-colors">Testimonials</Link>
-                <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
+                <Link to="/faq" className="hover:text-teal-300 transition-colors">FAQ</Link>
+                <Link to="/testimonials" className="hover:text-teal-300 transition-colors">Testimonials</Link>
+                <Link to="/privacy" className="hover:text-teal-300 transition-colors">Privacy Policy</Link>
               </div>
             </div>
           </div>

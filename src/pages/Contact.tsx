@@ -1,4 +1,4 @@
-import { clinic, clinicHours } from "@/lib/clinic";
+import { clinic, clinicHours, closedDaysText, mapEmbed, workingDays } from "@/lib/clinic";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -54,16 +54,9 @@ const contactInfo = [
   {
     icon: Clock,
     title: "Working Hours",
-    details: [`Monday - Saturday: ${clinicHours()}`, "Sunday: Emergency Services Only", "Holidays: By Appointment"],
+    details: [`${workingDays()}: ${clinicHours()}`, ...(closedDaysText() ? [`Closed: ${closedDaysText()}`] : [])],
     color: "from-warning to-warning/80",
   },
-];
-
-const socialIcons = [
-  { Icon: Facebook, label: "Facebook" },
-  { Icon: Instagram, label: "Instagram" },
-  { Icon: Twitter, label: "Twitter" },
-  { Icon: Linkedin, label: "LinkedIn" },
 ];
 
 export default function Contact() {
@@ -316,7 +309,7 @@ export default function Contact() {
               {/* Map - 3D frame */}
               <div className="rounded-2xl overflow-hidden shadow-3d border border-primary/10 h-[350px]">
                 <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3769.9668461259!2d72.8307!3d19.1196!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTnCsDA3JzEwLjYiTiA3MsKwNDknNTAuNSJF!5e0!3m2!1sen!2sin!4v1234567890"
+                  src={mapEmbed()}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
@@ -327,26 +320,6 @@ export default function Contact() {
                 />
               </div>
 
-              {/* Social Icons */}
-              <div className="glass-card-strong p-6 rounded-2xl shadow-3d">
-                <h3 className="font-semibold text-foreground mb-4">Connect With Us</h3>
-                <div className="flex items-center gap-3">
-                  {socialIcons.map(({ Icon, label }) => (
-                    <motion.a
-                      key={label}
-                      href="#"
-                      whileHover={{ y: -4, scale: 1.15 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="flex h-12 w-12 items-center justify-center rounded-xl glass-card-strong text-primary hover:bg-gradient-to-br hover:from-primary hover:to-accent hover:text-primary-foreground transition-all duration-300 hover:shadow-lg"
-                    >
-                      <Icon className="h-5 w-5" />
-                    </motion.a>
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground mt-4">
-                  Follow us for dental tips, promotions, and behind-the-scenes looks at our clinic!
-                </p>
-              </div>
             </motion.div>
           </div>
         </div>

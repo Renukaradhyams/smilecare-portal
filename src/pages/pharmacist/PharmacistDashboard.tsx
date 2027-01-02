@@ -162,7 +162,7 @@ export default function PharmacistDashboard() {
                       </div>
                       <div className="text-right shrink-0">
                         <span className={`text-xs font-bold px-2 py-1 rounded-full   ${
-                          med.stock < 10 ? "bg-rose-500 text-white shadow-lg shadow-rose-500/30" : "bg-warning/20 text-warning"
+                          med.stock < 10 ? "bg-rose-700 text-white shadow-lg shadow-rose-500/30" : "bg-warning/20 text-warning"
                         }`}>{med.stock} UNITS</span>
                       </div>
                     </div>
@@ -177,7 +177,7 @@ export default function PharmacistDashboard() {
             </div>
 
             <Link to="/pharmacist/stock" className="block mt-6">
-              <Button className="w-full h-12 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold   shadow-lg shadow-rose-500/20">
+              <Button className="w-full h-12 rounded-2xl bg-rose-700 hover:bg-rose-800 text-white font-bold   shadow-lg shadow-rose-500/20">
                 Update stock
               </Button>
             </Link>

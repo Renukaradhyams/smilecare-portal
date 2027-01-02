@@ -115,10 +115,10 @@ export default function AdminReports() {
 
       {/* Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-w-full overflow-x-auto">
           {tabs.map((t) => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium transition-all ${
+              className={`shrink-0 flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium transition-all ${
                 tab === t.id ? "bg-primary text-primary-foreground shadow-sm" : "bg-muted text-muted-foreground hover:bg-muted/80"
               }`}>
               <t.icon className="w-4 h-4" />{t.label}
@@ -137,7 +137,7 @@ export default function AdminReports() {
         <div className="space-y-6">
           <div className="grid lg:grid-cols-2 gap-6">
             {/* Patient Growth - Line Chart */}
-            <div className="bg-card rounded-2xl border p-6">
+            <div className="bg-card rounded-2xl border p-6 min-w-0">
               <h3 className="text-base font-bold text-foreground mb-4">New patients</h3>
               <ResponsiveContainer width="100%" height={280}>
                 <LineChart data={monthly}>
@@ -151,7 +151,7 @@ export default function AdminReports() {
             </div>
 
             {/* Appointments - Bar Chart */}
-            <div className="bg-card rounded-2xl border p-6">
+            <div className="bg-card rounded-2xl border p-6 min-w-0">
               <h3 className="text-base font-bold text-foreground mb-4">Appointments by month</h3>
               <ResponsiveContainer width="100%" height={280}>
                 <BarChart data={monthly}>
@@ -165,20 +165,21 @@ export default function AdminReports() {
             </div>
 
             {/* Treatment Types - Pie Chart */}
-            <div className="bg-card rounded-2xl border p-6">
+            <div className="bg-card rounded-2xl border p-6 min-w-0">
               <h3 className="text-base font-bold text-foreground mb-4">Types of visit</h3>
-              <ResponsiveContainer width="100%" height={280}>
+              <p className="sr-only">{treatments.map((t: any) => `${t.name}: ${t.value}`).join(", ")}</p>
+              <div><ResponsiveContainer width="100%" height={280}>
                 <PieChart>
-                  <Pie data={treatments} cx="50%" cy="50%" innerRadius={60} outerRadius={100} dataKey="value" paddingAngle={3} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                  <Pie data={treatments} cx="50%" cy="50%" innerRadius={60} outerRadius={100} dataKey="value" paddingAngle={3} rootTabIndex={-1} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
                     {treatments.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
                   </Pie>
                   <Tooltip contentStyle={{ borderRadius: "12px", border: "1px solid hsl(var(--border))", background: "hsl(var(--card))" }} />
                 </PieChart>
-              </ResponsiveContainer>
+              </ResponsiveContainer></div>
             </div>
 
             {/* Revenue - Area Chart */}
-            <div className="bg-card rounded-2xl border p-6">
+            <div className="bg-card rounded-2xl border p-6 min-w-0">
               <h3 className="text-base font-bold text-foreground mb-4">Money collected</h3>
               <ResponsiveContainer width="100%" height={280}>
                 <AreaChart data={monthly}>

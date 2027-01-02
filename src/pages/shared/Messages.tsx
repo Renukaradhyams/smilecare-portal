@@ -22,8 +22,8 @@ export default function Messages({ layout: Layout }: { layout: any }) {
                 <p className="font-semibold">{m.name}{m.subject ? `: ${m.subject}` : ""}</p>
                 <p className="text-sm text-muted-foreground">
                   {new Date(m.createdAt).toLocaleString("en-IN")}
-                  {m.phone && <> · <a className="text-primary" href={`tel:${m.phone}`}>{m.phone}</a></>}
-                  {m.email && <> · <a className="text-primary" href={`mailto:${m.email}`}>{m.email}</a></>}
+                  {m.phone && <> · <a className="text-primary underline" href={`tel:${m.phone}`}>{m.phone}</a></>}
+                  {m.email && <> · <a className="text-primary underline" href={`mailto:${m.email}`}>{m.email}</a></>}
                 </p>
               </div>
               <Button size="sm" variant={m.isHandled ? "ghost" : "outline"} className="rounded-lg" onClick={() => api.markMessage(m.id, !m.isHandled).then(load)}>

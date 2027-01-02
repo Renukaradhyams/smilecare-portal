@@ -81,8 +81,8 @@ export interface Patient {
 export const api = {
   // Open to everyone
   getDoctors: (): Promise<Doctor[]> => request("/doctors"),
-  getAvailableSlots: async (date: string, doctorId: string): Promise<{ time: string; isAvailable: boolean }[]> =>
-    (await request(`/available-slots?date=${id(date)}&doctorId=${id(doctorId)}`)).slots,
+  getAvailableSlots: (date: string, doctorId: string): Promise<{ closed: string | null; slots: { time: string; isAvailable: boolean }[] }> =>
+    request(`/available-slots?date=${id(date)}&doctorId=${id(doctorId)}`),
   trackAppointment: (code: string) => request(`/appointments/track/${id(code.trim())}`),
   sendContact: (data: any) => post("/contact", data),
   // Staff book for a patient; a logged-in patient books for themself; anyone else books as a guest.
@@ -145,10 +145,16 @@ export const api = {
   getAllPrescriptions: (): Promise<any[]> => list("/pharmacist/prescriptions"),
   updatePrescriptionStatus: (code: string, status: string) => patch(`/pharmacist/prescriptions/${id(code)}/status`, { status }),
 
+  // Holidays and doctor leave
+  getClosures: (): Promise<any[]> => list("/closures"),
+  addClosure: (data: any) => post("/closures", data),
+  removeClosure: (code: number) => remove(`/closures/${code}`),
+
   // Billing
   getInvoices: (): Promise<any[]> => list("/billing"),
   createInvoice: (data: any) => post("/billing", data),
   payInvoice: (code: string, method: string) => post(`/billing/${id(code)}/pay`, { method }),
+  refundInvoice: (code: string, reason: string) => post(`/billing/${id(code)}/refund`, { reason }),
   cancelInvoice: (code: string) => post(`/billing/${id(code)}/cancel`),
 
   // Admin

@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { lazy, Suspense, useEffect, type ReactElement } from "react";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { RequireRole } from "@/components/auth/RequireRole";
 import type { Role } from "@/lib/session";
 import { HelmetProvider } from "react-helmet-async";
@@ -59,6 +60,9 @@ const PharmacistMedicines = lazy(() => import("./pages/pharmacist/PharmacistMedi
 const PharmacistPrescriptions = lazy(() => import("./pages/pharmacist/PharmacistPrescriptions"));
 const PharmacistStock = lazy(() => import("./pages/pharmacist/PharmacistStock"));
 const NotificationsPage = lazy(() => import("./pages/shared/NotificationsPage"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
+const Privacy = lazy(() => import("./pages/Privacy"));
+const Leave = lazy(() => import("./pages/shared/Leave"));
 const Billing = lazy(() => import("./pages/shared/Billing"));
 const Messages = lazy(() => import("./pages/shared/Messages"));
 
@@ -90,6 +94,8 @@ function AnimatedRoutes() {
         <Route path="/testimonials" element={<PageTransition><Testimonials /></PageTransition>} />
         <Route path="/faq" element={<PageTransition><FAQ /></PageTransition>} />
         <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
+        <Route path="/blog/:slug" element={<PageTransition><BlogPost /></PageTransition>} />
+        <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
         {/* Patient Portal */}
         <Route path="/patient/login" element={<PatientLogin />} />
         <Route path="/patient/dashboard" element={only("patient", <PatientDashboard />)} />
@@ -131,6 +137,8 @@ function AnimatedRoutes() {
         <Route path="/admin/notifications" element={only("admin", <NotificationsPage layout={AdminLayout} />)} />
         <Route path="/doctor/notifications" element={only("doctor", <NotificationsPage layout={DoctorLayout} />)} />
         <Route path="/staff/notifications" element={only("staff", <NotificationsPage layout={StaffLayout} />)} />
+        <Route path="/admin/leave" element={only("admin", <Leave layout={AdminLayout} />)} />
+        <Route path="/staff/leave" element={only("staff", <Leave layout={StaffLayout} />)} />
         {/* Billing and website messages */}
         <Route path="/staff/billing" element={only("staff", <Billing layout={StaffLayout} />)} />
         <Route path="/admin/billing" element={only("admin", <Billing layout={AdminLayout} />)} />
@@ -153,7 +161,7 @@ const App = () => (
           <NotificationProvider>
             <ScrollToTop />
             <RouteProgressBar />
-            <AnimatedRoutes />
+            <ErrorBoundary><AnimatedRoutes /></ErrorBoundary>
           </NotificationProvider>
         </BrowserRouter>
       </TooltipProvider>

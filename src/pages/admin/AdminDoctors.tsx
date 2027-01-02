@@ -100,8 +100,8 @@ export default function AdminDoctors() {
                         <p className="text-xs text-muted-foreground mt-1">{doctor.qualification} • {doctor.experience}</p>
                       </div>
                       <div className="flex gap-1">
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => openEdit(doctor)}><Edit2 className="h-3.5 w-3.5" /></Button>
-                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" onClick={() => setDeleteId(doctor.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                        <Button aria-label={`Edit ${doctor.name}`} size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => openEdit(doctor)}><Edit2 className="h-3.5 w-3.5" /></Button>
+                        <Button aria-label={`Delete ${doctor.name}`} size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" onClick={() => setDeleteId(doctor.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                       </div>
                     </div>
                     <div className="flex items-center gap-4 mt-4 text-muted-foreground text-xs italic">

@@ -10,7 +10,7 @@ import { clinic } from "@/lib/clinic";
 
 const TEXT = [["clinicName", "Clinic name", "text"], ["phone", "Phone", "tel"], ["email", "Email", "email"], ["address", "Address", "text"], ["openTime", "Opens at", "time"], ["closeTime", "Closes at", "time"]];
 const SWITCHES = [
-  ["emailConfirmations", "Email patients when they book"],
+  ["emailConfirmations", "Email patients when they book, and when a visit is moved or cancelled"],
   ["emailReminders", "Email patients about an hour before their visit"],
   ["emailClinicAlerts", "Email the clinic about new bookings and website messages"],
 ];
@@ -22,6 +22,8 @@ export default function AdminSettings() {
   useEffect(() => {
     api.getSettings().then(setForm).catch((err) => toast({ title: "Could not load settings", description: err.message, variant: "destructive" }));
   }, [toast]);
+
+  const closedDays = (form?.closedDays || "").split(",").filter(Boolean);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,6 +54,18 @@ export default function AdminSettings() {
                   </div>
                 ))}
               </div>
+              <fieldset className="mt-5">
+                <legend className="text-sm font-medium mb-2">Closed every week on</legend>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"].map((day, i) => (
+                    <label key={day} className="flex items-center gap-2 cursor-pointer">
+                      <input type="checkbox" className="w-5 h-5 accent-primary" checked={closedDays.includes(String(i))}
+                        onChange={(e) => setForm({ ...form, closedDays: (e.target.checked ? [...closedDays, String(i)] : closedDays.filter((d) => d !== String(i))).sort().join(",") })} />
+                      {day}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             </section>
             <section className="bg-card border rounded-2xl p-6">
               <h2 className="text-lg font-semibold mb-3">Emails</h2>

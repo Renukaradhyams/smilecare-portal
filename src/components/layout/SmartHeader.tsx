@@ -1,4 +1,4 @@
-import { clinic, clinicHours } from "@/lib/clinic";
+import { clinic, clinicHours, workingDays } from "@/lib/clinic";
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
@@ -25,6 +25,7 @@ const portalLinks = [
 ];
 
 export function SmartHeader() {
+  const [portalsOpen, setPortalsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -77,7 +78,7 @@ export function SmartHeader() {
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4" />
-                <span>Mon - Sat: {clinicHours()}</span>
+                <span>{workingDays()}: {clinicHours()}</span>
               </div>
             </div>
           </div>
@@ -145,10 +146,10 @@ export function SmartHeader() {
               {/* CTA Buttons */}
               <div className="hidden lg:flex lg:items-center lg:gap-3">
                 <div className="relative group">
-                  <Button variant="ghost" size="sm" className="rounded-xl text-muted-foreground hover:text-foreground">
+                  <Button variant="ghost" size="sm" aria-haspopup="true" aria-expanded={portalsOpen} onClick={() => setPortalsOpen(!portalsOpen)} className="rounded-xl text-muted-foreground hover:text-foreground">
                     Portals ▾
                   </Button>
-                  <div className="absolute right-0 top-full mt-1 w-44 bg-card border rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden">
+                  <div onClick={() => setPortalsOpen(false)} className={`absolute right-0 top-full mt-1 w-44 bg-card border rounded-xl shadow-lg group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 overflow-hidden ${portalsOpen ? "" : "opacity-0 invisible"}`}>
                     {portalLinks.map((link) => (
                       <Link key={link.name} to={link.href} className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-foreground hover:bg-primary/5 transition-colors">
                         {link.name}

@@ -92,7 +92,7 @@ export function MessageModal({ isOpen, onClose }: MessageModalProps) {
               <div className="p-6 space-y-6">
                 <div className="space-y-2">
                   <label className="text-xs font-bold   text-muted-foreground opacity-70">Recipient</label>
-                  <select 
+                  <select aria-label="Recipient" 
                     value={recipient}
                     onChange={(e) => setRecipient(e.target.value)}
                     className="w-full bg-muted/50 border rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-primary/20 outline-none transition-all"

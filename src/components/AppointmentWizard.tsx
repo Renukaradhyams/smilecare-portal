@@ -32,6 +32,7 @@ import {
 import { cn } from "@/lib/utils";
 import { api } from "@/lib/api";
 import { todayIST } from "@/lib/dates";
+import { isClosedDay } from "@/lib/clinic";
 import { getProfile, getToken } from "@/lib/session";
 import { treatmentTypes } from "@/config/treatments";
 import { useToast } from "@/hooks/use-toast";
@@ -65,6 +66,7 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [doctors, setDoctors] = useState<any[]>([]);
   const [availableSlots, setAvailableSlots] = useState<{ time: string; isAvailable: boolean; bookedBy?: string | null }[]>([]);
+  const [closed, setClosed] = useState<string | null>(null);
   const [slotsVersion, setSlotsVersion] = useState(0);
   const { toast } = useToast();
   const [isLoadingSlots, setIsLoadingSlots] = useState(false);
@@ -107,8 +109,9 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
         form.setValue("timeSlot", "");
         try {
           const formattedDate = format(selectedDate, "yyyy-MM-dd");
-          const slots = await api.getAvailableSlots(formattedDate, selectedDoctorId);
-          setAvailableSlots(slots);
+          const day = await api.getAvailableSlots(formattedDate, selectedDoctorId);
+          setAvailableSlots(day.slots.filter((slot) => slot.isAvailable));
+          setClosed(day.closed);
         } catch (err) {
           console.error("Failed to fetch slots:", err);
           setAvailableSlots([]);
@@ -355,7 +358,7 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
                               selected={field.value}
                               onSelect={field.onChange}
                               disabled={(date) =>
-                                format(date, "yyyy-MM-dd") < todayIST() || date.getDay() === 0
+                                format(date, "yyyy-MM-dd") < todayIST() || isClosedDay(date)
                               }
                               initialFocus
                             />
@@ -400,7 +403,7 @@ export function AppointmentWizard({ onSuccess }: AppointmentWizardProps) {
                                 </SelectItem>
                               ))
                             ) : (
-                              <div className="p-4 text-center text-sm text-muted-foreground">No slots available for this date</div>
+                              <div className="p-4 text-center text-sm text-muted-foreground">{closed ? `${closed}. Please choose another day.` : "No free times on this day. Please choose another."}</div>
                             )}
                           </SelectContent>
                         </Select>

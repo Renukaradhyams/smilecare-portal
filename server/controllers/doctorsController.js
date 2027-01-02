@@ -41,8 +41,9 @@ const createPrescription = handle(async (req, res) => {
   // Names and prices come from the medicine list, not from the browser.
   const medicines = [];
   for (const item of wanted) {
-    const [rows] = await pool.query('SELECT id, name, price FROM medicines WHERE id = ?', [clean(item.id, 50)]);
+    const [rows] = await pool.query('SELECT id, name, price, expiry FROM medicines WHERE id = ?', [clean(item.id, 50)]);
     if (!rows.length) throw new HttpError(400, 'One of the medicines is no longer in the list');
+    if (rows[0].expiry && rows[0].expiry < today()) throw new HttpError(409, `${rows[0].name} has expired. Choose another medicine.`);
     const quantity = Number(item.quantity);
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000) throw new HttpError(400, `Enter a valid quantity for ${rows[0].name}`);
     medicines.push({ id: rows[0].id, name: rows[0].name, dosage: clean(item.dosage, 100), duration: clean(item.duration, 100), quantity, price: Number(rows[0].price) });
@@ -101,6 +102,7 @@ const deleteDoctor = handle(async (req, res) => {
   if (n) throw new HttpError(409, `This doctor has ${n} upcoming appointment(s). Move or cancel them first.`);
   await pool.query("DELETE FROM user_credentials WHERE userId = ? AND role = 'doctor'", [req.params.id]);
   await pool.query('UPDATE patients SET assignedDoctor = NULL WHERE assignedDoctor = ?', [req.params.id]);
+  await pool.query('DELETE FROM closures WHERE doctorId = ?', [req.params.id]);
   await pool.query('DELETE FROM doctors WHERE id = ?', [req.params.id]);
   res.json({ success: true, message: 'Doctor deleted' });
 });

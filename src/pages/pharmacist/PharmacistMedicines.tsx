@@ -109,14 +109,14 @@ export default function PharmacistMedicines() {
                   <TableCell className="font-medium">₹{med.price}</TableCell>
                   <TableCell>
                     <Badge variant="outline" className={`rounded-lg text-xs ${
-                      med.stock < 150 ? "bg-destructive/10 text-destructive" : med.stock < 250 ? "bg-warning/10 text-warning" : "bg-success/10 text-success"
+                      med.stock < 20 ? "bg-destructive/10 text-destructive" : med.stock < 100 ? "bg-warning/10 text-warning" : "bg-success/10 text-success"
                     }`}>{med.stock}</Badge>
                   </TableCell>
-                  <TableCell className="text-muted-foreground text-sm">{med.expiry}</TableCell>
+                  <TableCell className={`text-sm ${med.expired ? "text-destructive font-semibold" : "text-muted-foreground"}`}>{med.expiry || "Not set"}{med.expired && " (expired)"}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => openEdit(med)}><Edit2 className="h-3.5 w-3.5" /></Button>
-                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" onClick={() => handleDelete(med.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label={`Edit ${med.name}`} onClick={() => openEdit(med)}><Edit2 className="h-3.5 w-3.5" /></Button>
+                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0 text-destructive" aria-label={`Delete ${med.name}`} onClick={() => handleDelete(med.id)}><Trash2 className="h-3.5 w-3.5" /></Button>
                     </div>
                   </TableCell>
                 </motion.tr>
@@ -132,7 +132,7 @@ export default function PharmacistMedicines() {
           <div className="space-y-4">
             <div><Label>Medicine Name</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="mt-1 rounded-xl" /></div>
             <div><Label>Type</Label>
-              <select value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
+              <select aria-label="Type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} className="w-full border rounded-xl px-3 py-2 text-sm bg-background text-foreground mt-1">
                 <option>Tablet</option><option>Capsule</option><option>Gel</option><option>Cream</option><option>Syrup</option>
               </select>
             </div>

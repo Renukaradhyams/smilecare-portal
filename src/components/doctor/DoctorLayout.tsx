@@ -95,7 +95,7 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
                     <p className="text-xs text-muted-foreground">Doctor Portal</p>
                   </div>
                 </div>
-                <button onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>
+                <button aria-label="Close menu" onClick={() => setSidebarOpen(false)} className="p-1.5 rounded-lg hover:bg-muted"><X className="h-5 w-5" /></button>
               </div>
               <nav className="p-3 space-y-1">
                 {sidebarLinks.map((link) => <NavItem key={link.href} link={link} mobile />)}
@@ -111,12 +111,12 @@ export function DoctorLayout({ children, title, subtitle }: DoctorLayoutProps) {
         )}
       </AnimatePresence>
 
-      <div className="flex-1 flex flex-col min-h-screen">
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
         <header className="sticky top-0 z-30 bg-card/80 backdrop-blur-xl border-b h-16 flex items-center px-4 lg:px-6 gap-4">
-          <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-muted transition-colors">
+          <button aria-label="Open menu" onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 rounded-xl hover:bg-muted transition-colors">
             <Menu className="h-5 w-5" />
           </button>
-          <div className="flex-1 max-w-sm">
+          <div className="flex-1 min-w-0 max-w-sm">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input aria-label="Search" placeholder="Search patients..." onKeyDown={(e) => { if (e.key === "Enter") navigate(`/doctor/patients?q=${encodeURIComponent(e.currentTarget.value.trim())}`); }} className="pl-10 rounded-full bg-muted/50 border-0 h-9 text-sm" />

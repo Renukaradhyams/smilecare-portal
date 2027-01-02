@@ -382,6 +382,22 @@ const initializeDatabase = async () => {
       )
     `);
 
+    await ensureColumn('invoices', 'refundReason', 'VARCHAR(255) NULL');
+    await ensureColumn('invoices', 'refundedBy', 'VARCHAR(120) NULL');
+    await ensureColumn('invoices', 'refundedAt', 'DATETIME NULL');
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS closures (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        doctorId VARCHAR(50) NULL,
+        fromDate DATE NOT NULL,
+        toDate DATE NOT NULL,
+        reason VARCHAR(120) NULL,
+        createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_closure_dates (fromDate, toDate)
+      )
+    `);
+
     await pool.query("INSERT IGNORE INTO sequences (name, current_value) VALUES ('invoice_id', 1000)");
 
     await runOnce('2027-01-reset-credentials', async () => {

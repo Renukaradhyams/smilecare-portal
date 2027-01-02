@@ -102,7 +102,7 @@ export function BeforeAfterSection() {
 
                 {/* Slider handle */}
                 <input
-                  type="range"
+                  type="range" aria-label="Slide between before and after"
                   min="0"
                   max="100"
                   value={sliderPosition}
@@ -136,7 +136,7 @@ export function BeforeAfterSection() {
 
           {/* Navigation */}
           <div className="flex items-center justify-center gap-4 mt-8">
-            <Button
+            <Button aria-label="Previous case"
               variant="outline"
               size="icon"
               onClick={handlePrev}
@@ -147,7 +147,7 @@ export function BeforeAfterSection() {
             
             <div className="flex gap-2">
               {cases.map((_, index) => (
-                <button
+                <button aria-label={`Case ${index + 1}`}
                   key={index}
                   onClick={() => {
                     setCurrentIndex(index);
@@ -162,7 +162,7 @@ export function BeforeAfterSection() {
               ))}
             </div>
             
-            <Button
+            <Button aria-label="Next case"
               variant="outline"
               size="icon"
               onClick={handleNext}

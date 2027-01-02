@@ -88,7 +88,7 @@ export default function PharmacistPrescriptions() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
-                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0" onClick={() => setViewRx(rx)}><Eye className="h-3.5 w-3.5" /></Button>
+                      <Button size="sm" variant="ghost" className="h-8 w-8 p-0" aria-label={`View prescription for ${rx.patientName}`} onClick={() => setViewRx(rx)}><Eye className="h-3.5 w-3.5" /></Button>
                       {rx.status === "Pending" && (
                         <Button size="sm" variant="ghost" className="h-8 px-2 text-primary" onClick={() => updateStatus(rx.id, "Prepared")}>
                           <Package className="h-3.5 w-3.5 mr-1" /> Prepare

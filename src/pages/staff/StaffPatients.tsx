@@ -85,7 +85,7 @@ export default function StaffPatients() {
                   </TableCell>
                   <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-2">
-                      <Button 
+                      <Button aria-label={`Open ${p.name}`} 
                         variant="ghost" 
                         size="icon" 
                         className="h-8 w-8 rounded-lg text-primary hover:bg-primary/10"
@@ -93,7 +93,7 @@ export default function StaffPatients() {
                       >
                         <Eye className="h-4 w-4" />
                       </Button>
-                      <Button 
+                      <Button aria-label={`Edit ${p.name}`} 
                         variant="ghost" 
                         size="icon" 
                         className="h-8 w-8 rounded-lg text-secondary hover:bg-secondary/10"

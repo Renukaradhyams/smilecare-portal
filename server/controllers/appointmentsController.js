@@ -1,11 +1,13 @@
 const { pool } = require('../config/db');
-const { sendConfirmationEmail, sendClinicNotificationEmail } = require('../mailer');
+const { sendConfirmationEmail, sendChangeEmail, sendClinicNotificationEmail } = require('../mailer');
 const { getNextId } = require('../services/sequenceService');
 const notificationService = require('../services/notificationService');
-const { createPatient, findByContact } = require('../services/patientService');
-const { HttpError, handle, clean, phoneKey } = require('../utils/http');
+const { findSamePerson, findOrCreatePatient } = require('../services/patientService');
+const { closedReason } = require('../services/closureService');
+const { HttpError, handle, clean } = require('../utils/http');
+const validate = require('../utils/validate');
 const { today, isDate, addDays } = require('../utils/clinicTime');
-const { slotsForDoctor, isPast, bySlot } = require('../utils/slots');
+const { slotsForDoctor, isPast, bySlot, overlaps } = require('../utils/slots');
 const { normalizeStatus } = require('../utils/status');
 
 const ACTIVE = ['Scheduled', 'Waiting', 'In Progress'];
@@ -17,18 +19,21 @@ const getDoctor = async (id) => {
   return rows[0];
 };
 
-// Runs fn while holding that doctor's slot, so two people can never book it together.
-const withSlot = async (doctorId, date, timeSlot, ignoreId, fn) => {
+// Runs fn while holding that day's bookings, so two people can never take the same time.
+// Times are compared by overlap, because a doctor's visit length can change after bookings were made.
+const withSlot = async ({ doctorId, date, timeSlot, patientId, ignoreId }, fn) => {
   const connection = await pool.getConnection();
-  const lock = `slot:${doctorId}:${date}:${timeSlot}`.slice(0, 64);
+  const lock = `aradhya:book:${date}`;
   try {
     const [[{ ok }]] = await connection.query('SELECT GET_LOCK(?, 10) AS ok', [lock]);
     if (!ok) throw new HttpError(503, 'Please try again');
     const [rows] = await connection.query(
-      "SELECT id FROM appointments WHERE doctorId = ? AND date = ? AND timeSlot = ? AND status NOT IN ('Cancelled', 'No Show') AND id <> ? LIMIT 1",
-      [doctorId, date, timeSlot, ignoreId || '']
+      "SELECT doctorId, patientId, doctorName, timeSlot FROM appointments WHERE date = ? AND (doctorId = ? OR patientId = ?) AND status NOT IN ('Cancelled', 'No Show') AND id <> ?",
+      [date, doctorId, patientId || '', ignoreId || '']
     );
-    if (rows.length) throw new HttpError(409, 'This slot is already booked. Please choose another time.');
+    const clash = rows.filter((r) => overlaps(r.timeSlot, timeSlot));
+    if (clash.some((r) => r.doctorId === doctorId)) throw new HttpError(409, 'This time is already booked. Please choose another.');
+    if (clash.length) throw new HttpError(409, `This patient already has a visit with ${clash[0].doctorName} at ${clash[0].timeSlot}`);
     return await fn(connection);
   } finally {
     await connection.query('SELECT RELEASE_LOCK(?)', [lock]).catch(() => {});
@@ -36,11 +41,13 @@ const withSlot = async (doctorId, date, timeSlot, ignoreId, fn) => {
   }
 };
 
-const checkSlot = (doctor, date, timeSlot) => {
+const checkSlot = async (doctor, date, timeSlot) => {
   if (!isDate(date)) throw new HttpError(400, 'Please choose a date');
   if (date > addDays(today(), 365)) throw new HttpError(400, 'Please choose a date within the next year');
   if (!slotsForDoctor(doctor).includes(timeSlot)) throw new HttpError(400, 'Please choose one of the available times');
   if (isPast(date, timeSlot)) throw new HttpError(400, 'That time has already passed. Please choose another.');
+  const closed = await closedReason(doctor.id, date);
+  if (closed) throw new HttpError(400, `${closed}. Please choose another day.`);
 };
 
 const getDoctors = handle(async (_req, res) => {
@@ -55,10 +62,11 @@ const getAvailableSlots = handle(async (req, res) => {
   const [rows] = await pool.query(
     "SELECT timeSlot FROM appointments WHERE date = ? AND doctorId = ? AND status NOT IN ('Cancelled', 'No Show')", [date, doctor.id]
   );
-  const booked = new Set(rows.map((r) => r.timeSlot));
+  const closed = await closedReason(doctor.id, date);
   res.json({
     success: true,
-    slots: slotsForDoctor(doctor).map((time) => ({ time, isAvailable: !booked.has(time) && !isPast(date, time) })),
+    closed,
+    slots: slotsForDoctor(doctor).map((time) => ({ time, isAvailable: !closed && !isPast(date, time) && !rows.some((r) => overlaps(r.timeSlot, time)) })),
   });
 });
 
@@ -67,7 +75,7 @@ const createAppointment = handle(async (req, res) => {
   const isDesk = ['admin', 'staff', 'doctor'].includes(req.user?.role);
   const doctor = await getDoctor(req.user?.role === 'doctor' ? req.user.id : body.doctorId);
   const { date, timeSlot } = body;
-  checkSlot(doctor, date, timeSlot);
+  await checkSlot(doctor, date, timeSlot);
   const treatmentType = clean(body.treatmentType);
   if (!treatmentType) throw new HttpError(400, 'Please choose the type of visit');
 
@@ -79,14 +87,13 @@ const createAppointment = handle(async (req, res) => {
     [patient] = rows;
   }
   const name = patient?.name || clean(body.patientName, 120);
-  const phone = patient?.phone || clean(body.patientPhone, 30);
-  const email = patient?.email || clean(body.patientEmail);
+  const phone = patient?.phone || validate.phone(body.patientPhone, { required: !patient });
+  const email = patient?.email || validate.email(body.patientEmail);
   if (!name) throw new HttpError(400, 'Please enter the patient name');
-  if (!patient && phoneKey(phone).length !== 10) throw new HttpError(400, 'Please enter a valid 10-digit phone number');
 
-  const existing = patient || await findByContact(phone, email);
-  const appointment = await withSlot(doctor.id, date, timeSlot, null, async (connection) => {
-    const patientId = existing?.id || await createPatient({ name, phone, email, assignedDoctor: doctor.id }, connection);
+  const existing = patient || await findSamePerson(name, phone, email);
+  const appointment = await withSlot({ doctorId: doctor.id, date, timeSlot, patientId: existing?.id }, async (connection) => {
+    const patientId = existing?.id || (await findOrCreatePatient({ name, phone, email, assignedDoctor: doctor.id }, connection)).id;
     const id = await getNextId('appointment_id', 'AHM', connection);
     await connection.query(
       `INSERT INTO appointments (id, patientId, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, time, treatmentType, status, notes)
@@ -158,11 +165,25 @@ const giveToken = async (appt) => {
   }
 };
 
+// Which status can follow which. Anything else is a slip of the finger.
+const NEXT = {
+  Scheduled: ['Waiting', 'In Progress', 'Completed', 'Cancelled', 'No Show'],
+  Waiting: ['Scheduled', 'In Progress', 'Completed', 'Cancelled', 'No Show'],
+  'In Progress': ['Waiting', 'Completed'],
+  Completed: ['In Progress'],
+  Cancelled: ['Scheduled'],
+  'No Show': ['Scheduled', 'Waiting'],
+};
+
 const updateAppointmentStatus = handle(async (req, res) => {
   const status = normalizeStatus(req.body?.status);
   if (!status) throw new HttpError(400, 'Unknown status');
   const appt = await loadOwned(req);
   if (appt.status === status) return res.json({ success: true, message: 'No change', data: appt });
+
+  if (!(NEXT[appt.status] || []).includes(status)) throw new HttpError(400, `A ${appt.status.toLowerCase()} visit cannot be changed to ${status.toLowerCase()}`);
+  if (['Completed', 'No Show'].includes(status) && appt.date > today()) throw new HttpError(400, 'This visit is in the future');
+  if (status === 'Scheduled' && appt.date < today()) throw new HttpError(400, 'That day has passed. Book a new visit instead.');
 
   const now = new Date();
   if (['Waiting', 'In Progress'].includes(status)) {
@@ -175,10 +196,11 @@ const updateAppointmentStatus = handle(async (req, res) => {
        startedAt = ${status === 'In Progress' ? '?' : ['Scheduled', 'Waiting'].includes(status) ? 'NULL' : 'startedAt'},
        calledAt = ${status === 'In Progress' ? '?' : status === 'Waiting' ? 'NULL' : 'calledAt'},
        completedAt = ${status === 'Completed' ? '?' : 'NULL'}
+       ${status === 'Scheduled' ? ', tokenNumber = NULL, checkedInAt = NULL' : ''}
      WHERE id = ?`,
     [status, ...(status === 'In Progress' ? [now, now] : []), ...(status === 'Completed' ? [now] : []), appt.id]
   );
-  if (reopening) await withSlot(appt.doctorId, appt.date, appt.timeSlot, appt.id, write);
+  if (reopening) await withSlot({ ...appt, ignoreId: appt.id }, write);
   else await write(pool);
 
   if (status === 'Completed' && appt.patientId) {
@@ -193,6 +215,7 @@ const updateAppointmentStatus = handle(async (req, res) => {
       toUser: appt.doctorId, targetRole: 'doctor', priority: arrived ? 'urgent' : 'normal', fromUser: req.user.name,
     });
   }
+  if (status === 'Cancelled') sendChangeEmail(appt, 'cancelled').catch((e) => console.error('mail.warn:', e.message));
   const [[updated]] = await pool.query('SELECT * FROM appointments WHERE id = ?', [appt.id]);
   return res.json({ success: true, message: 'Status updated', data: updated });
 });
@@ -202,6 +225,7 @@ const cancelOwn = handle(async (req, res) => {
   if (appt.status !== 'Scheduled' || isPast(appt.date, appt.timeSlot)) throw new HttpError(400, 'This appointment can no longer be cancelled online. Please call the clinic.');
   await pool.query("UPDATE appointments SET status = 'Cancelled' WHERE id = ?", [appt.id]);
   const note = { type: 'warning', title: 'Appointment cancelled', message: `${appt.patientName} cancelled ${appt.date}, ${appt.timeSlot}.`, fromUser: 'Patient portal' };
+  sendChangeEmail(appt, 'cancelled').catch((e) => console.error('mail.warn:', e.message));
   await notificationService.create({ ...note, toUser: appt.doctorId, targetRole: 'doctor' });
   await notificationService.create({ ...note, targetRole: 'staff' });
   res.json({ success: true, message: 'Appointment cancelled' });
@@ -221,12 +245,13 @@ const rescheduleAppointment = handle(async (req, res) => {
   const appt = await loadOwned(req);
   if (!['Scheduled', 'Waiting'].includes(appt.status)) throw new HttpError(400, `This appointment is ${appt.status.toLowerCase()} and cannot be moved`);
   const { date, timeSlot } = req.body || {};
-  checkSlot(await getDoctor(appt.doctorId), date, timeSlot);
-  await withSlot(appt.doctorId, date, timeSlot, appt.id, (db) => db.query(
+  await checkSlot(await getDoctor(appt.doctorId), date, timeSlot);
+  await withSlot({ ...appt, date, timeSlot, ignoreId: appt.id }, (db) => db.query(
     `UPDATE appointments SET date = ?, timeSlot = ?, time = ?, status = 'Scheduled', reminderSent = 0,
        tokenNumber = NULL, checkedInAt = NULL, calledAt = NULL WHERE id = ?`,
     [date, timeSlot, timeSlot.split(' - ')[0], appt.id]
   ));
+  sendChangeEmail({ ...appt, date, timeSlot }, 'moved').catch((e) => console.error('mail.warn:', e.message));
   const note = { type: 'warning', title: 'Appointment moved', message: `${appt.patientName} moved to ${date}, ${timeSlot}.`, fromUser: req.user.name };
   await notificationService.create({ ...note, toUser: appt.doctorId, targetRole: 'doctor' });
   await notificationService.create({ ...note, targetRole: 'admin' });

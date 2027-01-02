@@ -152,12 +152,13 @@ export default function InteractiveCalendar({
 
   // Free times for the chosen doctor and day, straight from the server.
   const [freeTimes, setFreeTimes] = useState<string[]>([]);
+  const [closed, setClosed] = useState<string | null>(null);
   const slotDate = selectedSlot?.date;
   useEffect(() => {
     if (!showModal || !selectedDoctor || !slotDate) { setFreeTimes([]); return; }
     let current = true;
     api.getAvailableSlots(slotDate, selectedDoctor)
-      .then((slots) => { if (current) setFreeTimes(slots.filter((x) => x.isAvailable).map((x) => x.time)); })
+      .then((day) => { if (!current) return; setClosed(day.closed); setFreeTimes(day.slots.filter((x) => x.isAvailable).map((x) => x.time)); })
       .catch(() => { if (current) setFreeTimes([]); });
     return () => { current = false; };
   }, [showModal, selectedDoctor, slotDate, appointments]);
@@ -318,7 +319,7 @@ export default function InteractiveCalendar({
       <div className="bg-card rounded-2xl border p-4 mb-4 shadow-sm">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Button variant="ghost" size="icon" className="rounded-xl h-9 w-9" onClick={() => navigate(-1)}>
+            <Button aria-label="Earlier" variant="ghost" size="icon" className="rounded-xl h-9 w-9" onClick={() => navigate(-1)}>
               <ChevronLeft className="w-4 h-4" />
             </Button>
             <h3 className="text-sm font-bold text-foreground">
@@ -326,7 +327,7 @@ export default function InteractiveCalendar({
                 ? viewDates[0].toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
                 : `${viewDates[0].toLocaleDateString("en-US", { month: "long", day: "numeric" })} – ${viewDates[6].toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`}
             </h3>
-            <Button variant="ghost" size="icon" className="rounded-xl h-9 w-9" onClick={() => navigate(1)}>
+            <Button aria-label="Later" variant="ghost" size="icon" className="rounded-xl h-9 w-9" onClick={() => navigate(1)}>
               <ChevronRight className="w-4 h-4" />
             </Button>
           </div>
@@ -439,7 +440,7 @@ export default function InteractiveCalendar({
                 <div className="space-y-4">
                   <div>
                     <Label className="text-xs font-semibold text-muted-foreground  ">Select Patient</Label>
-                    <select value={selectedPatient} onChange={(e) => setSelectedPatient(e.target.value)}
+                    <select aria-label="Select Patient" value={selectedPatient} onChange={(e) => setSelectedPatient(e.target.value)}
                       className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                       <option value="">Choose a patient...</option>
                       {(Array.isArray(patients) ? patients : []).map((p: any) => <option key={p.id} value={p.id}>{p.name} ({p.id})</option>)}
@@ -447,7 +448,7 @@ export default function InteractiveCalendar({
                   </div>
                   <div>
                     <Label className="text-xs font-semibold text-muted-foreground  ">Select Doctor</Label>
-                    <select value={selectedDoctor} onChange={(e) => setSelectedDoctor(e.target.value)} disabled={!!doctorId}
+                    <select aria-label="Select Doctor" value={selectedDoctor} onChange={(e) => setSelectedDoctor(e.target.value)} disabled={!!doctorId}
                       className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-60">
                       <option value="">Choose a doctor...</option>
                       {(Array.isArray(doctorsList) ? doctorsList : []).map((d: any) => <option key={d.id} value={d.id}>{d.name} — {d.specialization}</option>)}
@@ -464,15 +465,16 @@ export default function InteractiveCalendar({
                         <Label htmlFor="cal-time">Time</Label>
                         <select id="cal-time" value={freeTimes.includes(selectedSlot.time) ? selectedSlot.time : ""} onChange={(e) => setSelectedSlot({ ...selectedSlot, time: e.target.value })}
                           className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-sm">
-                          <option value="">{selectedDoctor ? "Choose a time..." : "Choose a doctor first"}</option>
+                          <option value="">{!selectedDoctor ? "Choose a doctor first" : closed ? "Closed" : freeTimes.length ? "Choose a time..." : "No free times"}</option>
                           {freeTimes.map((t) => <option key={t} value={t}>{t}</option>)}
                         </select>
                       </div>
+                      {closed && selectedDoctor && <p role="alert" className="col-span-2 text-sm text-destructive">{closed}. Choose another day.</p>}
                     </div>
                   )}
                   <div>
                     <Label className="text-xs font-semibold text-muted-foreground  ">Appointment Type</Label>
-                    <select value={appointmentType} onChange={(e) => setAppointmentType(e.target.value)}
+                    <select aria-label="Appointment Type" value={appointmentType} onChange={(e) => setAppointmentType(e.target.value)}
                       className="w-full rounded-xl bg-muted/50 border border-border px-3 h-10 mt-1.5 text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/30">
                       <option value="">Select type...</option>
                       {treatmentTypes.map((t) => <option key={t} value={t}>{t}</option>)}

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { todayIST } from "@/lib/dates";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { AdminLayout } from "@/components/admin/AdminLayout";
@@ -6,10 +7,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
-import { UserCheck, Trash2, Clock, CheckCircle, XCircle, CalendarDays, LayoutList } from "lucide-react";
+import { UserCheck, UserX, RotateCcw, Trash2, Clock, CheckCircle, XCircle, CalendarDays, LayoutList } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import InteractiveCalendar from "@/components/calendar/InteractiveCalendar";
 import { api, Appointment } from "@/lib/api";
+
+// Same order of steps as the server allows
+const actionsFor = (apt: any): [string, string, any][] => {
+  const today = todayIST();
+  const due = apt.date <= today;
+  const list: [string, string, any][] = [];
+  if (apt.status === "Scheduled" && apt.date === today) list.push(["Waiting", "Patient arrived", UserCheck]);
+  if (apt.status === "Waiting") list.push(["In Progress", "Start treatment", Clock]);
+  if (apt.status === "In Progress" || (due && ["Scheduled", "Waiting"].includes(apt.status))) list.push(["Completed", "Mark completed", CheckCircle]);
+  if (due && ["Scheduled", "Waiting"].includes(apt.status)) list.push(["No Show", "Did not come", UserX]);
+  if (["Scheduled", "Waiting"].includes(apt.status)) list.push(["Cancelled", "Cancel", XCircle]);
+  if (apt.status === "Cancelled" && !(apt.date < today)) list.push(["Scheduled", "Restore booking", RotateCcw]);
+  return list;
+};
 
 export default function AdminAppointments() {
   const navigate = useNavigate();
@@ -26,7 +41,7 @@ export default function AdminAppointments() {
         setAppointments(data);
       } catch (err) {
         console.error("Failed to fetch appointments:", err);
-        toast({ title: "Error", description: "Failed to load appointments", variant: "destructive" });
+        toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
       } finally {
         setIsLoading(false);
       }
@@ -151,30 +166,13 @@ export default function AdminAppointments() {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-1">
-                            {(apt.status === "Scheduled" || apt.status === "Waiting") && (
-                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-sky-50 hover:text-sky-600"
-                                onClick={() => updateStatus(apt.id, "In Progress")} title="Start Treatment">
-                                <Clock className="h-3.5 w-3.5" />
+                            {actionsFor(apt).map(([status, label, Icon]) => (
+                              <Button key={status} variant="ghost" size="icon" className={`h-8 w-8 rounded-lg ${status === "Cancelled" ? "text-destructive" : ""}`}
+                                title={label} aria-label={`${label}: ${apt.patientName}`}
+                                onClick={() => (status !== "Cancelled" || confirm(`Cancel ${apt.patientName}'s appointment?`)) && updateStatus(apt.id, status)}>
+                                <Icon className="h-4 w-4" />
                               </Button>
-                            )}
-                            {apt.status === "In Progress" && (
-                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-emerald-50 hover:text-emerald-600"
-                                onClick={() => updateStatus(apt.id, "Completed")} title="Mark Complete">
-                                <CheckCircle className="h-3.5 w-3.5" />
-                              </Button>
-                            )}
-                            {apt.status === "Scheduled" && (
-                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-amber-50 hover:text-amber-600"
-                                onClick={() => updateStatus(apt.id, "Waiting")} title="Patient arrived">
-                                <UserCheck className="h-3.5 w-3.5" />
-                              </Button>
-                            )}
-                            {["Scheduled", "Waiting"].includes(apt.status) && (
-                              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg hover:bg-destructive/10 hover:text-destructive"
-                                onClick={() => updateStatus(apt.id, "Cancelled")} title="Cancel">
-                                <XCircle className="h-3.5 w-3.5" />
-                              </Button>
-                            )}
+                            ))}
                           </div>
                         </TableCell>
                       </motion.tr>

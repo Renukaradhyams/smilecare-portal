@@ -63,7 +63,7 @@ export default function DoctorDentalChart() {
         }
       } catch (err) {
         console.error("Failed to fetch dental data:", err);
-        toast({ title: "Error", description: "Could not load patient data", variant: "destructive" });
+        toast({ title: "Error", description: (err as Error).message, variant: "destructive" });
       } finally {
         setIsLoading(false);
       }
@@ -96,7 +96,7 @@ export default function DoctorDentalChart() {
       toast({ title: "Clinical Update Saved", description: `Tooth ${selectedTooth.id} status is now ${newStatus.toUpperCase()}` });
       setShowModal(false);
     } catch (err) {
-      toast({ title: "Save Failed", description: "Could not sync with server", variant: "destructive" });
+      toast({ title: "Save Failed", description: (err as Error).message, variant: "destructive" });
     } finally {
       setIsSaving(false);
     }
@@ -190,8 +190,8 @@ export default function DoctorDentalChart() {
              <div className="relative w-translate-y-8">
                 {/* Visual labels */}
                 <div className="absolute -left-12 top-0 bottom-0 flex flex-col justify-between py-12 pointer-events-none">
-                   <p className="text-xs font-bold   text-muted-foreground/40 -rotate-90">Upper Maxilla</p>
-                   <p className="text-xs font-bold   text-muted-foreground/40 -rotate-90">Mandible</p>
+                   <p className="text-xs font-bold   text-muted-foreground -rotate-90">Upper Maxilla</p>
+                   <p className="text-xs font-bold   text-muted-foreground -rotate-90">Mandible</p>
                 </div>
 
                 <div className="space-y-16">
@@ -207,7 +207,7 @@ export default function DoctorDentalChart() {
                   {/* Divider */}
                   <div className="relative py-4">
                      <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-dashed border-border" /></div>
-                     <div className="relative flex justify-center"><span className="bg-background px-4 text-xs font-bold   text-muted-foreground/40">Occlusal Plane</span></div>
+                     <div className="relative flex justify-center"><span className="bg-background px-4 text-xs font-bold   text-muted-foreground">Occlusal Plane</span></div>
                   </div>
 
                   {/* Lower Jaw */}
@@ -236,7 +236,7 @@ export default function DoctorDentalChart() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label className="text-xs font-bold   text-muted-foreground">Current State</Label>
-                  <select value={newStatus} onChange={(e) => setNewStatus(e.target.value)}
+                  <select aria-label="Current State" value={newStatus} onChange={(e) => setNewStatus(e.target.value)}
                     className="w-full border border-border/60 rounded-xl px-3 py-2.5 text-sm bg-background/50 font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all">
                     <option value="normal">Healthy / Normal</option>
                     <option value="treated">Treated</option>
@@ -245,7 +245,7 @@ export default function DoctorDentalChart() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-xs font-bold   text-muted-foreground">Last Procedure</Label>
-                  <select value={treatment} onChange={(e) => setTreatment(e.target.value)}
+                  <select aria-label="Last Procedure" value={treatment} onChange={(e) => setTreatment(e.target.value)}
                     className="w-full border border-border/60 rounded-xl px-3 py-2.5 text-sm bg-background/50 font-bold focus:ring-2 focus:ring-primary/20 outline-none transition-all">
                     <option value="">None / Routine</option>
                     <option value="filling">Composite Filling</option>

@@ -56,7 +56,7 @@ export function TestimonialSlider({ testimonials }: TestimonialSliderProps) {
     >
       <div className="flex items-center justify-center gap-4">
         {/* Navigation */}
-        <button
+        <button aria-label="Previous review"
           onClick={prevSlide}
           className="flex h-12 w-12 items-center justify-center rounded-full bg-card border hover:bg-muted transition-colors z-10"
         >
@@ -75,7 +75,7 @@ export function TestimonialSlider({ testimonials }: TestimonialSliderProps) {
                   x: position * 100 + "%"
                 }}
                 animate={{ 
-                  opacity: position === 0 ? 1 : 0.5,
+                  opacity: position === 0 ? 1 : 0.95,
                   scale: position === 0 ? 1 : 0.85,
                   x: position * 50 + "%",
                   zIndex: position === 0 ? 10 : 0,
@@ -131,7 +131,7 @@ export function TestimonialSlider({ testimonials }: TestimonialSliderProps) {
         </div>
 
         {/* Navigation */}
-        <button
+        <button aria-label="Next review"
           onClick={nextSlide}
           className="flex h-12 w-12 items-center justify-center rounded-full bg-card border hover:bg-muted transition-colors z-10"
         >
@@ -142,7 +142,7 @@ export function TestimonialSlider({ testimonials }: TestimonialSliderProps) {
       {/* Dots */}
       <div className="flex justify-center gap-2 mt-8">
         {testimonials.map((_, index) => (
-          <button
+          <button aria-label={`Review ${index + 1}`}
             key={index}
             onClick={() => setCurrent(index)}
             className={`h-2 rounded-full transition-all ${

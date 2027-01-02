@@ -1,8 +1,9 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
 const { sign } = require('../middleware/auth');
-const { HttpError, handle, clean, phoneKey } = require('../utils/http');
-const { createPatient, findByContact } = require('../services/patientService');
+const { HttpError, handle, clean } = require('../utils/http');
+const validate = require('../utils/validate');
+const { findOrCreatePatient } = require('../services/patientService');
 const { DEMO_USERNAMES, demoPassword } = require('../config/demoAccounts');
 
 const ROLES = ['admin', 'doctor', 'staff', 'pharmacist', 'patient'];
@@ -45,24 +46,29 @@ const login = handle(async (req, res) => {
 
 const registerPatientAccount = handle(async (req, res) => {
   const name = clean(req.body?.name, 120);
-  const email = clean(req.body?.email);
-  const phone = clean(req.body?.phone, 30);
+  const email = validate.email(req.body?.email, { required: true });
+  const phone = validate.phone(req.body?.phone, { required: true });
   if (!name || name.length < 2) throw new HttpError(400, 'Enter your full name');
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address');
-  if (phoneKey(phone).length !== 10) throw new HttpError(400, 'Enter a valid 10-digit phone number');
   checkPassword(req.body?.password);
+  const hash = await bcrypt.hash(req.body.password, 10);
 
-  const [used] = await pool.query('SELECT 1 FROM user_credentials WHERE username = ?', [email]);
-  // An existing record holds medical details, so knowing its phone number must not be enough to open it.
-  if (used.length || await findByContact(phone, email)) {
-    throw new HttpError(409, 'We already have a record with this phone or email. Log in, or ask reception to set up your login.');
+  const connection = await pool.getConnection();
+  const lock = `aradhya:reg:${email.toLowerCase()}`.slice(0, 64);
+  try {
+    await connection.query('SELECT GET_LOCK(?, 10)', [lock]);
+    const [used] = await connection.query('SELECT 1 FROM user_credentials WHERE username = ?', [email]);
+    if (used.length) throw new HttpError(409, 'This email already has an account. Log in, or ask reception to set a new password.');
+    const { id, created } = await findOrCreatePatient({ name, email, phone }, connection);
+    // An existing record holds medical details, so knowing its name and phone must not be enough to open it.
+    if (!created) throw new HttpError(409, 'You are already in our records. Ask reception to set up your login.');
+    const [result] = await connection.query(
+      "INSERT INTO user_credentials (userId, username, password, role) VALUES (?, ?, ?, 'patient')", [id, email, hash]
+    );
+    res.status(201).json(session({ id: result.insertId, tokenVersion: 1, role: 'patient' }, { id, name, email, phone }));
+  } finally {
+    await connection.query('SELECT RELEASE_LOCK(?)', [lock]).catch(() => {});
+    connection.release();
   }
-  const id = await createPatient({ name, email, phone });
-  const [result] = await pool.query(
-    "INSERT INTO user_credentials (userId, username, password, role) VALUES (?, ?, ?, 'patient')",
-    [id, email, await bcrypt.hash(req.body.password, 10)]
-  );
-  res.status(201).json(session({ id: result.insertId, tokenVersion: 1, role: 'patient' }, { id, name, email, phone }));
 });
 
 const changePassword = handle(async (req, res) => {

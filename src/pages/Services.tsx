@@ -152,7 +152,7 @@ const additionalServices = [
   { icon: Shield, title: "Teeth Cleaning", desc: "Professional deep cleaning and polishing for optimal oral hygiene." },
   { icon: Sparkles, title: "Smile Makeover", desc: "Complete smile transformation combining multiple cosmetic procedures." },
   { icon: Eye, title: "Gum Treatment", desc: "Advanced periodontal treatments to restore gum health." },
-  { icon: Zap, title: "Emergency Care", desc: "24/7 emergency services for dental trauma and severe pain." },
+  { icon: Zap, title: "Emergency Care", desc: "Help with dental injuries and severe pain. Call us first." },
   { icon: Scan, title: "Digital X-Ray", desc: "Low-radiation digital imaging for accurate diagnosis." },
   { icon: Layers, title: "Invisible Aligners", desc: "Clear, removable aligners for discreet teeth straightening." },
   { icon: Crown, title: "Crowns & Bridges", desc: "Custom-made restorations to protect and replace damaged teeth." },

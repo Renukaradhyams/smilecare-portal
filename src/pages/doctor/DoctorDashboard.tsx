@@ -159,7 +159,7 @@ export default function DoctorDashboard() {
                             </div>
                             <div className="flex items-center gap-1.5 mt-0.5">
                               <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
-                              <p className={`text-xs font-bold  ${treatColor.text} opacity-80 `}>{apt.treatmentType}</p>
+                              <p className={`text-xs font-bold  ${treatColor.text} `}>{apt.treatmentType}</p>
                             </div>
                             <MedicalAlertSentinel isSentinel={apt.isSentinel} compact />
                             <div className="flex flex-wrap gap-2 mt-3">
