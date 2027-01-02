@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarDays, CalendarPlus, FileText, HeartPulse, LogOut, Receipt, UserRound } from "lucide-react";
+import { CalendarDays, CalendarPlus, FileText, FolderOpen, HeartPulse, LogOut, Receipt, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChangePassword } from "@/components/ChangePassword";
 import { SEOHead } from "@/components/SEOHead";
+import { PatientFiles } from "@/components/care/PatientFiles";
+import { PrescriptionSheet } from "@/components/care/PrescriptionSheet";
+import { UpiQr } from "@/components/care/UpiQr";
+import { VitalsHistory } from "@/components/care/Vitals";
+import { upiLink } from "@/lib/share";
 import { useToast } from "@/hooks/use-toast";
 import { getStatusColor } from "@/config/treatmentColors";
 import { api } from "@/lib/api";
@@ -13,7 +18,7 @@ import { clearSession } from "@/lib/session";
 
 const TABS = [
   { id: "visits", label: "Appointments", icon: CalendarDays }, { id: "prescriptions", label: "Prescriptions", icon: FileText },
-  { id: "bills", label: "Bills", icon: Receipt }, { id: "medical", label: "Medical records", icon: HeartPulse }, { id: "account", label: "My details", icon: UserRound },
+  { id: "files", label: "Reports", icon: FolderOpen }, { id: "bills", label: "Bills", icon: Receipt }, { id: "medical", label: "Medical records", icon: HeartPulse }, { id: "account", label: "My details", icon: UserRound },
 ];
 const card = "bg-card border rounded-2xl p-5";
 const Empty = ({ children }: { children: string }) => <p className="bg-card border rounded-2xl p-10 text-center text-muted-foreground">{children}</p>;
@@ -23,6 +28,7 @@ export default function PatientDashboard() {
   const { toast } = useToast();
   const [tab, setTab] = useState("visits");
   const [record, setRecord] = useState<any>(null);
+  const [sheet, setSheet] = useState<any>(null);
   const [error, setError] = useState("");
 
   const load = useCallback(() => api.getMyRecord().then(setRecord).catch((err) => setError(err.message)), []);
@@ -36,11 +42,11 @@ export default function PatientDashboard() {
 
   if (!record) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">{error || "Loading..."}</div>;
 
-  const { patient, appointments, prescriptions, invoices, medicalHistory } = record;
+  const { patient, appointments, prescriptions, invoices, medicalHistory, files, vitals } = record;
   const active = (a: any) => ["Scheduled", "Waiting", "In Progress"].includes(a.status) && a.date >= todayIST();
   const upcoming = appointments.filter(active).reverse();
   const past = appointments.filter((a: any) => !active(a));
-  const due = invoices.filter((i: any) => i.status === "Pending").reduce((s: number, i: any) => s + i.amount, 0);
+  const due = invoices.filter((i: any) => i.status === "Pending").reduce((s: number, i: any) => s + i.balance, 0);
 
   const visit = (a: any) => {
     const c = getStatusColor(a.status);
@@ -100,20 +106,25 @@ export default function PatientDashboard() {
               {!!rx.medicines.length && <ul className="mt-3 divide-y border rounded-xl">
                 {rx.medicines.map((m: any, i: number) => <li key={i} className="px-4 py-2 text-sm flex justify-between gap-4"><span className="font-medium">{m.name}</span><span className="text-muted-foreground text-right">{[m.dosage, m.duration].filter(Boolean).join(", ")}</span></li>)}
               </ul>}
+              {rx.followUpDate && <p className="text-sm mt-3 font-medium">Come back on {rx.followUpDate}</p>}
+              <Button size="sm" variant="outline" className="rounded-lg mt-3" onClick={() => setSheet(rx)}>Open and print</Button>
             </article>
           ))}
           {!prescriptions.length && <Empty>No prescriptions yet</Empty>}
         </div>}
+        {tab === "files" && <div className={card.replace(" p-5", "")}><PatientFiles files={files} /></div>}
         {tab === "bills" && <div className="space-y-3">
           {invoices.map((i: any) => (
             <article key={i.id} className={`${card} flex flex-wrap items-center gap-4`}>
               <div className="flex-1 min-w-[200px]"><p className="font-semibold">{i.description}</p><p className="text-sm text-muted-foreground">{i.id} · {i.date}</p></div>
-              <p className="font-bold">{rupees(i.amount)}</p><span className="text-sm rounded-lg bg-muted px-2.5 py-1">{i.status}</span>
+              <p className="font-bold">{rupees(i.amount)}</p><span className="text-sm rounded-lg bg-muted px-2.5 py-1">{i.status === "Pending" && i.paidAmount > 0 ? "Part paid" : i.status}</span>
+              {i.balance > 0 && <div className="basis-full border-t pt-3"><p className="text-sm font-medium">{rupees(i.balance)} to pay</p>{clinic.upiId && <><a href={upiLink(i.balance, i.id)} className="md:hidden inline-flex items-center h-10 px-4 mt-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium">Pay by UPI</a><div className="hidden md:block mt-3 w-fit"><UpiQr amount={i.balance} note={i.id} /></div><p className="text-sm text-muted-foreground mt-2">The bill shows as paid after reception confirms the money.</p></>}</div>}
             </article>
           ))}
           {!invoices.length && <Empty>No bills</Empty>}
         </div>}
         {tab === "medical" && <div className="space-y-3">
+          {!!vitals.length && <div className={card.replace(" p-5", "")}><h2 className="font-semibold p-4 border-b">Vitals</h2><VitalsHistory vitals={vitals} /></div>}
           {medicalHistory.map((r: any) => <article key={r.id} className={card}><p className="font-semibold">{r.condition}</p><p className="text-sm text-muted-foreground">{r.date}</p>{r.notes && <p className="text-sm mt-2">{r.notes}</p>}</article>)}
           {!medicalHistory.length && <Empty>No medical records yet</Empty>}
         </div>}
@@ -130,6 +141,7 @@ export default function PatientDashboard() {
           <section className={card}><h2 className="text-lg font-semibold mb-4">Change password</h2><ChangePassword role="patient" /></section>
         </div>}
       </main>
+      {sheet && <PrescriptionSheet rx={sheet} patient={patient} vitals={vitals} onClose={() => setSheet(null)} />}
     </div>
   );
 }

@@ -398,6 +398,85 @@ const initializeDatabase = async () => {
       )
     `);
 
+    await ensureColumn('invoices', 'items', 'JSON NULL');
+    await ensureColumn('invoices', 'discount', 'DECIMAL(10, 2) NOT NULL DEFAULT 0');
+    await ensureColumn('invoices', 'paidAmount', 'DECIMAL(10, 2) NOT NULL DEFAULT 0');
+    await ensureColumn('prescriptions', 'followUpDate', 'DATE NULL');
+    await ensureColumn('prescriptions', 'followUpDone', 'TINYINT NOT NULL DEFAULT 0');
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS payments (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        invoiceId VARCHAR(50) NOT NULL,
+        amount DECIMAL(10, 2) NOT NULL,
+        method VARCHAR(20) NOT NULL,
+        receivedBy VARCHAR(120) NULL,
+        date DATE NOT NULL,
+        at DATETIME NOT NULL,
+        INDEX idx_payment_date (date),
+        INDEX idx_payment_invoice (invoiceId)
+      )
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS services (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        name VARCHAR(120) NOT NULL UNIQUE,
+        price DECIMAL(10, 2) NOT NULL
+      )
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS vitals (
+        appointmentId VARCHAR(50) PRIMARY KEY,
+        patientId VARCHAR(50) NOT NULL,
+        systolic SMALLINT NULL,
+        diastolic SMALLINT NULL,
+        pulse SMALLINT NULL,
+        temperature DECIMAL(4, 1) NULL,
+        spo2 SMALLINT NULL,
+        sugar SMALLINT NULL,
+        weight DECIMAL(5, 1) NULL,
+        height DECIMAL(5, 1) NULL,
+        recordedBy VARCHAR(120) NULL,
+        date DATE NOT NULL,
+        INDEX idx_vitals_patient (patientId)
+      )
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS patient_files (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        patientId VARCHAR(50) NOT NULL,
+        title VARCHAR(120) NOT NULL,
+        category VARCHAR(30) NOT NULL,
+        mime VARCHAR(40) NOT NULL,
+        size INT NOT NULL,
+        data MEDIUMBLOB NOT NULL,
+        uploadedBy VARCHAR(120) NULL,
+        date DATE NOT NULL,
+        INDEX idx_file_patient (patientId)
+      )
+    `);
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS activity_log (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        userName VARCHAR(120) NOT NULL,
+        role VARCHAR(20) NOT NULL,
+        action VARCHAR(190) NOT NULL,
+        target VARCHAR(60) NULL,
+        at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_activity_at (at)
+      )
+    `);
+
+    await runOnce('2027-01-payments', async () => {
+      // Bills paid before payments had their own list
+      const paidOn = 'COALESCE(DATE(paidAt + INTERVAL 330 MINUTE), date)';
+      await pool.query(`INSERT INTO payments (invoiceId, amount, method, receivedBy, date, at)
+        SELECT id, amount, COALESCE(paymentMethod, 'Cash'), createdBy, ${paidOn}, COALESCE(paidAt, createdAt) FROM invoices WHERE status IN ('Paid', 'Refunded')`);
+      await pool.query(`INSERT INTO payments (invoiceId, amount, method, receivedBy, date, at)
+        SELECT id, -amount, COALESCE(paymentMethod, 'Cash'), refundedBy, COALESCE(DATE(refundedAt + INTERVAL 330 MINUTE), date), COALESCE(refundedAt, createdAt) FROM invoices WHERE status = 'Refunded'`);
+      await pool.query("UPDATE invoices SET paidAmount = amount WHERE status IN ('Paid', 'Refunded')");
+    });
+
     await pool.query("INSERT IGNORE INTO sequences (name, current_value) VALUES ('invoice_id', 1000)");
 
     await runOnce('2027-01-reset-credentials', async () => {

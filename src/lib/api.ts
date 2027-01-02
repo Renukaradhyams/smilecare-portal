@@ -108,6 +108,30 @@ export const api = {
   getAdminAppointments: (): Promise<Appointment[]> => list("/admin/appointments"),
   updateAppointmentStatus: (code: string, status: string) => patch(`/admin/appointments/${id(code)}/status`, { status }),
   rescheduleAppointment: (code: string, date: string, timeSlot: string) => patch(`/admin/appointments/${id(code)}/reschedule`, { date, timeSlot }),
+  addWalkIn: (data: any) => post("/admin/walk-in", data),
+  saveVitals: (code: string, data: any) => post(`/admin/appointments/${id(code)}/vitals`, data),
+  getFollowUps: (): Promise<any[]> => list("/follow-ups"),
+  closeFollowUp: (code: string) => post(`/follow-ups/${id(code)}/done`),
+
+  // Reports and X-rays
+  uploadFile: async (code: string, file: File, title: string, category: string) => {
+    const role = roleFromPath();
+    const res = await fetch(`${base}/admin/patients/${id(code)}/files`, {
+      method: "POST", body: file,
+      headers: { "Content-Type": "application/octet-stream", Authorization: `Bearer ${role ? getToken(role) : ""}`, "X-File-Title": encodeURIComponent(title), "X-File-Category": encodeURIComponent(category) },
+    }).catch(() => { throw new ApiError("Could not reach the server. Check your internet connection.", 0); });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new ApiError(data?.message || "The file could not be added", res.status);
+    return data;
+  },
+  openFile: async (code: number): Promise<Blob> => {
+    const role = roleFromPath();
+    const res = await fetch(`${base}/files/${code}`, { headers: { Authorization: `Bearer ${role ? getToken(role) : ""}` } });
+    if (!res.ok) throw new ApiError((await res.json().catch(() => null))?.message || "The file could not be opened", res.status);
+    return res.blob();
+  },
+  deleteFile: (code: number) => remove(`/files/${code}`),
+
   callPatient: (code: string) => post(`/admin/appointments/${id(code)}/call`),
   getLiveQueue: (): Promise<any[]> => list("/staff/live-queue"),
   getStaffStats: () => request("/staff/dashboard-stats"),
@@ -153,7 +177,13 @@ export const api = {
   // Billing
   getInvoices: (): Promise<any[]> => list("/billing"),
   createInvoice: (data: any) => post("/billing", data),
-  payInvoice: (code: string, method: string) => post(`/billing/${id(code)}/pay`, { method }),
+  payInvoice: (code: string, method: string, amount?: string) => post(`/billing/${id(code)}/pay`, { method, amount }),
+  getDayClosing: (date: string) => request(`/billing/day?date=${id(date)}`),
+  getServices: (): Promise<any[]> => list("/services"),
+  addService: (data: any) => post("/services", data),
+  updateService: (code: number, data: any) => patch(`/services/${code}`, data),
+  deleteService: (code: number) => remove(`/services/${code}`),
+  getActivity: (before?: number): Promise<any[]> => list(`/admin/activity${before ? `?before=${before}` : ""}`),
   refundInvoice: (code: string, reason: string) => post(`/billing/${id(code)}/refund`, { reason }),
   cancelInvoice: (code: string) => post(`/billing/${id(code)}/cancel`),
 

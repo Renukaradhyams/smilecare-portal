@@ -3,6 +3,7 @@ const notificationService = require('../services/notificationService');
 const { HttpError, handle, clean } = require('../utils/http');
 const { today } = require('../utils/clinicTime');
 const { toMinutes } = require('../utils/slots');
+const { checkFollowUp } = require('./careController');
 const { deskStats } = require('./appointmentsController');
 
 const getDoctorDashboardStats = handle(async (req, res) => {
@@ -35,8 +36,9 @@ const createPrescription = handle(async (req, res) => {
   if (!patients.length) throw new HttpError(400, 'Choose a patient');
   const diagnosis = clean(b.diagnosis, 4000);
   const treatmentPlan = clean(b.treatmentPlan, 4000);
+  const followUpDate = checkFollowUp(b.followUpDate);
   const wanted = Array.isArray(b.medicines) ? b.medicines : [];
-  if (!wanted.length && !diagnosis && !treatmentPlan) throw new HttpError(400, 'Enter a diagnosis, a treatment plan or a medicine');
+  if (!wanted.length && !diagnosis && !treatmentPlan && !followUpDate) throw new HttpError(400, 'Enter a diagnosis, a treatment plan or a medicine');
 
   // Names and prices come from the medicine list, not from the browser.
   const medicines = [];
@@ -51,10 +53,10 @@ const createPrescription = handle(async (req, res) => {
   const totalAmount = medicines.reduce((sum, m) => sum + m.price * m.quantity, 0);
   const id = `RX${Date.now()}`;
   await pool.query(
-    `INSERT INTO prescriptions (id, patientId, patientName, doctorId, doctorName, date, medicines, totalAmount, diagnosis, treatmentPlan, status)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO prescriptions (id, patientId, patientName, doctorId, doctorName, date, medicines, totalAmount, diagnosis, treatmentPlan, status, followUpDate)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [id, patients[0].id, patients[0].name, req.user.id, req.user.name, today(), JSON.stringify(medicines), totalAmount,
-      diagnosis, treatmentPlan, medicines.length ? 'Pending' : 'No Medicines']
+      diagnosis, treatmentPlan, medicines.length ? 'Pending' : 'No Medicines', followUpDate]
   );
   if (medicines.length) {
     await notificationService.create({

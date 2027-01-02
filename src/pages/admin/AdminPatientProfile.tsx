@@ -6,13 +6,16 @@ import { PortalLoginCard } from "@/components/staff/PortalLoginCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PatientFiles } from "@/components/care/PatientFiles";
+import { PrescriptionSheet } from "@/components/care/PrescriptionSheet";
+import { VitalsHistory } from "@/components/care/Vitals";
 import { useToast } from "@/hooks/use-toast";
 import { getStatusColor } from "@/config/treatmentColors";
 import { api } from "@/lib/api";
 import { doctorTitle, rupees } from "@/lib/dates";
 
 const FIELDS = [["name", "Name", "text"], ["phone", "Phone", "tel"], ["email", "Email", "email"], ["age", "Age", "number"], ["bloodGroup", "Blood group", "text"], ["emergencyContact", "Emergency contact", "tel"], ["address", "Address", "text"]];
-const TABS = ["Visits", "Prescriptions", "Medical history", "Bills"];
+const TABS = ["Visits", "Prescriptions", "Files", "Vitals", "Medical history", "Bills"];
 const select = "w-full h-10 rounded-xl border bg-background px-3 text-sm";
 
 export default function AdminPatientProfile() {
@@ -23,6 +26,7 @@ export default function AdminPatientProfile() {
   const [doctors, setDoctors] = useState<any[]>([]);
   const [tab, setTab] = useState(TABS[0]);
   const [error, setError] = useState("");
+  const [sheet, setSheet] = useState<any>(null);
   const [condition, setCondition] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -43,7 +47,7 @@ export default function AdminPatientProfile() {
   const back = <Link to="/admin/patients" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-5"><ArrowLeft className="w-4 h-4" /> All patients</Link>;
   if (!record) return <AdminLayout title="Patient">{back}<p className="text-muted-foreground">{error || "Loading..."}</p></AdminLayout>;
 
-  const { patient, appointments, prescriptions, medicalHistory, invoices } = record;
+  const { patient, appointments, prescriptions, medicalHistory, invoices, files, vitals } = record;
   const empty = (list: any[], text: string) => !list.length && <p className="p-8 text-center text-muted-foreground">{text}</p>;
 
   return (
@@ -70,8 +74,10 @@ export default function AdminPatientProfile() {
               <div key={a.id} className="p-4 flex flex-wrap items-center gap-3"><div className="flex-1 min-w-[180px]"><p className="font-medium">{a.treatmentType}</p><p className="text-sm text-muted-foreground">{doctorTitle(a.doctorName)} · {a.date}, {a.timeSlot}</p>{a.notes && <p className="text-sm mt-1">{a.notes}</p>}</div><span className={`text-sm rounded-lg px-2.5 py-1 ${c.bg} ${c.text}`}>{a.status}</span></div>
             ); })}{empty(appointments, "No visits yet")}</>}
             {tab === "Prescriptions" && <>{prescriptions.map((rx: any) => (
-              <div key={rx.id} className="p-4"><p className="font-medium">{doctorTitle(rx.doctorName)} · {rx.date}</p>{rx.diagnosis && <p className="text-sm">Diagnosis: {rx.diagnosis}</p>}{rx.treatmentPlan && <p className="text-sm">Plan: {rx.treatmentPlan}</p>}<p className="text-sm text-muted-foreground">{rx.medicines.map((m: any) => `${m.name} × ${m.quantity}`).join(", ")}</p></div>
+              <div key={rx.id} className="p-4"><p className="font-medium">{doctorTitle(rx.doctorName)} · {rx.date}</p>{rx.diagnosis && <p className="text-sm">Diagnosis: {rx.diagnosis}</p>}{rx.treatmentPlan && <p className="text-sm">Plan: {rx.treatmentPlan}</p>}<p className="text-sm text-muted-foreground">{rx.medicines.map((m: any) => `${m.name} × ${m.quantity}`).join(", ")}</p>{rx.followUpDate && <p className="text-sm">Come back on {rx.followUpDate}</p>}<Button size="sm" variant="outline" className="rounded-lg mt-2" onClick={() => setSheet(rx)}>Open and print</Button></div>
             ))}{empty(prescriptions, "No prescriptions yet")}</>}
+            {tab === "Files" && <PatientFiles patientId={id} files={files} onChange={load} />}
+            {tab === "Vitals" && <VitalsHistory vitals={vitals} />}
             {tab === "Medical history" && <>
               <form className="p-4 grid sm:grid-cols-[1fr_1fr_auto] gap-3" onSubmit={async (e) => { e.preventDefault(); if (await run(() => api.addMedicalHistory(id, { condition, notes }), "Record added")) { setCondition(""); setNotes(""); } }}>
                 <Input aria-label="Condition or allergy" required placeholder="Condition or allergy" value={condition} onChange={(e) => setCondition(e.target.value)} className="rounded-xl" />
@@ -83,6 +89,7 @@ export default function AdminPatientProfile() {
           </div>
         </div>
       </div>
+      {sheet && <PrescriptionSheet rx={sheet} patient={patient} vitals={vitals} onClose={() => setSheet(null)} />}
     </AdminLayout>
   );
 }

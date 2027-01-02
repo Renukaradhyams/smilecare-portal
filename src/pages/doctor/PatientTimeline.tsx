@@ -5,16 +5,17 @@ import {
   Calendar, Clock, FileText, Activity, Shield, 
   ChevronLeft, ArrowRight, User, Phone, MapPin, 
   Droplets, AlertCircle, TrendingUp,
-  Pill, Eye, X
+  Pill, Eye
 } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PrescriptionSheet } from "@/components/care/PrescriptionSheet";
+import { PatientFiles } from "@/components/care/PatientFiles";
+import { VitalsHistory } from "@/components/care/Vitals";
 import { DoctorLayout } from "@/components/doctor/DoctorLayout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { api } from "@/lib/api";
 import { ageGender } from "@/lib/dates";
-import { clinic } from "@/lib/clinic";
 import { useToast } from "@/hooks/use-toast";
 import { MedicalAlertSentinel } from "@/components/ui/MedicalAlertSentinel";
 
@@ -118,7 +119,11 @@ export default function PatientTimeline() {
            </div>
 
            {/* Timeline Feed */}
-           <div className="lg:col-span-3 space-y-6">
+           <div className="lg:col-span-3 space-y-6 min-w-0">
+              <div className="grid md:grid-cols-2 gap-5">
+                <section className="bg-card border rounded-2xl min-w-0"><h2 className="font-bold p-4 border-b">Reports and X-rays</h2><PatientFiles patientId={patientId} files={data?.files || []} onChange={() => api.getFullPatientHistory(patientId!).then(setData).catch(() => {})} /></section>
+                <section className="bg-card border rounded-2xl min-w-0"><h2 className="font-bold p-4 border-b">Vitals</h2><VitalsHistory vitals={data?.vitals || []} /></section>
+              </div>
               <div className="flex items-center justify-between mb-2">
                  <h2 className="text-2xl font-bold text-foreground  flex items-center gap-3">
                     <Activity className="w-6 h-6 text-primary" /> Multi-Phase Timeline
@@ -172,7 +177,7 @@ export default function PatientTimeline() {
                            
                            <div className="bg-muted/30 rounded-2xl p-4 border border-border/40">
                               <p className="text-sm font-medium text-foreground/80 leading-relaxed italic">
-                                 &ldquo;{event.type === 'prescription' ? ([event.diagnosis && `Diagnosis: ${event.diagnosis}`, event.treatmentPlan && `Plan: ${event.treatmentPlan}`].filter(Boolean).join('. ') || 'Medicines prescribed') : (event.notes || 'No notes.')}&rdquo;
+                                 &ldquo;{event.type === 'prescription' ? ([event.diagnosis && `Diagnosis: ${event.diagnosis}`, event.treatmentPlan && `Plan: ${event.treatmentPlan}`, event.followUpDate && `Come back on ${event.followUpDate}`].filter(Boolean).join('. ') || 'Medicines prescribed') : (event.notes || 'No notes.')}&rdquo;
                               </p>
                               {event.type === 'prescription' && (
                                 <Button size="sm" variant="outline" className="mt-3 rounded-xl border-emerald-500/20 text-emerald-600 bg-emerald-500/5 hover:bg-emerald-500/10 h-8 gap-2"
@@ -195,69 +200,7 @@ export default function PatientTimeline() {
            </div>
         </div>
       </div>
-      <Dialog open={!!viewRx} onOpenChange={() => setViewRx(null)}>
-        <DialogContent className="rounded-3xl max-w-lg p-0 overflow-hidden border-none shadow-3d">
-          <div className="bg-gradient-to-br from-emerald-500 to-teal-600 p-6 text-white text-center relative">
-            <div className="absolute top-4 right-4">
-              <button onClick={() => setViewRx(null)} className="p-2 hover:bg-white/20 rounded-xl transition-colors">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <div className="w-16 h-16 rounded-3xl bg-white/20 backdrop-blur-md mx-auto mb-3 flex items-center justify-center text-2xl shadow-lg">💊</div>
-            <h2 className="text-xl font-bold ">Prescription Details</h2>
-            <p className="text-white/80 text-xs font-bold   mt-1">{clinic.clinicName}</p>
-          </div>
-          
-          <div className="p-6 space-y-6 bg-card">
-            <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-muted/50 border border-border/50">
-              <div>
-                <p className="text-xs font-bold  text-muted-foreground  mb-0.5">Patient</p>
-                <p className="text-sm font-bold text-foreground">{patient?.name}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-bold  text-muted-foreground  mb-0.5">Doctor</p>
-                <p className="text-sm font-bold text-foreground">{viewRx?.doctorName || 'Doctor'}</p>
-                <p className="text-xs text-muted-foreground font-medium">{viewRx?.date}</p>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="text-xs font-bold  text-emerald-600  px-1">Rx Medications</h3>
-              <div className="space-y-2">
-                {viewRx?.medicines && viewRx.medicines.map((med: any, i: number) => (
-                  <div key={i} className="flex items-center justify-between p-3.5 rounded-2xl border border-border/40 bg-white/40 dark:bg-black/10">
-                    <div>
-                      <p className="text-xs font-bold text-foreground">{med.name}</p>
-                      <p className="text-xs font-semibold text-emerald-600 mt-0.5  ">{med.dosage} • {med.duration}</p>
-                    </div>
-                    <div className="px-2.5 py-1 rounded-lg bg-muted text-xs font-bold">
-                      QTY: {med.quantity}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {viewRx?.totalAmount > 0 && (
-              <div className="flex justify-between items-center p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20">
-                <span className="text-xs font-bold text-foreground  ">Total Amount</span>
-                <span className="text-lg font-bold text-emerald-600 ">₹{parseFloat(viewRx.totalAmount).toLocaleString()}</span>
-              </div>
-            )}
-
-            <div className="pt-4 border-t border-dashed flex items-center justify-between">
-              <div className="text-xs font-bold text-muted-foreground   leading-tight">
-                <p>Prescription {viewRx?.id}</p>
-                
-              </div>
-            </div>
-
-            <Button onClick={() => setViewRx(null)} className="w-full rounded-2xl bg-emerald-600 text-white border-0 h-11 font-bold   text-xs">
-              Close Record
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {viewRx && <PrescriptionSheet rx={viewRx} patient={patient} vitals={data?.vitals} onClose={() => setViewRx(null)} />}
     </DoctorLayout>
   );
 }

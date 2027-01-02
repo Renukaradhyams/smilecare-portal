@@ -3,7 +3,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { clinic } from "@/lib/clinic";
 
 const SECTIONS = [
-  ["What we keep", "When you book or register: your name, phone number, email, and the details of your visit. When you are treated: your medical history, diagnosis, treatment, prescriptions and bills. When you use the contact form: what you write to us."],
+  ["What we keep", "When you book or register: your name, phone number, email, and the details of your visit. When you are treated: your medical history, vitals such as blood pressure, diagnosis, treatment, prescriptions, reports and X-rays, and bills. We also keep a record of which staff member made each change. When you use the contact form: what you write to us."],
   ["Why we keep it", "To manage your appointments, treat you safely, give you your prescriptions and bills, and contact you about your visits."],
   ["Who can see it", "Only our staff, each for their own work. Reception sees appointments, patient details and bills. Doctors see patient records. The pharmacy sees prescriptions. You can see your own record in the patient portal. The waiting-room screen shows only a token number, your first name and the first letter of your last name."],
   ["Services we rely on", "Our website and database run on a hosting company's servers, and our emails go through an email provider. The map, fonts and some pictures on this site are loaded from other companies, who receive your internet address when they load."],

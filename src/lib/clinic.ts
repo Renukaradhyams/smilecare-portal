@@ -7,6 +7,7 @@ export const clinic = {
   openTime: "09:00",
   closeTime: "20:00",
   closedDays: "0",
+  upiId: "",
 };
 
 export const loadClinic = async () => {

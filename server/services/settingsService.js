@@ -8,11 +8,12 @@ const DEFAULTS = {
   openTime: '09:00',
   closeTime: '20:00',
   closedDays: '0', // weekday numbers, 0 = Sunday
+  upiId: '',
   emailConfirmations: '1',
   emailReminders: '1',
   emailClinicAlerts: '1',
 };
-const PUBLIC_KEYS = ['clinicName', 'phone', 'email', 'address', 'openTime', 'closeTime', 'closedDays'];
+const PUBLIC_KEYS = ['clinicName', 'phone', 'email', 'address', 'openTime', 'closeTime', 'closedDays', 'upiId'];
 
 const getSettings = async () => {
   const [rows] = await pool.query('SELECT name, value FROM clinic_settings');

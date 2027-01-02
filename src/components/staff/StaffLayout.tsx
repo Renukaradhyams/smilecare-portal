@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, UserPlus, Clock, Users,
-  LogOut, Menu, X, ChevronRight, Search, Power, Receipt, Mail, CalendarOff
+  LogOut, Menu, X, ChevronRight, Search, Power, Receipt, Mail, CalendarOff, CalendarClock, Wallet
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
@@ -22,8 +22,10 @@ const sidebarLinks = [
   { label: "Patients", href: "/staff/patients", icon: Users },
   { label: "Add Patient", href: "/staff/add-patient", icon: UserPlus },
   { label: "Appointments", href: "/staff/appointments", icon: CalendarDays },
+  { label: "Follow-ups", href: "/staff/follow-ups", icon: CalendarClock },
   { label: "Holidays & Leave", href: "/staff/leave", icon: CalendarOff },
   { label: "Billing", href: "/staff/billing", icon: Receipt },
+  { label: "Day Closing", href: "/staff/day-closing", icon: Wallet },
   { label: "Website Messages", href: "/staff/messages", icon: Mail },
   { label: "Queue", href: "/staff/status", icon: Clock },
 ];

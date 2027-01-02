@@ -9,6 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
+import { vitalsText } from "@/components/care/Vitals";
+import { PrescriptionSheet } from "@/components/care/PrescriptionSheet";
+import { todayIST } from "@/lib/dates";
 import { ageGender } from "@/lib/dates";
 import { clinic } from "@/lib/clinic";
 import { getProfile } from "@/lib/session";
@@ -38,6 +41,18 @@ export default function DoctorTreatmentNotes() {
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
   const [diagnosis, setDiagnosis] = useState("");
   const [treatmentPlan, setTreatmentPlan] = useState("");
+  const [followUpDate, setFollowUpDate] = useState("");
+  const [record, setRecord] = useState<any>(null);
+  const [saved, setSaved] = useState<any>(null);
+  const selectedId = selectedPatient?.id;
+  useEffect(() => {
+    setRecord(null); setFollowUpDate("");
+    if (!selectedId) return;
+    let current = true;
+    api.getFullPatientHistory(selectedId).then((r) => { if (current) setRecord(r); }).catch(() => {});
+    return () => { current = false; };
+  }, [selectedId]);
+  const inDays = (n: number) => new Date(Date.parse(`${todayIST()}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
   const [isLoading, setIsLoading] = useState(true);
 
   const auth = (getProfile("doctor") || {});
@@ -91,12 +106,13 @@ export default function DoctorTreatmentNotes() {
 
   const handleSave = async () => {
     if (!selectedPatient) return;
-    if (!selectedMeds.length && !diagnosis.trim() && !treatmentPlan.trim()) {
+    if (!selectedMeds.length && !diagnosis.trim() && !treatmentPlan.trim() && !followUpDate) {
       toast({ title: "Nothing to save", description: "Enter a diagnosis, a treatment plan or a medicine", variant: "destructive" });
       return;
     }
     try {
-      await api.createPrescription({
+      const { id } = await api.createPrescription({
+        followUpDate,
         patientId: selectedPatient.id,
         diagnosis,
         treatmentPlan,
@@ -113,6 +129,9 @@ export default function DoctorTreatmentNotes() {
       setDiagnosis("");
       setTreatmentPlan("");
       setSelectedMeds([]);
+      setFollowUpDate("");
+      const fresh = await api.getFullPatientHistory(selectedPatient.id).catch(() => null);
+      if (fresh) { setRecord(fresh); setSaved(fresh.prescriptions.find((p: any) => p.id === id) || null); }
     } catch (err: any) {
       toast({ title: "Save Failed", description: err.message, variant: "destructive" });
     }
@@ -172,17 +191,32 @@ export default function DoctorTreatmentNotes() {
                 </div>
               </div>
 
+              {record && (!!record.vitals.length || !!record.medicalHistory.length || !!record.files.length) && (
+                <div className="bg-card rounded-2xl border p-6 space-y-2 text-sm">
+                  {!!record.vitals.length && <p><strong>Latest vitals ({record.vitals[0].date}):</strong> {vitalsText(record.vitals[0])}</p>}
+                  {!!record.medicalHistory.length && <p><strong>Conditions and allergies:</strong> {record.medicalHistory.map((m: any) => m.condition).join(", ")}</p>}
+                  {!!record.files.length && <p><strong>Files:</strong> {record.files.length}. <button className="text-primary underline" onClick={() => navigate(`/doctor/patient/${selectedId}/timeline`)}>Open them in the patient history</button></p>}
+                </div>
+              )}
+
               {/* Diagnosis */}
               <div className="bg-card rounded-2xl border p-6">
                 <h3 className="text-lg font-bold text-foreground mb-4">Diagnosis & Treatment Plan</h3>
                 <div className="space-y-4">
                   <div>
-                    <Label>Diagnosis</Label>
-                    <Textarea value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} placeholder="Enter diagnosis details..." className="mt-1 rounded-xl" rows={3} />
+                    <Label htmlFor="dx">Diagnosis</Label>
+                    <Textarea id="dx" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} placeholder="Enter diagnosis details..." className="mt-1 rounded-xl" rows={3} />
                   </div>
                   <div>
-                    <Label>Treatment Plan</Label>
-                    <Textarea value={treatmentPlan} onChange={(e) => setTreatmentPlan(e.target.value)} placeholder="Enter treatment plan..." className="mt-1 rounded-xl" rows={3} />
+                    <Label htmlFor="tp">Treatment Plan</Label>
+                    <Textarea id="tp" value={treatmentPlan} onChange={(e) => setTreatmentPlan(e.target.value)} placeholder="Enter treatment plan..." className="mt-1 rounded-xl" rows={3} />
+                  </div>
+                  <div>
+                    <Label htmlFor="fu">Come back on (optional)</Label>
+                    <div className="flex flex-wrap gap-2 mt-1">
+                      <Input id="fu" type="date" min={inDays(1)} value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} className="rounded-xl w-auto" />
+                      {[["1 week", 7], ["2 weeks", 14], ["1 month", 30]].map(([label, n]) => <Button key={label} type="button" variant="outline" className="rounded-xl" onClick={() => setFollowUpDate(inDays(Number(n)))}>{label}</Button>)}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -321,6 +355,8 @@ export default function DoctorTreatmentNotes() {
           )}
         </div>
       </div>
+
+      {saved && <PrescriptionSheet rx={saved} patient={selectedPatient} vitals={record?.vitals} onClose={() => setSaved(null)} />}
 
       {/* Prescription Modal */}
       <Dialog open={showPrescription} onOpenChange={setShowPrescription}>

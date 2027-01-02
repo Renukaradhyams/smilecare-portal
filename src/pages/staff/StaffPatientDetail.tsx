@@ -18,6 +18,9 @@ import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
 import { todayIST } from "@/lib/dates";
 import { PortalLoginCard } from "@/components/staff/PortalLoginCard";
+import { PatientFiles } from "@/components/care/PatientFiles";
+import { PrescriptionSheet } from "@/components/care/PrescriptionSheet";
+import { VitalsHistory } from "@/components/care/Vitals";
 import { cn } from "@/lib/utils";
 
 const initialToothData = Array.from({ length: 32 }, (_, i) => {
@@ -37,6 +40,7 @@ export default function StaffPatientDetail() {
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState<any>({});
   
+  const [sheet, setSheet] = useState<any>(null);
   // Dental Chart State
   const [teeth, setTeeth] = useState<any[]>(initialToothData);
   const [selectedTooth, setSelectedTooth] = useState<any>(null);
@@ -273,6 +277,7 @@ export default function StaffPatientDetail() {
           <TabsList className="bg-muted p-1 rounded-xl w-fit">
             <TabsTrigger value="info" className="rounded-lg gap-2"><User className="h-4 w-4" /> Information</TabsTrigger>
             <TabsTrigger value="history" className="rounded-lg gap-2"><History className="h-4 w-4" /> History</TabsTrigger>
+            <TabsTrigger value="files" className="rounded-lg gap-2"><FileText className="h-4 w-4" /> Files and vitals</TabsTrigger>
             <TabsTrigger value="chart" className="rounded-lg gap-2"><Activity className="h-4 w-4" /> Dental Chart</TabsTrigger>
             <TabsTrigger value="comms" className="rounded-lg gap-2"><MessageSquare className="h-4 w-4" /> Communications</TabsTrigger>
           </TabsList>
@@ -481,6 +486,7 @@ export default function StaffPatientDetail() {
                                ));
                              })()}
                           </div>
+                          <Button size="sm" variant="outline" className="rounded-lg" onClick={() => setSheet(pr)}>Open and print</Button>
                         </div>
                       ))}
                     </div>
@@ -489,6 +495,13 @@ export default function StaffPatientDetail() {
                   )}
                 </div>
               </div>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="files">
+            <div className="grid lg:grid-cols-2 gap-6 items-start">
+              <section className="bg-card border rounded-2xl min-w-0"><h3 className="font-bold p-4 border-b">Reports and X-rays</h3><PatientFiles patientId={patientId} files={history?.files || []} onChange={() => api.getFullPatientHistory(patientId!).then(setHistory).catch(() => {})} /></section>
+              <section className="bg-card border rounded-2xl min-w-0"><h3 className="font-bold p-4 border-b">Vitals</h3><VitalsHistory vitals={history?.vitals || []} /></section>
             </div>
           </TabsContent>
 
@@ -708,6 +721,7 @@ export default function StaffPatientDetail() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {sheet && <PrescriptionSheet rx={sheet} patient={patient} vitals={history?.vitals} onClose={() => setSheet(null)} />}
     </StaffLayout>
   );
 }

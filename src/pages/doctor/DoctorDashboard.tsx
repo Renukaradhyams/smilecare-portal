@@ -8,6 +8,7 @@ import { getColorForTreatment, getStatusColor } from "@/config/treatmentColors";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { vitalsText } from "@/components/care/Vitals";
 import { ageGender } from "@/lib/dates";
 import { useToast } from "@/hooks/use-toast";
 import { getProfile } from "@/lib/session";
@@ -161,6 +162,8 @@ export default function DoctorDashboard() {
                               <div className={`w-2 h-2 rounded-full ${treatColor.dot}`} />
                               <p className={`text-xs font-bold  ${treatColor.text} `}>{apt.treatmentType}</p>
                             </div>
+                            {apt.vitals && <p className="text-sm mt-1.5 text-foreground">{vitalsText(apt.vitals)}</p>}
+                            {apt.notes && <p className="text-sm mt-1 text-foreground">Problem: {apt.notes}</p>}
                             <MedicalAlertSentinel isSentinel={apt.isSentinel} compact />
                             <div className="flex flex-wrap gap-2 mt-3">
                               {apt.status === "Waiting" && <>

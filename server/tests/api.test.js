@@ -307,6 +307,114 @@ test('the same person is added once; bad details are refused', { skip }, async (
   assert.equal((await call('POST', '/admin/credentials', { as: 'admin', body: { role: 'staff', newName: 'Desk', username: 'desk two', password: 'long-enough-1' } })).status, 400);
 });
 
+test('walk-in: instant token, no double entry, vitals checked and shown to the doctor', { skip }, async () => {
+  const body = { patientName: 'Walk Kumar', patientPhone: phone(), age: 40, gender: 'Male', doctorId: users.doctor.id, treatmentType: 'Consultation' };
+  const walk = ok(await call('POST', '/admin/walk-in', { as: 'staff', body }), 201);
+  assert.ok(walk.tokenNumber >= 1);
+  assert.equal((await call('POST', '/admin/walk-in', { as: 'staff', body })).status, 409);
+  assert.equal((await call('POST', '/admin/walk-in', { as: 'doctor', body })).status, 403);
+  const vitals = (as, v) => call('POST', `/admin/appointments/${walk.id}/vitals`, { as, body: v });
+  for (const bad of [{}, { systolic: 120 }, { systolic: 80, diastolic: 120 }, { temperature: 37 }, { pulse: 'x' }]) assert.equal((await vitals('staff', bad)).status, 400, JSON.stringify(bad));
+  ok(await vitals('staff', { systolic: 130, diastolic: 85, temperature: 98.6, weight: 70.5 }));
+  ok(await vitals('doctor', { systolic: 128, diastolic: 84, temperature: 98.6, weight: 70.5 }));
+  assert.equal((await vitals('patient', { pulse: 80 })).status, 403);
+  const mine = ok(await call('GET', '/doctor/dashboard-stats', { as: 'doctor' })).appointments.find((a) => a.id === walk.id);
+  assert.deepEqual([mine.status, mine.vitals.systolic, mine.vitals.weight], ['Waiting', 128, 70.5]);
+  // A doctor on leave needs a second yes
+  const other = ok(await call('GET', '/doctors')).find((d) => d.id !== users.doctor.id);
+  ok(await call('POST', '/closures', { as: 'staff', body: { doctorId: other.id, fromDate: todayIST() } }), 201);
+  assert.equal((await call('POST', '/admin/walk-in', { as: 'staff', body: { ...body, doctorId: other.id } })).status, 409);
+  ok(await call('POST', '/admin/walk-in', { as: 'staff', body: { ...body, doctorId: other.id, anyway: true } }), 201);
+  for (const c of ok(await call('GET', '/closures', { as: 'staff' })).data) ok(await call('DELETE', `/closures/${c.id}`, { as: 'staff' }));
+});
+
+test('patient files: real type checked, private to the patient, size limited', { skip }, async () => {
+  const send = (as, id, data, title = 'Blood test', category = 'Lab report') => fetch(`${base}/admin/patients/${id}/files`, {
+    method: 'POST', body: data, headers: { Authorization: `Bearer ${tokens[as]}`, 'Content-Type': 'application/octet-stream', 'X-File-Title': encodeURIComponent(title), 'X-File-Category': encodeURIComponent(category) },
+  });
+  const pdf = Buffer.from('%PDF-1.4 test');
+  const mine = users.patient.id;
+  const added = await send('staff', mine, pdf, 'ರಕ್ತ ಪರೀಕ್ಷೆ');
+  assert.equal(added.status, 201);
+  const { id } = await added.json();
+  assert.equal((await send('staff', mine, Buffer.from('<script>alert(1)</script>'))).status, 400);
+  assert.equal((await send('staff', mine, pdf, 'x', 'Anything')).status, 400);
+  assert.equal((await send('patient', mine, pdf)).status, 403);
+  assert.equal((await send('staff', mine, Buffer.concat([pdf, Buffer.alloc(5 * 1024 * 1024)]))).status, 413);
+  const open = (as, f) => fetch(`${base}/files/${f}`, { headers: as ? { Authorization: `Bearer ${tokens[as]}` } : {} });
+  const got = await open('patient', id);
+  assert.equal(got.headers.get('content-type'), 'application/pdf');
+  assert.equal(await got.text(), '%PDF-1.4 test');
+  assert.equal(ok(await call('GET', '/patient/me', { as: 'patient' })).files.find((f) => f.id === id).title, 'ರಕ್ತ ಪರೀಕ್ಷೆ');
+  const someone = ok(await call('POST', '/admin/patients', { as: 'staff', body: { name: 'File Owner', phone: phone() } }), 201).id;
+  const theirs = (await (await send('doctor', someone, pdf)).json()).id;
+  assert.equal((await open('patient', theirs)).status, 404);
+  assert.equal((await open('pharmacist', theirs)).status, 403);
+  assert.equal((await open(null, theirs)).status, 401);
+  assert.equal((await call('DELETE', `/files/${theirs}`, { as: 'doctor' })).status, 403);
+  ok(await call('DELETE', `/files/${theirs}`, { as: 'admin' }));
+});
+
+test('itemised bills: price list, discount, part payments, day closing', { skip }, async () => {
+  const name = `Scaling ${Date.now()}`;
+  assert.equal((await call('POST', '/services', { as: 'staff', body: { name, price: 800 } })).status, 403);
+  ok(await call('POST', '/services', { as: 'admin', body: { name, price: 800 } }), 201);
+  assert.equal((await call('POST', '/services', { as: 'admin', body: { name, price: 900 } })).status, 409);
+  assert.equal(ok(await call('GET', '/services', { as: 'staff' })).data.find((s) => s.name === name).price, 800);
+  const day = async () => ok(await call('GET', '/billing/day', { as: 'staff' }));
+  const before = await day();
+  const items = [{ name, price: 800, quantity: 2 }, { name: 'X-ray', price: 250.5, quantity: 1 }];
+  const make = (extra) => call('POST', '/billing', { as: 'staff', body: { patientId: users.patient.id, items, ...extra } });
+  for (const bad of [{ discount: 1850.5 }, { discount: -5 }, { items: [{ name: 'x', price: 10, quantity: 0 }] }, { items: [{ name: '', price: 10 }] }]) assert.equal((await make(bad)).status, 400, JSON.stringify(bad));
+  const { id } = ok(await make({ discount: 50.5 }), 201);
+  const bill = async () => ok(await call('GET', '/billing', { as: 'staff' })).data.find((b) => b.id === id);
+  assert.deepEqual([(await bill()).amount, (await bill()).balance], [1800, 1800]);
+  const pay = (body) => call('POST', `/billing/${id}/pay`, { as: 'staff', body });
+  assert.equal((await pay({ method: 'Cash', amount: 1800.01 })).status, 400);
+  ok(await pay({ method: 'Cash', amount: 500 }));
+  assert.deepEqual([(await bill()).status, (await bill()).balance], ['Pending', 1300]);
+  assert.equal((await call('POST', `/billing/${id}/cancel`, { as: 'staff' })).status, 409);
+  const both = await Promise.all([pay({ method: 'UPI' }), pay({ method: 'UPI' })]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 409]);
+  assert.deepEqual([(await bill()).status, (await bill()).paymentMethod], ['Paid', 'Mixed']);
+  const net = (d, m) => d.methods.find((x) => x.method === m).net;
+  let after = await day();
+  assert.deepEqual([net(after, 'Cash') - net(before, 'Cash'), net(after, 'UPI') - net(before, 'UPI'), after.total - before.total], [500, 1300, 1800]);
+  ok(await call('POST', `/billing/${id}/refund`, { as: 'admin', body: { reason: 'Test' } }));
+  after = await day();
+  assert.equal(after.total, before.total);
+  assert.equal((await call('GET', '/billing/day', { as: 'doctor' })).status, 403);
+});
+
+test('follow-ups: listed when due, gone once booked or closed', { skip }, async () => {
+  const add = async (days) => {
+    const id = ok(await call('POST', '/admin/patients', { as: 'staff', body: { name: 'Return Visit', phone: phone() } }), 201).id;
+    const rx = await call('POST', '/doctor/prescription', { as: 'doctor', body: { patientId: id, diagnosis: 'Review', followUpDate: plus(days) } });
+    return { id, rx };
+  };
+  const listed = async (id) => ok(await call('GET', '/follow-ups', { as: 'staff' })).data.some((f) => f.patientId === id);
+  assert.equal((await add(0)).rx.status, 400);
+  const soon = await add(3);
+  const later = await add(30);
+  assert.deepEqual([await listed(soon.id), await listed(later.id)], [true, false]);
+  const date = plus(3);
+  ok(await call('POST', '/admin/appointments', { as: 'staff', body: { patientId: soon.id, doctorId: users.doctor.id, date, timeSlot: (await freeSlots(date))[0], treatmentType: 'Consultation' } }), 201);
+  assert.equal(await listed(soon.id), false);
+  const closed = await add(2);
+  ok(await call('POST', `/follow-ups/${closed.rx.data.id}/done`, { as: 'staff' }));
+  assert.equal(await listed(closed.id), false);
+});
+
+test('activity log: names who did what, admin only, no failed actions', { skip }, async () => {
+  await new Promise((r) => { setTimeout(r, 300); });
+  assert.equal((await call('GET', '/admin/activity', { as: 'staff' })).status, 403);
+  const { data } = ok(await call('GET', '/admin/activity', { as: 'admin' }));
+  for (const action of ['Took a payment', 'Refunded a bill', 'Wrote a prescription', 'Closed a follow-up']) assert.ok(data.some((a) => a.action === action && a.target && a.userName), action);
+  assert.equal((await call('PUT', '/admin/settings', { as: 'admin', body: { upiId: 'nonsense' } })).status, 400);
+  ok(await call('PUT', '/admin/settings', { as: 'admin', body: { upiId: 'clinic@okbank' } }));
+  assert.equal(ok(await call('GET', '/clinic')).data.upiId, 'clinic@okbank');
+});
+
 test('repeated wrong passwords are blocked', { skip }, async () => {
   let last;
   for (let i = 0; i < 11; i += 1) last = await call('POST', '/login', { body: { email: 'guess@example.com', password: `guess-${i}`, role: 'admin' } });

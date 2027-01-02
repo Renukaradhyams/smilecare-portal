@@ -464,4 +464,7 @@
   .print-area, .print-area * { visibility: visible; }
   .print-area { position: absolute !important; inset: 0 auto auto 0 !important; transform: none !important; width: 100%; max-width: none; border: 0; box-shadow: none; }
   .print-area button { display: none; }
+  /* A pop-up is outside the page, so the page can go completely: no blank sheets after it. */
+  body:has([role="dialog"].print-area) > #root { display: none; }
+  .print-area { max-height: none !important; overflow: visible !important; }
 }

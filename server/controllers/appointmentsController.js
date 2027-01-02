@@ -114,6 +114,52 @@ const createAppointment = handle(async (req, res) => {
   res.status(201).json({ success: true, message: 'Appointment booked', appointment });
 });
 
+// Someone who came without a booking: straight to the waiting room with a token.
+const addWalkIn = handle(async (req, res) => {
+  const b = req.body || {};
+  const doctor = await getDoctor(b.doctorId);
+  const treatmentType = clean(b.treatmentType);
+  if (!treatmentType) throw new HttpError(400, 'Please choose the type of visit');
+  const date = today();
+  const closed = await closedReason(doctor.id, date);
+  if (closed && b.anyway !== true) throw new HttpError(409, `${closed}. Add the patient anyway?`);
+
+  let patient;
+  if (b.patientId) {
+    const [rows] = await pool.query('SELECT * FROM patients WHERE id = ?', [clean(b.patientId, 50)]);
+    if (!rows.length) throw new HttpError(400, 'Patient not found');
+    [patient] = rows;
+  } else {
+    const name = clean(b.patientName, 120);
+    if (!name) throw new HttpError(400, 'Please enter the patient name');
+    const details = { name, phone: validate.phone(b.patientPhone, { required: true }), age: validate.age(b.age), gender: b.gender, assignedDoctor: doctor.id };
+    const { id } = await findOrCreatePatient(details);
+    [[patient]] = await pool.query('SELECT * FROM patients WHERE id = ?', [id]);
+  }
+
+  const timeSlot = 'Walk-in';
+  const id = await withSlot({ doctorId: doctor.id, date, timeSlot, patientId: patient.id }, async (connection) => {
+    const [[{ n }]] = await connection.query(
+      "SELECT COUNT(*) AS n FROM appointments WHERE date = ? AND patientId = ? AND doctorId = ? AND status IN ('Scheduled', 'Waiting', 'In Progress')", [date, patient.id, doctor.id]
+    );
+    if (n) throw new HttpError(409, `${patient.name} is already in today's queue for ${doctor.name}`);
+    const next = await getNextId('appointment_id', 'AHM', connection);
+    await connection.query(
+      `INSERT INTO appointments (id, patientId, patientName, patientEmail, patientPhone, doctorId, doctorName, date, timeSlot, time, treatmentType, status, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Waiting', ?)`,
+      [next, patient.id, patient.name, patient.email, patient.phone, doctor.id, doctor.name, date, timeSlot, timeSlot, treatmentType, clean(b.problem, 1000)]
+    );
+    return next;
+  });
+  await giveToken({ id, date });
+  const [[{ tokenNumber }]] = await pool.query('SELECT tokenNumber FROM appointments WHERE id = ?', [id]);
+  await notificationService.create({
+    type: 'warning', title: 'Walk-in patient', message: `${patient.name} is waiting for you. Token ${tokenNumber}.`,
+    toUser: doctor.id, targetRole: 'doctor', priority: 'urgent', fromUser: req.user.name,
+  });
+  res.status(201).json({ success: true, message: `Token ${tokenNumber} for ${patient.name}`, id, tokenNumber, patientId: patient.id });
+});
+
 // Anyone holding the booking ID can look it up, so it shows no full name and no treatment.
 const trackAppointment = handle(async (req, res) => {
   const [rows] = await pool.query('SELECT id, patientName, doctorName, date, timeSlot, status, tokenNumber FROM appointments WHERE id = ?',
@@ -258,6 +304,14 @@ const rescheduleAppointment = handle(async (req, res) => {
   res.json({ success: true, message: 'Appointment rescheduled' });
 });
 
+const asVitals = (v) => ({ ...v, ...Object.fromEntries(['temperature', 'weight', 'height'].map((k) => [k, v[k] === null ? null : Number(v[k])])) });
+const addVitals = async (rows) => {
+  if (!rows.length) return;
+  const [found] = await pool.query('SELECT * FROM vitals WHERE appointmentId IN (?)', [rows.map((r) => r.id)]);
+  const byVisit = new Map(found.map((v) => [v.appointmentId, asVitals(v)]));
+  rows.forEach((r) => { r.vitals = byVisit.get(r.id) || null; });
+};
+
 const todaysQueue = async (doctorId) => {
   const [rows] = await pool.query(
     `SELECT a.*, p.isSentinel, COALESCE(d.slotDuration, 30) AS slotDuration
@@ -267,6 +321,7 @@ const todaysQueue = async (doctorId) => {
   );
   rows.sort((a, b) => (a.tokenNumber ?? 1e9) - (b.tokenNumber ?? 1e9) || bySlot(a, b));
   addWaits(rows);
+  await addVitals(rows);
   return rows;
 };
 
@@ -311,6 +366,7 @@ const deskStats = async (doctorId) => {
      WHERE a.date >= ? AND a.date <= ? ${own}`, [from, addDays(from, 7), ...(doctorId ? [doctorId] : [])]
   );
   rows.sort(bySlot);
+  await addVitals(rows);
   const todayAppointments = rows.filter((r) => r.date === from);
   const count = (s) => todayAppointments.filter((a) => a.status === s).length;
   return {
@@ -323,6 +379,7 @@ const deskStats = async (doctorId) => {
 const getStaffDashboardStats = handle(async (_req, res) => res.json({ success: true, ...(await deskStats()) }));
 
 module.exports = {
+  addWalkIn, asVitals,
   getDoctors, getAvailableSlots, createAppointment, trackAppointment, listAppointments, updateAppointmentStatus,
   cancelOwn, callPatient, rescheduleAppointment, getLiveQueue, getTvQueue, getStaffDashboardStats, deskStats, loadOwned,
 };

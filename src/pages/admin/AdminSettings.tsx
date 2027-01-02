@@ -54,6 +54,9 @@ export default function AdminSettings() {
                   </div>
                 ))}
               </div>
+              <div className="space-y-1.5 mt-4"><Label htmlFor="upiId">UPI ID (optional)</Label>
+                <Input id="upiId" placeholder="name@bank" value={form.upiId || ""} onChange={(e) => setForm({ ...form, upiId: e.target.value.trim() })} className="rounded-xl" />
+                <p className="text-sm text-muted-foreground">Shows a scan-to-pay code on bills. Check it carefully: money goes to this ID.</p></div>
               <fieldset className="mt-5">
                 <legend className="text-sm font-medium mb-2">Closed every week on</legend>
                 <div className="flex flex-wrap gap-x-5 gap-y-2">

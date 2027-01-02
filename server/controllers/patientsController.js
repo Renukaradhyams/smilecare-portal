@@ -6,6 +6,8 @@ const { today, isDate } = require('../utils/clinicTime');
 const notificationService = require('../services/notificationService');
 const { findOrCreatePatient, findSamePerson } = require('../services/patientService');
 const { checkPassword } = require('./authController');
+const { asInvoice } = require('../services/billingService');
+const { asVitals } = require('./appointmentsController');
 const { parseMedicines } = require('./pharmacistController');
 
 const loadPatient = async (id) => {
@@ -20,12 +22,14 @@ const fullHistory = async (id) => {
   const patient = await loadPatient(id);
   const [appointments] = await pool.query('SELECT * FROM appointments WHERE patientId = ? ORDER BY date DESC, createdAt DESC', [patient.id]);
   const [prescriptions] = await pool.query(
-    `SELECT pr.*, COALESCE(d.name, pr.doctorName) AS doctorName FROM prescriptions pr LEFT JOIN doctors d ON d.id = pr.doctorId
+    `SELECT pr.*, COALESCE(d.name, pr.doctorName) AS doctorName, d.qualification AS doctorQualification, d.specialization AS doctorSpecialization FROM prescriptions pr LEFT JOIN doctors d ON d.id = pr.doctorId
      WHERE pr.patientId = ? ORDER BY pr.createdAt DESC`, [patient.id]
   );
   const [medicalHistory] = await pool.query('SELECT *, condition_name AS `condition` FROM medical_history WHERE patientId = ? ORDER BY date DESC', [patient.id]);
   const [invoices] = await pool.query('SELECT * FROM invoices WHERE patientId = ? ORDER BY createdAt DESC', [patient.id]);
-  return { patient, appointments, prescriptions: prescriptions.map(parseMedicines), medicalHistory, invoices: invoices.map((i) => ({ ...i, amount: Number(i.amount) })) };
+  const [vitals] = await pool.query('SELECT * FROM vitals WHERE patientId = ? ORDER BY date DESC, appointmentId DESC', [patient.id]);
+  const [files] = await pool.query('SELECT id, title, category, mime, size, uploadedBy, date FROM patient_files WHERE patientId = ? ORDER BY id DESC', [patient.id]);
+  return { vitals: vitals.map(asVitals), files, patient, appointments, prescriptions: prescriptions.map(parseMedicines), medicalHistory, invoices: invoices.map(asInvoice) };
 };
 
 const getAllPatients = handle(async (_req, res) => {
@@ -92,9 +96,9 @@ const deletePatient = handle(async (req, res) => {
   const patient = await loadPatient(req.params.id);
   const [[{ n }]] = await pool.query(
     `SELECT (SELECT COUNT(*) FROM appointments WHERE patientId = ?) + (SELECT COUNT(*) FROM prescriptions WHERE patientId = ?)
-      + (SELECT COUNT(*) FROM invoices WHERE patientId = ?) AS n`, [patient.id, patient.id, patient.id]
+      + (SELECT COUNT(*) FROM invoices WHERE patientId = ?) + (SELECT COUNT(*) FROM patient_files WHERE patientId = ?) AS n`, [patient.id, patient.id, patient.id, patient.id]
   );
-  if (n) throw new HttpError(409, 'This patient has visits, prescriptions or bills. Set the status to Inactive instead of deleting.');
+  if (n) throw new HttpError(409, 'This patient has visits, prescriptions, files or bills. Set the status to Inactive instead of deleting.');
   await pool.query("DELETE FROM user_credentials WHERE userId = ? AND role = 'patient'", [patient.id]);
   await pool.query('DELETE FROM dental_chart WHERE patientId = ?', [patient.id]);
   await pool.query('DELETE FROM medical_history WHERE patientId = ?', [patient.id]);

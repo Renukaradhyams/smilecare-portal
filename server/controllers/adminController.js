@@ -43,10 +43,10 @@ const getReports = handle(async (_req, res) => {
   const by = async (sql) => new Map((await pool.query(sql, [from]))[0].map((r) => [r.month, Number(r.n)]));
   const patients = await by("SELECT LEFT(CAST(COALESCE(registeredDate, DATE(createdAt)) AS CHAR), 7) AS month, COUNT(*) AS n FROM patients WHERE COALESCE(registeredDate, DATE(createdAt)) >= ? GROUP BY month");
   const appointments = await by("SELECT LEFT(date, 7) AS month, COUNT(*) AS n FROM appointments WHERE date >= ? AND status <> 'Cancelled' GROUP BY month");
-  const revenue = await by("SELECT LEFT(CAST(COALESCE(paidAt + INTERVAL 330 MINUTE, date) AS CHAR), 7) AS month, SUM(amount) AS n FROM invoices WHERE COALESCE(paidAt + INTERVAL 330 MINUTE, date) >= ? AND status = 'Paid' GROUP BY month");
+  const revenue = await by("SELECT LEFT(CAST(date AS CHAR), 7) AS month, SUM(amount) AS n FROM payments WHERE date >= ? GROUP BY month");
   const [treatments] = await pool.query("SELECT treatmentType AS name, COUNT(*) AS value FROM appointments WHERE status <> 'Cancelled' GROUP BY treatmentType ORDER BY value DESC LIMIT 8");
   const [[billing]] = await pool.query(
-    "SELECT COALESCE(SUM(IF(status = 'Paid', amount, 0)), 0) AS paid, COALESCE(SUM(IF(status = 'Pending', amount, 0)), 0) AS pending, COALESCE(SUM(IF(status = 'Refunded', amount, 0)), 0) AS refunded FROM invoices"
+    "SELECT (SELECT COALESCE(SUM(amount), 0) FROM payments) AS paid, (SELECT COALESCE(-SUM(amount), 0) FROM payments WHERE amount < 0) AS refunded, (SELECT COALESCE(SUM(amount - paidAmount), 0) FROM invoices WHERE status = 'Pending') AS pending"
   );
   res.json({
     success: true,
@@ -132,6 +132,7 @@ const writeSettings = handle(async (req, res) => {
   const close = b.closeTime ?? current.closeTime;
   if (![open, close].every((t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) throw new HttpError(400, 'Enter the opening and closing times');
   if (open >= close) throw new HttpError(400, 'Closing time must be after opening time');
+  if (clean(b.upiId) && !/^[\w.-]{2,}@[a-z][a-z0-9.-]+$/i.test(clean(b.upiId))) throw new HttpError(400, 'Enter a valid UPI ID, like name@bank');
   if ('closedDays' in b && !/^([0-6](,[0-6]){0,5})?$/.test(b.closedDays)) throw new HttpError(400, 'Choose the weekly closed days');
   res.json({ success: true, message: 'Settings saved', data: await saveSettings(b) });
 });
@@ -157,7 +158,13 @@ const handleMessage = handle(async (req, res) => {
   res.json({ success: true, message: 'Updated' });
 });
 
-module.exports = {
+const listActivity = handle(async (req, res) => {
+  const before = Number(req.query.before) || 2147483647;
+  const [rows] = await pool.query('SELECT * FROM activity_log WHERE id < ? ORDER BY id DESC LIMIT 100', [before]);
+  res.json({ success: true, data: rows });
+});
+
+module.exports = { listActivity,
   getDashboardStats, getAppointmentTrends, getLowStockMedicines, getReports, getAllReceptionists, getAllCredentials, getUsersForCredentials,
   upsertCredentials, deleteCredentials, readSettings, readPublicSettings, writeSettings, submitContact, listMessages, handleMessage,
 };

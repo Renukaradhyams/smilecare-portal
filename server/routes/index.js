@@ -9,6 +9,8 @@ const pharmacy = require('../controllers/pharmacistController');
 const billing = require('../controllers/billingController');
 const admin = require('../controllers/adminController');
 const closures = require('../controllers/closuresController');
+const care = require('../controllers/careController');
+const { activity } = require('../middleware/activity');
 const notes = require('../controllers/notificationController');
 
 const api = express.Router();
@@ -37,6 +39,7 @@ api.get('/demo-login/:role', auth.demoUsername);
 
 // ---------- Everything below needs a login ----------
 api.use(authenticate);
+api.use(activity);
 
 api.get('/tv/queue', allow('display', 'staff', 'admin'), appts.getTvQueue);
 api.use((req, res, next) => (req.user.role === 'display' ? res.status(403).json({ success: false, message: 'Not allowed' }) : next()));
@@ -58,6 +61,10 @@ api.post('/admin/appointments', clinical, appts.createAppointment);
 api.patch('/admin/appointments/:id/status', clinical, appts.updateAppointmentStatus);
 api.patch('/admin/appointments/:id/reschedule', clinical, appts.rescheduleAppointment);
 api.post('/admin/appointments/:id/call', clinical, appts.callPatient);
+api.post('/admin/appointments/:id/vitals', clinical, care.saveVitals);
+api.post('/admin/walk-in', desk, appts.addWalkIn);
+api.get('/follow-ups', desk, care.listFollowUps);
+api.post('/follow-ups/:id/done', desk, care.closeFollowUp);
 api.get('/staff/live-queue', clinical, appts.getLiveQueue);
 api.get('/staff/dashboard-stats', desk, appts.getStaffDashboardStats);
 
@@ -76,6 +83,13 @@ api.post('/admin/patients/:patientId/medical-history', clinical, patients.addMed
 api.patch('/admin/medical-history/:id', clinical, patients.updateMedicalHistory);
 api.delete('/admin/medical-history/:id', clinical, patients.deleteMedicalHistory);
 
+// Reports and X-rays. The size limit is checked before the file is read in.
+const fileBody = express.raw({ type: 'application/octet-stream', limit: care.MAX_FILE });
+api.post('/admin/patients/:id/files', clinical, (req, res, next) => fileBody(req, res, (err) => (err
+  ? res.status(413).json({ success: false, message: 'The file is too big. The limit is 5 MB.' }) : next())), care.uploadFile);
+api.get('/files/:id', allow('admin', 'staff', 'doctor', 'patient'), care.openFile);
+api.delete('/files/:id', onlyAdmin, care.deleteFile);
+
 // Doctor
 api.get('/doctor/dashboard-stats', allow('doctor'), doctors.getDoctorDashboardStats);
 api.post('/doctor/prescription', allow('doctor'), doctors.createPrescription);
@@ -91,6 +105,11 @@ api.get('/pharmacist/prescriptions', pharma, pharmacy.getAllPrescriptions);
 api.patch('/pharmacist/prescriptions/:id/status', pharma, pharmacy.updatePrescriptionStatus);
 
 // Billing
+api.get('/billing/day', desk, billing.dayClosing);
+api.get('/services', desk, billing.listServices);
+api.post('/services', onlyAdmin, billing.addService);
+api.patch('/services/:id', onlyAdmin, billing.updateService);
+api.delete('/services/:id', onlyAdmin, billing.deleteService);
 api.get('/billing', desk, billing.listInvoices);
 api.post('/billing', desk, billing.addInvoice);
 api.post('/billing/:id/pay', desk, billing.payInvoice);
@@ -119,6 +138,7 @@ api.patch('/notifications/:id/read', staffOnly, notes.markAsRead);
 api.get('/admin/dashboard-stats', onlyAdmin, admin.getDashboardStats);
 api.get('/admin/appointment-trends', onlyAdmin, admin.getAppointmentTrends);
 api.get('/admin/low-stock', onlyAdmin, admin.getLowStockMedicines);
+api.get('/admin/activity', onlyAdmin, admin.listActivity);
 api.get('/admin/reports', onlyAdmin, admin.getReports);
 api.get('/admin/receptionists', desk, admin.getAllReceptionists);
 api.get('/admin/doctors', desk, doctors.listDoctors);

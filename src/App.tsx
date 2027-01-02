@@ -62,6 +62,10 @@ const PharmacistStock = lazy(() => import("./pages/pharmacist/PharmacistStock"))
 const NotificationsPage = lazy(() => import("./pages/shared/NotificationsPage"));
 const BlogPost = lazy(() => import("./pages/BlogPost"));
 const Privacy = lazy(() => import("./pages/Privacy"));
+const FollowUps = lazy(() => import("./pages/shared/FollowUps"));
+const DayClosing = lazy(() => import("./pages/shared/DayClosing"));
+const AdminPriceList = lazy(() => import("./pages/admin/AdminPriceList"));
+const AdminActivity = lazy(() => import("./pages/admin/AdminActivity"));
 const Leave = lazy(() => import("./pages/shared/Leave"));
 const Billing = lazy(() => import("./pages/shared/Billing"));
 const Messages = lazy(() => import("./pages/shared/Messages"));
@@ -137,6 +141,12 @@ function AnimatedRoutes() {
         <Route path="/admin/notifications" element={only("admin", <NotificationsPage layout={AdminLayout} />)} />
         <Route path="/doctor/notifications" element={only("doctor", <NotificationsPage layout={DoctorLayout} />)} />
         <Route path="/staff/notifications" element={only("staff", <NotificationsPage layout={StaffLayout} />)} />
+        <Route path="/admin/follow-ups" element={only("admin", <FollowUps layout={AdminLayout} />)} />
+        <Route path="/staff/follow-ups" element={only("staff", <FollowUps layout={StaffLayout} />)} />
+        <Route path="/admin/day-closing" element={only("admin", <DayClosing layout={AdminLayout} />)} />
+        <Route path="/staff/day-closing" element={only("staff", <DayClosing layout={StaffLayout} />)} />
+        <Route path="/admin/price-list" element={only("admin", <AdminPriceList />)} />
+        <Route path="/admin/activity" element={only("admin", <AdminActivity />)} />
         <Route path="/admin/leave" element={only("admin", <Leave layout={AdminLayout} />)} />
         <Route path="/staff/leave" element={only("staff", <Leave layout={StaffLayout} />)} />
         {/* Billing and website messages */}

@@ -1,10 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, CheckCircle, Megaphone, Play, RotateCcw, Tv, UserCheck, UserX, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle, Megaphone, Play, RotateCcw, Tv, UserCheck, UserPlus, UserX, XCircle, HeartPulse } from "lucide-react";
 import { StaffLayout } from "@/components/staff/StaffLayout";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { api } from "@/lib/api";
+import { doctorTitle } from "@/lib/dates";
+import { VitalsDialog, vitalsText } from "@/components/care/Vitals";
+import { WalkInDialog } from "@/components/care/WalkInDialog";
+import { WhatsAppButton } from "@/components/care/WhatsAppButton";
 
 const COLUMNS = [
   { status: "Scheduled", title: "Booked today", hint: "Press Arrived when the patient comes in", dot: "bg-blue-500" },
@@ -18,6 +22,8 @@ export default function StaffVisitStatus() {
   const [queue, setQueue] = useState<any[]>([]);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [failed, setFailed] = useState(false);
+  const [walkIn, setWalkIn] = useState(false);
+  const [vitalsFor, setVitalsFor] = useState<any>(null);
   const [busyId, setBusyId] = useState("");
 
   const refresh = useCallback(async () => {
@@ -55,10 +61,12 @@ export default function StaffVisitStatus() {
         <Button {...props} onClick={() => setStatus(a, "Waiting", (r) => `${a.patientName} checked in. Token ${r.data.tokenNumber}`)}><UserCheck className="w-4 h-4 mr-1" /> Arrived</Button>
         <Button {...props} variant="outline" onClick={() => setStatus(a, "No Show")}><UserX className="w-4 h-4 mr-1" /> No show</Button>
         <Button {...props} variant="ghost" className="rounded-lg text-destructive" onClick={() => confirm(`Cancel ${a.patientName}'s appointment?`) && setStatus(a, "Cancelled")}><XCircle className="w-4 h-4 mr-1" /> Cancel</Button>
+        <WhatsAppButton phone={a.patientPhone} name={a.patientName} label="Remind" text={`Hello ${a.patientName}, this is a reminder of your appointment today at ${a.timeSlot.split(" - ")[0]} with ${doctorTitle(a.doctorName)}.`} />
       </>;
       case "Waiting": return <>
         <Button {...props} onClick={() => call(a)}><Megaphone className="w-4 h-4 mr-1" /> Call</Button>
         <Button {...props} variant="secondary" onClick={() => setStatus(a, "In Progress")}><Play className="w-4 h-4 mr-1" /> Send in</Button>
+        <Button {...props} variant="outline" onClick={() => setVitalsFor(a)}><HeartPulse className="w-4 h-4 mr-1" /> Vitals</Button>
       </>;
       case "In Progress": return <>
         <Button {...props} onClick={() => setStatus(a, "Completed")}><CheckCircle className="w-4 h-4 mr-1" /> Complete</Button>
@@ -74,7 +82,8 @@ export default function StaffVisitStatus() {
         <p className={`text-sm ${failed ? "text-destructive" : "text-muted-foreground"}`}>
           {failed ? "Could not refresh. Trying again..." : updatedAt ? `Updated ${updatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : "Loading..."}
         </p>
-        <Link to="/staff/live-tv" target="_blank"><Button variant="outline" className="rounded-xl"><Tv className="w-4 h-4 mr-2" /> Open TV display</Button></Link>
+        <div className="flex flex-wrap gap-2"><Button className="rounded-xl" onClick={() => setWalkIn(true)}><UserPlus className="w-4 h-4 mr-2" /> Walk-in patient</Button>
+        <Link to="/staff/live-tv" target="_blank"><Button variant="outline" className="rounded-xl"><Tv className="w-4 h-4 mr-2" /> Open TV display</Button></Link></div>
       </div>
       <div className="grid md:grid-cols-2 2xl:grid-cols-4 gap-5">
         {COLUMNS.map((col) => {
@@ -99,6 +108,7 @@ export default function StaffVisitStatus() {
                         <p className="text-sm text-muted-foreground">{a.treatmentType} · {a.doctorName}</p>
                         <p className="text-sm text-muted-foreground">{a.timeSlot}</p>
                         {a.status === "Waiting" && <p className="text-sm text-amber-700 dark:text-amber-400">{a.waitMinutes ? `About ${a.waitMinutes} min wait` : "Next in line"}</p>}
+                        {a.vitals && <p className="text-sm">{vitalsText(a.vitals)}</p>}
                         {!!a.isSentinel && <p className="text-sm text-destructive flex items-center gap-1"><AlertTriangle className="w-4 h-4" /> Medical alert</p>}
                       </div>
                     </div>
@@ -111,6 +121,8 @@ export default function StaffVisitStatus() {
           );
         })}
       </div>
+      {walkIn && <WalkInDialog onClose={() => setWalkIn(false)} onAdded={refresh} />}
+      {vitalsFor && <VitalsDialog visit={vitalsFor} onClose={() => setVitalsFor(null)} onSaved={refresh} />}
     </StaffLayout>
   );
 }

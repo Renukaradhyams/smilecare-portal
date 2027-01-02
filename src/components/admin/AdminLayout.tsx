@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, CalendarDays, Users, FileText,
-  Settings, LogOut, Menu, X, Search, ChevronRight, Power, Shield, Stethoscope, Receipt, Mail, CalendarOff
+  Settings, LogOut, Menu, X, Search, ChevronRight, Power, Shield, Stethoscope, Receipt, Mail, CalendarOff, CalendarClock, Wallet, Tags, History
 } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Input } from "@/components/ui/input";
@@ -22,10 +22,14 @@ const sidebarLinks = [
   { label: "Patients", href: "/admin/patients", icon: Users },
   { label: "Doctors", href: "/admin/doctors", icon: Stethoscope },
   { label: "Appointments", href: "/admin/appointments", icon: CalendarDays },
+  { label: "Follow-ups", href: "/admin/follow-ups", icon: CalendarClock },
   { label: "Holidays & Leave", href: "/admin/leave", icon: CalendarOff },
   { label: "Billing", href: "/admin/billing", icon: Receipt },
+  { label: "Day Closing", href: "/admin/day-closing", icon: Wallet },
+  { label: "Price List", href: "/admin/price-list", icon: Tags },
   { label: "Website Messages", href: "/admin/messages", icon: Mail },
   { label: "Reports", href: "/admin/reports", icon: FileText },
+  { label: "Activity", href: "/admin/activity", icon: History },
   { label: "Staff Logins", href: "/admin/credentials", icon: Shield },
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];

@@ -60,3 +60,14 @@ Deployment: see [HOSTINGER_DEPLOYMENT.md](HOSTINGER_DEPLOYMENT.md).
 - Expired medicine cannot be prescribed or dispensed.
 - Only an admin can refund a paid bill. The bill stays on record with the reason and leaves the revenue total.
 - If the database is down at start, the server keeps trying and answers 503 until it connects.
+
+## Daily tools
+
+- **Walk-in patient** (reception queue): gives a token at once, no booking needed.
+- **Vitals**: entered in the queue, shown to the doctor and printed on the prescription.
+- **Reports and X-rays**: PDF, JPG, PNG or WEBP up to 5 MB, kept in the database (so a new deploy never removes them) and included in database backups. Patients see their own files.
+- **Follow-ups**: the doctor sets a date; reception sees who is due, until the visit is booked.
+- **Price list, bills, part payments, discounts**; a UPI code shows when a UPI ID is set in Settings. UPI payments are confirmed by reception, not automatically.
+- **Day closing**: money by method for any day, with a cash check.
+- **Activity** (admin): who did what.
+
