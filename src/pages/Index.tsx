@@ -32,7 +32,7 @@ import { SEOHead } from "@/components/SEOHead";
 import { useDoctors } from "@/hooks/useDoctors";
 import { HygieneSection } from "@/components/sections/HygieneSection";
 import { PatientJourneySection } from "@/components/sections/PatientJourneySection";
-import { BeforeAfterSection } from "@/components/sections/BeforeAfterSection";
+import { ClinicPhotos } from "@/components/sections/ClinicPhotos";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
@@ -620,9 +620,8 @@ export default function Index() {
       {/* Hygiene Section */}
       <HygieneSection />
 
-      {/* Before/After Section */}
-      <BeforeAfterSection />
-
+      {/* Photos */}
+      <ClinicPhotos />
 
       {/* Final CTA Section */}
       <section className="section-padding">

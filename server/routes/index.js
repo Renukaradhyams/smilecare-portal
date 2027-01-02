@@ -138,6 +138,8 @@ api.patch('/notifications/:id/read', staffOnly, notes.markAsRead);
 api.get('/admin/dashboard-stats', onlyAdmin, admin.getDashboardStats);
 api.get('/admin/appointment-trends', onlyAdmin, admin.getAppointmentTrends);
 api.get('/admin/low-stock', onlyAdmin, admin.getLowStockMedicines);
+api.get('/admin/demo-data', onlyAdmin, admin.demoStatus);
+api.post('/admin/demo-data', onlyAdmin, admin.resetDemoData);
 api.get('/admin/activity', onlyAdmin, admin.listActivity);
 api.get('/admin/reports', onlyAdmin, admin.getReports);
 api.get('/admin/receptionists', desk, admin.getAllReceptionists);

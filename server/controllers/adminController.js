@@ -5,6 +5,8 @@ const { today, addDays } = require('../utils/clinicTime');
 const { getSettings, getPublicSettings, saveSettings } = require('../services/settingsService');
 const notificationService = require('../services/notificationService');
 const { sendContactEmail } = require('../mailer');
+const { loadDemoData } = require('../services/demoDataService');
+const { demoPassword } = require('../config/demoAccounts');
 const validate = require('../utils/validate');
 const { checkPassword } = require('./authController');
 const { deskStats } = require('./appointmentsController');
@@ -164,7 +166,13 @@ const listActivity = handle(async (req, res) => {
   res.json({ success: true, data: rows });
 });
 
-module.exports = { listActivity,
+const demoStatus = handle(async (_req, res) => res.json({ success: true, available: Boolean(demoPassword()) }));
+const resetDemoData = handle(async (req, res) => {
+  if (req.body?.confirm !== 'DELETE') throw new HttpError(400, 'Type DELETE to confirm');
+  res.json({ success: true, message: 'Demo data is ready', ...(await loadDemoData()) });
+});
+
+module.exports = { demoStatus, resetDemoData, listActivity,
   getDashboardStats, getAppointmentTrends, getLowStockMedicines, getReports, getAllReceptionists, getAllCredentials, getUsersForCredentials,
   upsertCredentials, deleteCredentials, readSettings, readPublicSettings, writeSettings, submitContact, listMessages, handleMessage,
 };

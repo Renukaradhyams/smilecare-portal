@@ -16,7 +16,7 @@ export default function Messages({ layout: Layout }: { layout: any }) {
     <Layout title="Website messages" subtitle="Sent from the Contact page">
       <div className="bg-card border rounded-2xl divide-y">
         {messages?.map((m) => (
-          <article key={m.id} className={`p-5 ${m.isHandled ? "opacity-70" : ""}`}>
+          <article key={m.id} className={`p-5 ${m.isHandled ? "bg-muted/50" : ""}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <p className="font-semibold">{m.name}{m.subject ? `: ${m.subject}` : ""}</p>

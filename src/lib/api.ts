@@ -183,6 +183,8 @@ export const api = {
   addService: (data: any) => post("/services", data),
   updateService: (code: number, data: any) => patch(`/services/${code}`, data),
   deleteService: (code: number) => remove(`/services/${code}`),
+  canLoadDemoData: async (): Promise<boolean> => (await request("/admin/demo-data")).available,
+  loadDemoData: (confirm: string) => post("/admin/demo-data", { confirm }),
   getActivity: (before?: number): Promise<any[]> => list(`/admin/activity${before ? `?before=${before}` : ""}`),
   refundInvoice: (code: string, reason: string) => post(`/billing/${id(code)}/refund`, { reason }),
   cancelInvoice: (code: string) => post(`/billing/${id(code)}/cancel`),

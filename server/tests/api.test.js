@@ -415,6 +415,31 @@ test('activity log: names who did what, admin only, no failed actions', { skip }
   assert.equal(ok(await call('GET', '/clinic')).data.upiId, 'clinic@okbank');
 });
 
+test('demo data: admin only, confirmed, replaces old records and keeps the clinic', { skip }, async () => {
+  const load = (as, confirm) => call('POST', '/admin/demo-data', { as, body: { confirm } });
+  assert.equal((await load('staff', 'DELETE')).status, 403);
+  assert.equal((await load('admin', 'yes')).status, 400);
+  const count = async (url, as = 'admin') => ok(await call('GET', url, { as })).data.length;
+  const kept = [await count('/admin/doctors'), await count('/pharmacist/medicines'), await count('/admin/credentials')];
+  for (let i = 0; i < 2; i += 1) { // pressing it again gives the same clinic, not a double one
+    const r = ok(await load('admin', 'DELETE'));
+    assert.equal(r.patients, 17);
+    assert.ok(r.appointments >= 45 && r.bills >= 25, JSON.stringify(r));
+  }
+  assert.deepEqual([await count('/admin/doctors'), await count('/pharmacist/medicines'), await count('/admin/credentials')], kept);
+  const all = ok(await call('GET', '/admin/patients', { as: 'admin' })).data;
+  assert.ok(all.every((p) => p.phone.startsWith('00000')) && !all.some((p) => p.name === 'Kavya Rao'));
+  const queue = ok(await call('GET', '/staff/live-queue', { as: 'staff' })).data;
+  for (const s of ['Completed', 'In Progress', 'Waiting', 'Scheduled']) assert.ok(queue.some((a) => a.status === s), s);
+  const seen = ok(await call('GET', '/admin/appointments', { as: 'admin' })).data.filter((a) => a.timeSlot !== 'Walk-in' && !['Cancelled', 'No Show'].includes(a.status)).map((a) => `${a.doctorId} ${a.date} ${a.timeSlot}`);
+  assert.equal(new Set(seen).size, seen.length, 'no double bookings');
+  const me = ok(await call('GET', '/patient/me', { as: 'patient' }));
+  assert.ok(me.files.length && me.prescriptions.length && me.invoices.some((i) => i.balance > 0) && me.appointments.length);
+  assert.ok(await count('/follow-ups', 'staff') >= 3);
+  const paid = ok(await call('GET', '/admin/reports', { as: 'admin' }));
+  assert.ok(paid.monthly.every((m) => m.revenue > 0), JSON.stringify(paid.monthly));
+});
+
 test('repeated wrong passwords are blocked', { skip }, async () => {
   let last;
   for (let i = 0; i < 11; i += 1) last = await call('POST', '/login', { body: { email: 'guess@example.com', password: `guess-${i}`, role: 'admin' } });

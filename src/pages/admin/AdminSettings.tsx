@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { DemoDataCard } from "@/components/admin/DemoDataCard";
 import { ChangePassword } from "@/components/ChangePassword";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,6 +87,7 @@ export default function AdminSettings() {
           <h2 className="text-lg font-semibold mb-4">Change your password</h2>
           <ChangePassword role="admin" />
         </section>
+        <DemoDataCard />
       </div>
     </AdminLayout>
   );

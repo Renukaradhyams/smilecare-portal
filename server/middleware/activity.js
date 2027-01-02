@@ -16,7 +16,7 @@ const LABELS = {
   'POST /services': 'Added to the price list', 'PATCH /services/:id': 'Changed the price list', 'DELETE /services/:id': 'Removed from the price list',
   'POST /closures': 'Added a holiday or leave', 'DELETE /closures/:id': 'Removed a holiday or leave',
   'POST /admin/doctors': 'Added a doctor', 'PATCH /admin/doctors/:id': 'Changed a doctor', 'DELETE /admin/doctors/:id': 'Deleted a doctor',
-  'POST /admin/credentials': 'Set a staff login', 'DELETE /admin/credentials/:id': 'Deleted a staff login', 'PUT /admin/settings': 'Changed settings', 'POST /change-password': 'Changed own password',
+  'POST /admin/credentials': 'Set a staff login', 'DELETE /admin/credentials/:id': 'Deleted a staff login', 'POST /admin/demo-data': 'Replaced all records with demo data', 'PUT /admin/settings': 'Changed settings', 'POST /change-password': 'Changed own password',
 };
 
 const activity = (req, res, next) => {

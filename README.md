@@ -71,3 +71,6 @@ Deployment: see [HOSTINGER_DEPLOYMENT.md](HOSTINGER_DEPLOYMENT.md).
 - **Day closing**: money by method for any day, with a cash check.
 - **Activity** (admin): who did what.
 
+## Demo data
+
+Admin > Settings > **Load demo data** deletes all patient records and adds a sample clinic dated around today. It works only while `DEMO_PASSWORD` is set. For a real clinic, remove `DEMO_PASSWORD`.
